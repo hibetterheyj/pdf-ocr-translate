@@ -1,0 +1,46 @@
+#!/bin/sh
+# Pre-commit hook: reject staged files larger than 10 MiB, and staged gitlinks.
+#
+# Mirrors the hook in the parent cn_data_pipeline repo. The repo-level .gitignore
+# documents why this cannot be a .gitignore rule: there is no size predicate, and
+# no "this directory contains a .git/" predicate.
+#
+# The gitlink rule exists because the global patterns (**/.git, **/.git/) keep the
+# *metadata* directory out of the index, but say nothing about the folder around
+# it: `git add` on a directory carrying its own `.git/` records a gitlink (mode
+# 160000) -- a pointer, not the files -- so the folder looks present in the tree
+# while its contents never came along. Same class of silent-wrong-state as the
+# size rule, so it is enforced in the same place.
+MAX_BYTES=$((10 * 1024 * 1024))
+
+fail=0
+git diff --cached --name-only --diff-filter=ACMR -z | tr '\0' '\n' | while IFS= read -r path; do
+    [ -z "$path" ] && continue
+    blob=$(git rev-parse ":$path" 2>/dev/null) || continue
+    size=$(git cat-file -s "$blob" 2>/dev/null) || continue
+    if [ "$size" -gt "$MAX_BYTES" ]; then
+        mb=$(awk "BEGIN {printf \"%.1f\", $size / 1048576}")
+        echo "REJECT: ${path} (${mb} MiB) exceeds 10 MiB commit limit." >&2
+        # Write marker file since subshell exit won't propagate
+        touch .git/.pre-commit-fail
+    fi
+done
+
+# Raw entry format: ":<src-mode> <dst-mode> <sha> <status>\t<path>". Field 2 is the mode git
+# would record; 160000 means a nested repository.
+git diff --cached --diff-filter=ACMR --raw | while IFS= read -r line; do
+    [ -z "$line" ] && continue
+    mode=$(printf '%s' "$line" | awk '{print $2}')
+    path=$(printf '%s' "$line" | sed 's/^.*	//')
+    if [ "$mode" = "160000" ]; then
+        echo "REJECT: ${path} is a nested git repository (gitlink), its files would not be" >&2
+        echo "        committed. Add the folder to .gitignore instead." >&2
+        touch .git/.pre-commit-fail
+    fi
+done
+
+if [ -f .git/.pre-commit-fail ]; then
+    rm -f .git/.pre-commit-fail
+    echo "Commit aborted. Unstage large files or nested repos with: git reset HEAD <path>" >&2
+    exit 1
+fi

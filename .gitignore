@@ -34,10 +34,34 @@ missfont.log
 # which symlinks images and re-runs xelatex into build/final/)
 build/
 
-# Never commit a nested repository.  Example directories belong to this repo and
-# carry no history of their own; if one is copied in from elsewhere, strip its
-# .git/ rather than committing it as a submodule-by-accident.
+# ---------------------------------------------------------------
+# Commit safety -- nested repos & size guard
+# ---------------------------------------------------------------
+# Two rules cannot be expressed as .gitignore patterns, and adding more lines
+# here would not make them work:
+#   - a 10 MiB file-size cap: gitignore has no size predicate;
+#   - "this directory contains a .git/": gitignore has no such predicate, and
+#     `git add` on such a folder records a gitlink (mode 160000) rather than its
+#     files, so the folder looks present while its contents never came along.
+# Both are enforced by the tracked hook in scripts/git-hooks/pre-commit. Install
+# it once per clone (`.git/hooks/` is not tracked):
+#
+#   scripts/install_git_hooks.sh          # install
+#   scripts/install_git_hooks.sh --check  # verify it is current
+#
+# To re-verify by hand, use a non-ignored extension so git does not block it first:
+#   head -c 11000000 /dev/zero > t.dat && git add t.dat && git commit
+#     -> REJECT: ... exceeds 10 MiB commit limit.
+#   mkdir t && (cd t && git init -q . && echo x>f && git add f && git commit -qm i) \
+#     && git add t && git commit
+#     -> REJECT: t is a nested git repository (gitlink)
+#
+# The patterns below keep the `.git/` metadata directory itself out of the index.
+**/.git
 **/.git/
+**/.git/**
+.gitmodules
+**/.gitmodules
 
 # Oversized binaries.  The per-example source and translated PDFs are 3-6MB and
 # ARE tracked, so *.pdf is deliberately not listed here -- but keep anything
