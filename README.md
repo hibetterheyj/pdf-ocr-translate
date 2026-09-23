@@ -13,9 +13,11 @@ XeLaTeX 编译的高质量中文 PDF。
 pdf-ocr-translate/
 ├── skill/pdf-ocr-translate/
 │   ├── SKILL.md                    # 工作流（8 步主流程 + 交叉验证/结构修复/幂等三个附加节）
-│   ├── scripts/                    # 19 个脚本：切分 / 清理 / 恢复 / 结构修复 / 校验 / 编译
-│   ├── references/                 # 6 份参考：编排、失败模式、工具坑、翻译策略等
+│   ├── scripts/                    # 21 个脚本：切分 / 清理 / 恢复 / 结构修复 / 校验 / 编译
+│   ├── references/                 # 7 份参考：术语表、编排、失败模式、工具坑、翻译策略等
 │   └── assets/                     # 导言区补丁、字体链、标题层级示例、starter template
+├── glossary-mining/                # 术语表（references/glossary.md）的原始挖掘记录，供回查
+│                                   #   四份 md，逐条带 file:line 证据；不在 skill 包内
 ├── example/
 │   ├── kimi_k3_report/             # Kimi K3 技术报告
 │   ├── deepseek_v4_report/         # DeepSeek V4 技术报告
@@ -93,8 +95,22 @@ pdf-ocr-translate/
     且位置在块中间，`DROP_AT_MERGE` 抓不到）
   - `strip_leaked_figure_labels.py` — 删掉 MinerU 从图内部读出来、散落在正文里的标签
 
+- 术语一致性（从六个示例的译文中对照挖掘而成）：
+  - `check_terminology.py` — 按 `references/glossary.md` 扫合并后的译文，报出与术语表
+    冲突的写法。**直接解析 glossary.md，不另存一份词表**，两处不会漂移；退出码 1 表示有命中
+  - 量级参考：扫六个示例共命中 381 行，`评测/评估` 六份全中，`checkpoint`/`kernel`
+    集中在 MAI-Thinking-1 与 Kimi K3 这两份系统性翻译了底层词汇的报告里
+
 **参考（`skill/pdf-ocr-translate/references/`）**
 
+- `glossary.md` — LLM 技术报告中译术语表。规定什么保留英文（模型名、基准名、缩写，以及
+  `token`/`kernel`/`checkpoint`/`rollout` 这类代码与系统层词汇）、什么译成中文、哪些变体禁用。
+  另含厂商官方中文口径优先于字面直译这条规则——`reasoning effort` 就是照 DeepSeek 官方文档
+  改成「思考强度」的，同族的另一份报告没做这道 pass，留下了四种写法。
+  表中还记录了与 DeepSeek 官方 i18n 词表（`deepseek-harness/docs/i18n/terminology.md`）的
+  三处口径冲突：官方保留 `KV Cache` 英文但把 `checkpoint`/`prompt` 译出，本表反之。
+  两套口径都留在表里，按材料性质选，不强行统一。
+  表的原始挖掘记录见 `glossary-mining/`
 - `orchestration.md` — 并行 subagent 的编排经验：如何给有界 brief、为什么校验型 agent 会
   耗尽上下文、卡住后怎么处理，以及为什么每个修复 pass 都必须幂等
 - `ocr-failure-patterns.md` — MinerU 系统性损坏目录：开篇一节讲**两版 OCR 怎么比**，

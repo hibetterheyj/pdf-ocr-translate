@@ -184,13 +184,34 @@ Budget chunk size by `�` density, not just line count — a 500-line proof chu
 
 ### 4. Translate Chunks in Parallel
 
+Settle terminology before briefing the agents — it is the one thing the per-chunk
+architecture cannot self-correct.
+
+**Check whether the paper's vendor publishes Chinese docs.** Their wording beats a
+literal translation and beats the bundled glossary. `reasoning effort` came out as
+推理努力, but DeepSeek's own Chinese API docs call the same control 思考强度; one
+report caught this and back-fixed 49 occurrences, its sibling did not and shipped
+four renderings of one phrase. Cite the source in the agent brief.
+
+**Give every agent [references/glossary.md](references/glossary.md).** It is
+deliberately opinionated, because each agent judging per-term is what produces the
+drift — the examples in `example/` are evidence that the drift is real, not a
+style to imitate. Kimi K3 renders `kernel` as 内核 exactly 28 times and as `Kernel`
+exactly 32 times, split cleanly by section, with the two section titles
+contradicting each other.
+
 Launch subagents for each chunk with these instructions:
 - Translate English prose to Chinese (section titles, body text, figure/table captions)
 - **Preserve exactly**: all LaTeX commands, math environments (`$...$`, `\[...\]`, `\begin{equation}`), `\cite{}`, `\ref{}`, `\label{}`, `\includegraphics{}`, table environments, `\multirow`, `\multicolumn`
-- **Keep in English**: model names, benchmark names, technical identifiers, citation keys, library/framework names
+- **Keep in English**: model names, benchmark names, technical identifiers, citation keys, library/framework names — and the code/system-layer vocabulary in glossary §1.6 (`token`, `kernel`, `checkpoint`, `rollout`, `logit`)
+- **Use glossary §2 for everything else** rather than your own judgment; where the glossary is silent, pick one rendering and note it in your receipt
 - Translate figure captions: `Figure X: ...` → `图 X: ...`
 - Translate table captions: `Table X: ...` → `表 X: ...`
 - Write each translated chunk back to its original file
+
+Tell the agents they cannot see each other's chunks, so the first-occurrence gloss
+(§0.3 of the glossary) will land wherever the term happens to appear first — do not
+each invent one; the merge pass reconciles them.
 
 Read [references/translation-policy.md](references/translation-policy.md) for full rules, [references/ocr-failure-patterns.md](references/ocr-failure-patterns.md) for the systematic corruption catalog (fi/ff ligature loss, scrambled tables, math transcription garbage), and [references/orchestration.md](references/orchestration.md) for how to brief and sequence the agents. Two things from that last file matter enough to repeat here:
 
@@ -419,17 +440,27 @@ Then run the mechanical checks, which catch what a spot-check misses:
 scripts/audit_layout.py --pdf build/main_cn.pdf --margin <textblock-right-edge>
 scripts/check_tables.py --parts parts
 scripts/check_structure.py --parts parts --compare baseline.json   # if you took one
+scripts/check_terminology.py --paths main_cn.tex parts/ \
+    --ignore-glob 'build*' --ignore-glob '*POLICY*'          # against references/glossary.md
 ```
 
 Read the compile log for `Missing character` too — raw Unicode math left in
 prose shows up there and nowhere else. A clean finish looks like 0 errors,
-0 missing glyphs, all figures and tables present, and a layout audit whose only
-findings are inline-math fragments.
+0 missing glyphs, all figures and tables present, a layout audit whose only
+findings are inline-math fragments, and a terminology check with no
+unacknowledged hits.
+
+The terminology check earns its place on real runs: scanning the six examples in
+`example/` flags 381 lines, with `evaluation` (评测/评估) drifting in all six, and
+`checkpoint`/`kernel` concentrated in the two reports that translated the
+code-level vocabulary. Those are the classes a human proofread of a 100-page
+document reliably misses.
 
 ## Reference Files
 
 Read only when needed:
 
+- **[references/glossary.md](references/glossary.md)** — The house terminology table for LLM technical reports: what stays English (model names, benchmarks, abbreviations, and the code/system-layer words — `token`, `kernel`, `checkpoint`, `rollout`), what gets a settled Chinese rendering, which variants are banned, and how to reconcile a vendor's official Chinese wording. Give this to translation agents and use it in the review pass
 - **[references/workflow.md](references/workflow.md)** — Full end-to-end flow with subagent chunking strategy and cross-validation
 - **[references/orchestration.md](references/orchestration.md)** — How to brief and sequence translation subagents: page mapping, scoping, why the verifying agents stall and how to stop it, what to do when one does, and why every fix pass has to be idempotent
 - **[references/translation-policy.md](references/translation-policy.md)** — What to translate, what to preserve, heading mapping rules
@@ -447,6 +478,7 @@ Existing scripts:
 - **`scripts/init_translation_workspace.sh`** — Create working copy with `parts/` and `images_hi/`
 - **`scripts/normalize_heading_levels.py`** — Convert OCR-numbered headings to proper LaTeX section commands (A-Z appendices, letter.N sub-headings, no stray spaces before `\label`)
 - **`scripts/check_latex_translation.py`** — Scan for untranslated prose, bad escapes, OCR placeholders, unnormalized headings
+- **`scripts/check_terminology.py`** — Scan a merged translation for terminology that diverges from `references/glossary.md` (which it parses directly, so the term list lives in exactly one place). Run it after merging chunks — chunk-by-chunk it only sees the small drift
 - **`scripts/extract_hd_figures.py`** — Render high-DPI figure pages from source PDF
 - **`scripts/build_pandoc_wrapper.py`** — Create minimal pandoc wrapper using `pdfpages`
 - **`scripts/compile_pdf.sh`** — Compile native LaTeX, optionally emit pandoc PDF wrapper
