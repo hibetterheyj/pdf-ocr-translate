@@ -12,12 +12,12 @@ XeLaTeX 编译的高质量中文 PDF。
 ```text
 pdf-ocr-translate/
 ├── skill/pdf-ocr-translate/
-│   ├── SKILL.md                    # 工作流（8 步主流程 + 交叉验证/结构修复/幂等三个附加节）
+│   ├── SKILL.md                    # 工作流（压缩为 8 步主流程 + 脚本/参考/示例三张速查表）
 │   ├── scripts/                    # 22 个脚本：切分 / 清理 / 恢复 / 结构修复 / 校验 / 编译
 │   ├── references/                 # 7 份参考：术语表、编排、失败模式、工具坑、翻译策略等
 │   └── assets/                     # 导言区补丁、字体链、标题层级示例、starter template
 ├── glossary-mining/                # 术语表（references/glossary.md）的原始挖掘记录，供回查
-│                                   #   四份 md，逐条带 file:line 证据；不在 skill 包内
+│                                   #   五份 md，逐条带 file:line 证据；不在 skill 包内
 ├── example/
 │   ├── kimi_k3_report/             # Kimi K3 技术报告
 │   ├── deepseek_v4_report/         # DeepSeek V4 技术报告
@@ -110,7 +110,8 @@ pdf-ocr-translate/
 **参考（`skill/pdf-ocr-translate/references/`）**
 
 - `glossary.md` — LLM 技术报告中译术语表。规定什么保留英文（模型名、基准名、缩写，以及
-  `token`/`kernel`/`checkpoint`/`rollout` 这类代码与系统层词汇）、什么译成中文、哪些变体禁用。
+  `token`/`kernel`/`checkpoint`/`rollout` 这类代码与系统层词汇）、什么译成中文、哪些变体禁用；
+  §2.8 为视觉语言模型（VLM）词汇（指向/可供性/表面法线/标定vs校准等，源自 Molmo3 一例）。
   另含厂商官方中文口径优先于字面直译这条规则——`reasoning effort` 就是照 DeepSeek 官方文档
   改成「思考强度」的，同族的另一份报告没做这道 pass，留下了四种写法。
   表中还记录了与 DeepSeek 官方 i18n 词表（`deepseek-harness/docs/i18n/terminology.md`）的
@@ -119,12 +120,13 @@ pdf-ocr-translate/
   表的原始挖掘记录见 `glossary-mining/`
 - `orchestration.md` — 并行 subagent 的编排经验：如何给有界 brief、为什么校验型 agent 会
   耗尽上下文、卡住后怎么处理，以及为什么每个修复 pass 都必须幂等
-- `ocr-failure-patterns.md` — MinerU 系统性损坏目录：开篇一节讲**两版 OCR 怎么比**，
-  后接文字层、结构层、数学转写、表格四类损坏与对应修法（连字丢失、脚注被拆两截、
-  表注退化成正文、图内文字泄漏、URL 被打断、`\n` 陷阱等）
-- `tooling-and-gotchas.md` — 编译排错、字体陷阱、图表抽取，以及让「尺寸算对了的表格
-  依然看着不对」的两条 longtable 默认值（`\LTcapwidth` 与单行图注居中）
-- `workflow.md`、`translation-policy.md`、`example-session.md`
+- `ocr-failure-patterns.md` — **七个示例的权威损坏目录**（逐条注明来源示例）：两版 OCR
+  怎么比、文字层/结构层/数学转写/表格四类损坏与修法（连字丢失、脚注拆两截、整表散落
+  成纯文本行、图内文字泄漏、URL 断裂、`\n` 陷阱等），另有**翻译期**（术语漂移、caption
+  裸 `%`）与**编译期**（症状→根因表）两节，以及跨示例恒定的六条规律
+- `translation-policy.md` — 译什么/保什么、标题映射规则
+- `table-layout.md` — 宽表收缩阶梯、caption 机制（LTcapwidth/单行居中）、版面审计判读
+- `compile-and-fonts.md` — 环境安装、字体链、缺字形扫描、pandoc 打包
 
 **素材（`skill/pdf-ocr-translate/assets/`）**
 

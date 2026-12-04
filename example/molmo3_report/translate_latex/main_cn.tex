@@ -199,7 +199,7 @@ Molmo3-CamIntr（精选 + 合成）。我们使用全景图与 3D 场景的透�
 
 Molmo3-ObjectAffordance（精选）。我们训练模型将自由形式的物体用途问题（例如，``Where would you hold this to pour?''）定位到可操作物体部件上的点。我们通过将 HOVA-500K (Ma et al., 2025a) 转换为覆盖 62K 张图像的 170K 个问答对，并将 ReasonAff (Wang et al., 2026b) 的部件掩码转换为覆盖 624 张图像的 4.2K 个问答对来构建该数据集。LLM 通过先移除对部件的引用、再移除对物体的引用来生成逐步更难的问题，使回答需要超出显式部件名称的推理。我们筛选出 VLM 能在候选部件中正确识别目标的样本。
 
-Molmo3-DoPoints（人工）。我们构建 DoPoints，这是一个以点和运动为基础的逐步视觉指令数据集：握持、沿平面内方向移动、向内按压或向外拉出。对于物体指令，我们基于 1.8K 张参考图像生成多样视角，覆盖 510 种物体类型，并改变物体状态、场景、风格和光照。对于任务指令，我们使用 Ego4D (Grauman et al., 2022) 和 Action100M (Chen et al., 2026a) 的帧。VLM 提出指令步骤，人工标注员用点和运动定位每个被引用的部件，一名经筛选与人工评估一致性达标的 VLM 裁判审核提交结果，模糊案例由人工解决。该数据集包含 24K 张渲染物体图像（含 75K 个标注点）和 23K 个任务帧（含 66K 个点），由 552 名标注员收集。我们另外生成 3.3K 个多项选择题，针对超出点定位的推理，包括夹爪对齐和任务进度。
+Molmo3-DoPoints（人工）。我们构建 DoPoints，这是一个以点和运动为基础的逐步视觉指令数据集：握持、沿平面内方向移动、向内按压或向外拉出。对于物体指令，我们基于 1.8K 张参考图像生成多样视角，覆盖 510 种物体类型，并改变物体状态、场景、风格和光照。对于任务指令，我们使用 Ego4D (Grauman et al., 2022) 和 Action100M (Chen et al., 2026a) 的帧。VLM 提出指令步骤，人工标注员用点和运动定位每个被引用的部件，一名经筛选与人工评测一致性达标的 VLM 评判审核提交结果，模糊案例由人工解决。该数据集包含 24K 张渲染物体图像（含 75K 个标注点）和 23K 个任务帧（含 66K 个点），由 552 名标注员收集。我们另外生成 3.3K 个多项选择题，针对超出点定位的推理，包括夹爪对齐和任务进度。
 
 Molmo3-SR（精选 + 合成）。我们将七个 3D 场景数据集 (Baruch et al., 2021; Dai et al., 2017; Yeshwanth et al., 2023; Chang et al., 2017; Zheng et al., 2020; Deitke et al., 2022; Ramakrishnan et al., 2021) 解析为统一表示（配准的度量深度、共享世界坐标系下经过标定的相机，以及带有身份、标签、3D 框和逐帧掩码的物体），并由此生成每一个问题：每个答案均由场景几何计算得出，LLM 仅用于组织问题措辞，因此答案的正确性从不依赖 LLM。该表示还通过对每个物体在每帧中的可见程度打分，一次性决定每个视觉输入能够回答什么。我们去除重复事实、降低答案偏斜，并将关于同一视觉输入的所有问题组织成一棵消息树，使图像只编码一次。从 Ego-Exo4D (Grauman et al., 2024)、Ego4D (Grauman et al., 2022)、MapTrace (Panagopoulou et al., 2025)、SPAR-7M-RGBD (Zhang et al., 2025a) 和 MSMU (Chen et al., 2025) 精选额外数据后，该集合达到 3.05M 行、7.16M 个 QA 对，覆盖十种空间能力。
 
@@ -4058,7 +4058,7 @@ Molmo3-8B & 68.5 & 66.4 & 69.8 \\
 
 任务指南。任务部分有 1,808 帧，其中 1,556 帧来自 Ego4D，252 帧来自 Action100M，共 5,211 个标注点。它们来自 200 个活动类别中 199 个的 885 个视频，我们按视频划分，因此训练从未见过这些视频中的任何一个。问题是标注员针对该帧设定的目标。测试点用任务工具放置，每个点都必须落在其步骤的框内。许多任务可以按不止一种顺序完成，因此编码代理标记哪些步骤依赖于哪些步骤，代码列出所有有效顺序；215 帧允许多于一种顺序，我们移除了具有 8 种或更多有效顺序的帧。
 
-指标与基线。我们引入一个新指标——步骤理解分数（Step Understanding Score，SUS），用于对两个基准评分，因为现有指标无法同时评估指南的步骤、其顺序以及每个步骤的点和运动。对于具有预测步骤 \(\hat { \cal S }\) 和真实步骤 \(s ,\) 的图像，VLM 评判员（Zheng et al., 2023）（Gemini 3.8 Flash）将预测步骤与真实步骤一一连接，得到配对集合 \({ \mathcal { L } } ,\)，并评定每对含义的接近程度 \(S _ { s e m } \in [ 0 , 1 ]\)；它只读文本，从不读取图像或点。给定一对的步骤质量 \(q ( \hat { s } , s ) = S _ { s e m } S _ { s p a } S _ { v e c } ,\)，图像分数为
+指标与基线。我们引入一个新指标——步骤理解分数（Step Understanding Score，SUS），用于对两个基准评分，因为现有指标无法同时评测指南的步骤、其顺序以及每个步骤的点和运动。对于具有预测步骤 \(\hat { \cal S }\) 和真实步骤 \(s ,\) 的图像，VLM 评判员（Zheng et al., 2023）（Gemini 3.8 Flash）将预测步骤与真实步骤一一连接，得到配对集合 \({ \mathcal { L } } ,\)，并评定每对含义的接近程度 \(S _ { s e m } \in [ 0 , 1 ]\)；它只读文本，从不读取图像或点。给定一对的步骤质量 \(q ( \hat { s } , s ) = S _ { s e m } S _ { s p a } S _ { v e c } ,\)，图像分数为
 
 \[
 \mathrm { S U S } _ { \mathrm { i m g } } = F _ { 1 } \cdot M \cdot \frac { 1 } { | \mathcal { L } | } \sum _ { ( \hat { s } , s ) \in \mathcal { L } } q ( \hat { s } , s ) ,\tag{6}
@@ -4140,7 +4140,7 @@ Molmo3-8B & 36.3 & 80.1 & 94.9 & 85.4 & 70.5 & 76.4 & 43.3 & 79.9 & 98.2 & 87.3 
 v ( \hat { p } , p ) = \left\{ \begin{array} { l l } { ( \cos \Delta \theta + 1 ) / 2 } & { \mathrm { b o t h ~ a r r o w s , } } \\ { 1 } & { \mathrm { s a m e ~ n o n { \mathrm { - } } a r r o w ~ k i n d , } } \\ { 0 } & { \mathrm { o t h e r w i s e , } } \end{array} \right.\tag{9}
 \]
 
-其中 $\Delta\theta$ 是两支箭头之间的夹角，非箭头类型为按住（hold）、按入（press-in）和拉出（pull-out）。点只要落在正确部件上的任何位置就算，而不要求落在某个像素半径内；运动只对落点计分；没有落点的配对得 0 分。表 5 报告 \(\mathrm { S U S } , S _ { s p a }\) 和 \(S _ { v e c }\) 的物体与任务分数均值。我们在表 39 中与 API 模型和开放权重 VLM 比较；API 模型以高推理强度运行，开放权重模型分别开启和不开启 thinking。它们以 JSON 并使用自己的坐标约定作答，我们将其转换为我们的指南格式。为检验好的指南本身能否解释分数，我们还运行了一条流水线：由 Gemini 3.8 Flash 编写指南，由我们未见过任何 DoPoints 数据的 4B stage-1 模型放置点。
+其中 $\Delta\theta$ 是两支箭头之间的夹角，非箭头类型为按住（hold）、按入（press-in）和拉出（pull-out）。点只要落在正确部件上的任何位置就算，而不要求落在某个像素半径内；运动只对落点计分；没有落点的配对得 0 分。表 5 报告 \(\mathrm { S U S } , S _ { s p a }\) 和 \(S _ { v e c }\) 的物体与任务分数均值。我们在表 39 中与 API 模型和开放权重 VLM 比较；API 模型以高思考强度运行，开放权重模型分别开启和不开启 thinking。它们以 JSON 并使用自己的坐标约定作答，我们将其转换为我们的指南格式。为检验好的指南本身能否解释分数，我们还运行了一条流水线：由 Gemini 3.8 Flash 编写指南，由我们未见过任何 DoPoints 数据的 4B stage-1 模型放置点。
 
 结果。在物体上，Molmo3-4B 领先最强 API 模型 Gemini 4 Argon 0.7 SUS（37.1 对 36.4），Molmo3-8B 与其持平（36.3），开启 thinking 的 Qwen3.8-27B 作为最强开放权重模型得 21.0。差距来自点落在哪里以及如何运动。Molmo3 将更多点放在正确部件上（\(S _ { s p a }\) 70.5--71.0 对比最高 66.6），并把更多运动做对（\(S _ { v e c }\) 76.4--78.0 对比最高 75.0）。大多数 API 模型写出更完整的步骤列表（Gemini 4 Argon 步骤 F1 86.4，对比 Molmo3-4B 的 80.0）。开放权重模型在步骤本身上接近（步骤 F1 最高 79.9），但很少指向正确部件（\(S _ { s p a }\) 最高 49.3）。
 
@@ -4162,7 +4162,7 @@ v ( \hat { p } , p ) = \left\{ \begin{array} { l l } { ( \cos \Delta \theta + 1 
 
 ReasonAff。ReasonAff 是唯一带有部件掩码的现有自由形式可供性基准：我们使用随 Affordance-R1 发布的测试划分，包含 537 张图像上的 600 个问题，并按指向 F1 评分，因此我们的数值与其已发布的掩码 IoU 不可比。其问题遵循单一风格，且不控制陈述哪些线索；它有 600 个问题，作者称其标签较粗：其自身真值点只有 95.6\% 的行落在对应掩码内，这限制了其 F1 上限。在其包含多个实例的 131 行上，我们把单个掩码拆分为每个实例一个掩码。
 
-Molmo3-Aff-Eval。该基准保留 Aff-Grasp 的 721 张图像和手绘掩码，并针对训练所用线索移除阶梯的多个层级询问每个可供性：T0 是模板化对照，点明物体和可供性动词；T1 沿用 ReasonAff 的风格；T2 描述功能但不含部件名或动词；T3 只点明目标而不点明物体；T4 通过场景中的另一个物体定义功能，因此只覆盖具有可用第二物体的 329 张图像。Gemini 3.1 Pro 在与训练相同的禁用词表下撰写问题，GPT-5.1 作为裁判（Zheng et al., 2023），在候选中为 77.2--82.7\% 的问题选出预期掩码（随机命中为 25\%），并移除近重复问题，最终留下 6,494 个问题。ReasonAff 与 Molmo3-Aff-Eval 均无图像与两个可供性训练集重复。Molmo3-Aff-Eval 的 52.4\% 图像是 AGD20K（Luo et al., 2022）照片，ReasonAff 的大多数图像也是如此，因此二者算作同一类证据，HANDAL 是独立检验。
+Molmo3-Aff-Eval。该基准保留 Aff-Grasp 的 721 张图像和手绘掩码，并针对训练所用线索移除阶梯的多个层级询问每个可供性：T0 是模板化对照，点明物体和可供性动词；T1 沿用 ReasonAff 的风格；T2 描述功能但不含部件名或动词；T3 只点明目标而不点明物体；T4 通过场景中的另一个物体定义功能，因此只覆盖具有可用第二物体的 329 张图像。Gemini 3.1 Pro 在与训练相同的禁用词表下撰写问题，GPT-5.1 作为评判（Zheng et al., 2023），在候选中为 77.2--82.7\% 的问题选出预期掩码（随机命中为 25\%），并移除近重复问题，最终留下 6,494 个问题。ReasonAff 与 Molmo3-Aff-Eval 均无图像与两个可供性训练集重复。Molmo3-Aff-Eval 的 52.4\% 图像是 AGD20K（Luo et al., 2022）照片，ReasonAff 的大多数图像也是如此，因此二者算作同一类证据，HANDAL 是独立检验。
 
 
 
@@ -4779,7 +4779,7 @@ Molmo3-8B & 69.1 & 66.1 & 66.7 & 46.6 & 55.1 & 79.3 & 71.8 & 64.9 & 71.9 & 67.5 
 
 \subsection{空间推理}\label{d.10-spatial-reasoning}
 
-基准与指标。我们在表 48 的七个基准上评测空间推理：3DSRBench（Ma et al., 2025b）用于单张图像中的 3D 空间推理，ViewSpatial（Li et al., 2026a）用于视角相关推理，VSI-Bench（Yang et al., 2025b）用于室内视频上的通用空间推理，MMSI-Bench（Yang et al., 2026b）用于跨多张图像的推理，SITE（Wang et al., 2025h）覆盖图像与视频上的广泛空间技能，SPAR-Bench（Zhang et al., 2025a）用于查询图像中以点或框标记的物体，MSMU-Bench（Chen et al., 2025）用于单张图像的开放式度量测量。多项选择与 yes/no 问题按准确率评分。数值答案按平均相对准确率评分（Yang et al., 2025b），自由形式答案由 LLM 判官对照参考答案评分。SITE 报告机会校正准确率（chance-adjusted accuracy），它重新缩放准确率使随机猜测得分为 0；因此它远低于原始准确率（Molmo3-8B 为 55.1 对 68.5）。
+基准与指标。我们在表 48 的七个基准上评测空间推理：3DSRBench（Ma et al., 2025b）用于单张图像中的 3D 空间推理，ViewSpatial（Li et al., 2026a）用于视角相关推理，VSI-Bench（Yang et al., 2025b）用于室内视频上的通用空间推理，MMSI-Bench（Yang et al., 2026b）用于跨多张图像的推理，SITE（Wang et al., 2025h）覆盖图像与视频上的广泛空间技能，SPAR-Bench（Zhang et al., 2025a）用于查询图像中以点或框标记的物体，MSMU-Bench（Chen et al., 2025）用于单张图像的开放式度量测量。多项选择与 yes/no 问题按准确率评分。数值答案按平均相对准确率评分（Yang et al., 2025b），自由形式答案由 LLM 判官对照标准答案评分。SITE 报告机会校正准确率（chance-adjusted accuracy），它重新缩放准确率使随机猜测得分为 0；因此它远低于原始准确率（Molmo3-8B 为 55.1 对 68.5）。
 
 
 
@@ -4871,7 +4871,7 @@ Molmo3-4B & 98.1† & 85.6† & 78.1 & 25.0 & 63.6 \\
 
 在表 49 中，VABench-V（Yuan et al., 2026b）与 ShareRobot-V（Ji et al., 2025）要求给出机械臂或物体应遵循的路径，以有序的 2D 路点表示。EgoPlan2（Qiu et al., 2026）要求给出第一人称视频中的下一动作，RoboVQA（Sermanet et al., 2024）就机器人视频中的规划、可供性与任务成功提出开放式问题，Cosmos-Reason（Azzolini et al., 2025）就机器人与第一人称视频提出多项选择题，RoboFAC（Ye et al., 2025）询问操作是否失败、如何失败以及在哪里失败。
 
-指标。在 RefSpatial-Bench、Where2Place、PIO 与 VABench-P 上，指向答案按模型预测的点中落在掩码内的比例评分。Point-Bench 与 RoboSpatial-Home 则沿用其官方规则：Point-Bench 只对第一个点评分（计数题除外）；RoboSpatial-Home 的指向题只要前两个点中有一个落在掩码内即为正确。RefSpatial-Bench 取其三份划分的均值，RoboSpatial-Home 与 PIO 在其所有问题上取平均。多项选择与 yes/no 问题按准确率评分。OpenEQA 的回答由 LLM 判官（GPT-6 Luna（OpenAI, 2026c））对照参考答案按 1 到 5 打分；我们报告重新缩放到 0--100 的平均分。RoboVQA 用 sentence BLEU 对照参考答案评分。在 VABench-V 与 ShareRobot-V 上，预测路点与真值路点置于 1000 $\times$ 1000 坐标网格上，两条路径均按线性插值重采样到相同的路点数（取路点较多者的数量）；分数为对应点之间的均方根距离，每个样例上限为 1000（越低越好）。我们在所有样例上平均该误差：单点答案按始终停在该点的路径计分，无点的答案得 1000。
+指标。在 RefSpatial-Bench、Where2Place、PIO 与 VABench-P 上，指向答案按模型预测的点中落在掩码内的比例评分。Point-Bench 与 RoboSpatial-Home 则沿用其官方规则：Point-Bench 只对第一个点评分（计数题除外）；RoboSpatial-Home 的指向题只要前两个点中有一个落在掩码内即为正确。RefSpatial-Bench 取其三份划分的均值，RoboSpatial-Home 与 PIO 在其所有问题上取平均。多项选择与 yes/no 问题按准确率评分。OpenEQA 的回答由 LLM 判官（GPT-6 Luna（OpenAI, 2026c））对照标准答案按 1 到 5 打分；我们报告重新缩放到 0--100 的平均分。RoboVQA 用 sentence BLEU 对照标准答案评分。在 VABench-V 与 ShareRobot-V 上，预测路点与真值路点置于 1000 $\times$ 1000 坐标网格上，两条路径均按线性插值重采样到相同的路点数（取路点较多者的数量）；分数为对应点之间的均方根距离，每个样例上限为 1000（越低越好）。我们在所有样例上平均该误差：单点答案按始终停在该点的路径计分，无点的答案得 1000。
 
 结果。在指向与问答（表 48）上，我们的两个模型在开放权重与全开放模型中取得最高的具身均值，并在十二个基准中的八个上是这些模型中最强的，领先幅度最大的是 RefSpatial-Bench、Where2Place 与 VABench-P。在轨迹预测（表 49）上，我们的模型与 API 模型相当，并远超其他所有开放权重与全开放模型。在规划上，它们在 RoboVQA 上领先所有模型，在 EgoPlan2 上除 Gemini 4 Argon 外领先所有模型，并在开放权重与全开放模型中取得最高均值。
 
@@ -4885,9 +4885,9 @@ Molmo3-4B & 98.1† & 85.6† & 78.1 & 25.0 & 63.6 \\
 
 骨干结果。在 LIBERO 上，三个骨干彼此相差在 0.4 点以内，接近饱和。随着评测偏离训练分布，差距扩大：Molmo3-4B 在 LIBERO-Plus 上领先 1.1 点，在 RoboTwin 2.0 Easy 上领先 0.7 点，但在 RoboTwin 2.0 Hard 上领先 12.4 点（28.7\% 对 Qwen3.5 的 16.3\%），在需要解析指令中空间关系的 RoboSPA-Spatial 上领先 4.8 点。使用 \(\pi _ { 0 }\) 头（表 50）时，该模式在最难的设定上依然成立：Molmo3-4B 在 RoboTwin 2.0 Hard 上领先 3.2 点（25.0\% 对 Qwen3-VL 的 21.8\%），在 LIBERO-Plus 上领先 0.2 点，在 RoboSPA-Spatial 上持平（63.6\% 对 Qwen3.5 的 63.3\%），在 LIBERO 上落后 Qwen3.5 0.3 点，在 RoboTwin 2.0 Easy 上落后 1.3 点。这与深度结果一致：Molmo3 相对其他 VLM 的领先在机器人与模拟场景上最大（D.1 节）。
 
-真实世界部署。我们使用与 MolmoBot-Img（Deshpande et al., 2026）相同数量的 DROID 平台（Khazatsky et al., 2024）数据，并在 MolmoSpaces-Bench（Kim et al., 2026）以及 DROID 平台上的真实世界部署中评估性能。相应地，我们保持实验的训练成本与 MolmoBot-Img 相同，并沿用其训练超参数以便比较：配比比例、单帧观测、200k 训练步、1024 全局 batch size 与余弦 LR 调度器。我们遵循 Knowledge Insulation（Driess et al., 2025），用 Molmo3-4B 训练一个联合的基于注意力的 flow-matching 动作专家，同时保持与 MolmoBot-Img 相似的参数量。我们对状态与动作命令使用绝对关节位置表示，基于 FR3 关节限位与夹爪闭合位置按维度归一化到 {[}−1, 1{]}。我们修改 FAST（Pertsch et al., 2025）：截断尾部连续的零 DCT 系数，以 tokenization 视野 4、尺度 64、基于 4M 状态与动作块训练，并将似然仅限制在受约束的支撑集上（Lee et al., 2026a）。我们对 16 个未来动作视野与 8 个过去状态视野做 tokenize，并提供给 VLM 骨干；动作专家不对动作 token 执行注意力。我们将得到的策略称为 Molmo3Bot-Img。
+真实世界部署。我们使用与 MolmoBot-Img（Deshpande et al., 2026）相同数量的 DROID 平台（Khazatsky et al., 2024）数据，并在 MolmoSpaces-Bench（Kim et al., 2026）以及 DROID 平台上的真实世界部署中评测性能。相应地，我们保持实验的训练成本与 MolmoBot-Img 相同，并沿用其训练超参数以便比较：配比比例、单帧观测、200k 训练步、1024 全局 batch size 与余弦 LR 调度器。我们遵循 Knowledge Insulation（Driess et al., 2025），用 Molmo3-4B 训练一个联合的基于注意力的 flow-matching 动作专家，同时保持与 MolmoBot-Img 相似的参数量。我们对状态与动作命令使用绝对关节位置表示，基于 FR3 关节限位与夹爪闭合位置按维度归一化到 {[}−1, 1{]}。我们修改 FAST（Pertsch et al., 2025）：截断尾部连续的零 DCT 系数，以 tokenization 视野 4、尺度 64、基于 4M 状态与动作块训练，并将似然仅限制在受约束的支撑集上（Lee et al., 2026a）。我们对 16 个未来动作视野与 8 个过去状态视野做 tokenize，并提供给 VLM 骨干；动作专家不对动作 token 执行注意力。我们将得到的策略称为 Molmo3Bot-Img。
 
-真实世界结果。我们在 MolmoSpaces-Bench 与真实世界 DROID 环境中的 4 个任务上评估 Molmo3Bot-Img。在 MolmoSpaces-Bench 中使用同步推理，每 8 步重规划一次，并在连续 16 步无状态变化时用 8 步翻转夹爪位置，以避免在初始位姿处空转。我们在不收集微调数据的零样本初始场景中评估真实世界 DROID 部署，并使用 RTC（Black et al., 2025b）以异步推理部署；为便于比较，我们对 MolmoBot-Img 做同样处理。我们确认 Molmo3-4B 超过 MolmoBot-Img，在有足够数据时可以作为真实世界机器人操作策略的有竞争力骨干，这与 MolmoSpaces-Bench 上 Molmo3Bot-Img 超过 MolmoBot-Img、\(\pi _ { 0 . 5 }\)（Intelligence et al., 2025）及其变体的趋势一致。
+真实世界结果。我们在 MolmoSpaces-Bench 与真实世界 DROID 环境中的 4 个任务上评测 Molmo3Bot-Img。在 MolmoSpaces-Bench 中使用同步推理，每 8 步重规划一次，并在连续 16 步无状态变化时用 8 步翻转夹爪位置，以避免在初始位姿处空转。我们在不收集微调数据的零样本初始场景中评测真实世界 DROID 部署，并使用 RTC（Black et al., 2025b）以异步推理部署；为便于比较，我们对 MolmoBot-Img 做同样处理。我们确认 Molmo3-4B 超过 MolmoBot-Img，在有足够数据时可以作为真实世界机器人操作策略的有竞争力骨干，这与 MolmoSpaces-Bench 上 Molmo3Bot-Img 超过 MolmoBot-Img、\(\pi _ { 0 . 5 }\)（Intelligence et al., 2025）及其变体的趋势一致。
 
 \subsection{通用问答}\label{d.13-general-qa}
 
@@ -5146,7 +5146,7 @@ Molmo3 & 100.0 & 100.0 100.0 & Molmo3 & 51.6 & 51.0 \\
 \begin{enumerate}
 \def\labelenumi{(\alph{enumi})}
 \item
-  点对点。移除点对点数据或绝对位置嵌入会降低模型理解输入点的稳健性。我们报告模型在真实图像以及对抗性平铺图像（将真实图像中的 14$\times$14 patch 重复拼接）和空白图像（全灰）上返回随机输入点的准确率。
+  点对点。移除点对点数据或绝对位置嵌入会降低模型理解输入点的鲁棒性。我们报告模型在真实图像以及对抗性平铺图像（将真实图像中的 14$\times$14 patch 重复拼接）和空白图像（全灰）上返回随机输入点的准确率。
 \item
   深度。需要 caption + depth 数据以避免深度输入偏置。Cap F1 按 Deitke et al.~(2025) 在留出的描述评测集上测量。
 \end{enumerate}
@@ -5615,7 +5615,7 @@ Molmo3-8B} \\
 
 空间推理数据集。空间推理的训练数据往往依赖一个合成成分：空间事实从 3D 信息计算而来，或由估计深度提升（Chen et al., 2024a; Cheng et al., 2024），或读自仿真场景与真实扫描的标注（Ray et al., 2025; Brown et al., 2025; Song et al., 2025; Daxberger et al., 2025; Zhang et al., 2025a; Chen et al., 2025; Xu et al., 2026; Yang et al., 2026c），然后被表述为问题。近期的 InternSpatial（Deng et al., 2026）、VST（Yang et al., 2025c）、SenseNova-SI（Cai et al., 2026）和 OpenSpatial（Liu et al., 2026）等集合汇聚了许多来源，SPAR-7M、VST 和 SenseNova-SI 覆盖单图、多视角和视频。这些工作共享若干做法：答案由几何计算而措辞由 LLM 撰写（Zhang et al., 2025a; Deng et al., 2026; Xu et al., 2026），问题经由可见性或不遮挡检查来约束（Song et al., 2025; Xu et al., 2026; Liu et al., 2026），答案做平衡（Daxberger et al., 2025; Brown et al., 2025），而更多合成数据带来递减收益，小而精选的配比有时优于全量（Brown et al., 2025; Liu et al., 2026）。Molmo3-SR 遵循这些做法，但在组合方式上不同：七个真实与合成室内数据集被解析为一种表示，同时保留逐帧物体掩码和已配准的度量深度，因此同一个可见性测试决定单张图像、图像集或视频能回答什么，关于同一视觉输入的所有问题共享同一训练行。我们不追求规模最大化，而是把数据浓缩为紧凑、平衡的预算；在固定训练预算的消融中，去掉浓缩或分组会降低空间基准的平均分（E.6 节）。
 
-具身推理。视觉语言模型越来越多地作为高层规划器和策略骨干支撑机器人系统（Team et al., 2025; Black et al., 2025a; Bjorck et al., 2025）。这些角色要求理解场景和任务指令以确定在哪里交互：RoboPoint（Yuan et al., 2025）预测空间可供性，RoboRefer（Zhou et al., 2025a）通过多步推理解析空间指代。其他工作发展推理物理交互和任务执行所需的能力：Cosmos-Reason1（Azzolini et al., 2025）聚焦物理理解与具身推理，RoboVQA（Sermanet et al., 2024）训练视频条件模型做规划、可供性推理和成功评估，RoboFAC（Ye et al., 2025）处理失败分析与纠正。更广泛的具身模型，包括 Pelican-VL 1.0（Zhang et al., 2025b）、MiMo-Embodied-7B（Hao et al., 2025）、RoboBrain 2.5（Tan et al., 2026）、Molmo2-ER（Fang et al., 2026）、Embodied-R1.5（Yuan et al., 2026c）、Vesta（Bjorck et al., 2026）、Hy-Embodied-VLM-1.0（Wang et al., 2026c）和 RynnBrain 1.1（Li et al., 2026b），汇集了横跨空间理解、定位和规划的多种能力。我们在几何感知和精确定位之外评测这些机器人相关能力，评估 Molmo3 作为全开放机器人感知与推理基础的潜力。
+具身推理。视觉语言模型越来越多地作为高层规划器和策略骨干支撑机器人系统（Team et al., 2025; Black et al., 2025a; Bjorck et al., 2025）。这些角色要求理解场景和任务指令以确定在哪里交互：RoboPoint（Yuan et al., 2025）预测空间可供性，RoboRefer（Zhou et al., 2025a）通过多步推理解析空间指代。其他工作发展推理物理交互和任务执行所需的能力：Cosmos-Reason1（Azzolini et al., 2025）聚焦物理理解与具身推理，RoboVQA（Sermanet et al., 2024）训练视频条件模型做规划、可供性推理和成功判定，RoboFAC（Ye et al., 2025）处理失败分析与纠正。更广泛的具身模型，包括 Pelican-VL 1.0（Zhang et al., 2025b）、MiMo-Embodied-7B（Hao et al., 2025）、RoboBrain 2.5（Tan et al., 2026）、Molmo2-ER（Fang et al., 2026）、Embodied-R1.5（Yuan et al., 2026c）、Vesta（Bjorck et al., 2026）、Hy-Embodied-VLM-1.0（Wang et al., 2026c）和 RynnBrain 1.1（Li et al., 2026b），汇集了横跨空间理解、定位和规划的多种能力。我们在几何感知和精确定位之外评测这些机器人相关能力，评测 Molmo3 作为全开放机器人感知与推理基础的潜力。
 
 VLM 作为机器人操作的骨干。视觉-语言-动作（VLA）模型从预训练 VLM 初始化权重并接上动作输出架构：OpenVLA（Kim et al., 2024）用语言头预测离散动作 token，OpenVLA-OFT（Kim et al., 2025）并行解码连续动作块，$\pi$0（Black et al., 2025a）、GR00T N1（Bjorck et al., 2025）和 MolmoAct2（Fang et al., 2026）则附加 flow-matching 动作模块。这类工作大多固定一个骨干，改变动作头、机器人数据或训练配方。StarVLA-$\alpha$（Ye et al., 2026）相反，保持一个框架而更换骨干，发现 Qwen3.5 略优于 Qwen3-VL；VLAct（Yang et al., 2026a）先在机器人数据上继续预训练 Qwen3-VL 骨干再微调。我们在受控仿真设置中、在其他因素不变的情况下，将 Molmo3-4B 与 Qwen3-VL 和 Qwen3.5 对比，并在使用 MolmoBot 数据集的真实部署中验证其作为 VLA 骨干的可行性（D.12 节）。
 
@@ -5639,7 +5639,7 @@ VLM 作为机器人操作的骨干。视觉-语言-动作（VLA）模型从预�
 
 物体可供性。可供性数据集标注物体可在何处被操作，但用封闭词表而非问题来索引标签：UMD（Myers et al., 2015）和 IIT-AFF（Nguyen et al., 2017）中可供性类别的部件掩码，3D AffordanceNet（Deng et al., 2021）中的点云标签，AGD20K（Luo et al., 2022）中可供性类别的热图，HANDAL（Guo et al., 2023）中的把手掩码，Aff-Grasp（Li et al., 2025a）中从第一视角视频学到的掩码，以及 HOVA-500K（Ma et al., 2025a）中带物体和动作标签的接触点。我们复用这些标注而不新采集：Aff-HOVA 把 HOVA-500K 的接触点改写为自由形式问题，Molmo3-Aff-Eval 保留 Aff-Grasp 的掩码并对其提问，我们的 HANDAL 测试亦然。语言条件基准把部件掩码与指令配对（Wan et al., 2025; Wang et al., 2026b; Wu et al., 2025）；它们改变指令的措辞方式，但不控制指令陈述哪些线索，而我们的线索移除阶梯在每一档固定线索，直至既不点名部件也不点名物体的问题。可供性模型大多通过专用头预测掩码或热图，如 RAGNet 的 AffordanceVLM（Wu et al., 2025）中的 SAM 解码器和 Affordance-R1（Wang et al., 2026b）中的 SAM2，或 LOCATE（Li et al., 2023a）、AffordanceLLM（Qian et al., 2024）、GLOVER（Ma et al., 2024b）和 GLOVER++（Ma et al., 2025a）中的热图。Molmo3 则以与其他指向任务相同的格式用点作答（Deitke et al., 2025），按点是否落在部件掩码内评分，这与机器人指向基准（Yuan et al., 2025; Cheng et al., 2025; Zhou et al., 2025a）一致——它们的可供性子集较小或停留在物体级。
 
-DoPoints。可供性定位为每个物体和动作预测一个区域（Luo et al., 2022; Qian et al., 2024），关节工作预测部件如何运动，但大多在仿真或 3D 资产上（Mo et al., 2021），指向 VLM 每次查询定位一个目标且不含运动（Deitke et al., 2025; Yuan et al., 2025; Zhou et al., 2025a）。过程性数据集给出有序步骤，但按时间而非图像定位（Zhukov et al., 2019; Song et al., 2023）。DoPoints 把这几条线索汇于一个答案：一份有序的操作指南，步骤提到的每个部件都得到一个点和一个运动；据我们所知，此前没有数据集或指标同时评估步骤、顺序、放置和运动。我们的任务指南复用 Ego4D（Grauman et al., 2022）和 Action100M（Chen et al., 2026a）的帧，并为这些来源只按时间标记的步骤添加点。与在生成图像上训练的先前工作一样（Sariyildiz et al., 2022; He et al., 2023），我们生成物体图像，但几乎每个点和运动都由人放置，且在真实网络照片上测试，因此该基准直接度量生成图像与真实图像之间的差距。SUS 只用 VLM 判官匹配步骤文本，而 LLM 判官有已知偏差，包括偏好与自身相似的输出（Zheng et al., 2023; Panickssery et al., 2024）；判官从不看点，点是对照部件掩码评分的。
+DoPoints。可供性定位为每个物体和动作预测一个区域（Luo et al., 2022; Qian et al., 2024），关节工作预测部件如何运动，但大多在仿真或 3D 资产上（Mo et al., 2021），指向 VLM 每次查询定位一个目标且不含运动（Deitke et al., 2025; Yuan et al., 2025; Zhou et al., 2025a）。过程性数据集给出有序步骤，但按时间而非图像定位（Zhukov et al., 2019; Song et al., 2023）。DoPoints 把这几条线索汇于一个答案：一份有序的操作指南，步骤提到的每个部件都得到一个点和一个运动；据我们所知，此前没有数据集或指标同时评测步骤、顺序、放置和运动。我们的任务指南复用 Ego4D（Grauman et al., 2022）和 Action100M（Chen et al., 2026a）的帧，并为这些来源只按时间标记的步骤添加点。与在生成图像上训练的先前工作一样（Sariyildiz et al., 2022; He et al., 2023），我们生成物体图像，但几乎每个点和运动都由人放置，且在真实网络照片上测试，因此该基准直接度量生成图像与真实图像之间的差距。SUS 只用 VLM 判官匹配步骤文本，而 LLM 判官有已知偏差，包括偏好与自身相似的输出（Zheng et al., 2023; Panickssery et al., 2024）；判官从不看点，点是对照部件掩码评分的。
 
 \section{局限性}\label{g-limitations}
 
