@@ -40,6 +40,18 @@ python3 scripts/fix_ocr_artifacts.py <working_dir>/main.tex -v
 
 This handles escaped `\$`, Unicode math chars, and control characters. Re-run after merging chunks too.
 
+### 3.5. Rebuild Whole-Table Raw Dumps
+
+Before splitting, detect tables MinerU emitted as loose text lines (no
+`\begin{longtable}`, no `&`, model names and numbers one per line; a window
+with >=30 of 80 pure-numeric lines is the signature). `scripts/rebuild_raw_tables.py`
+reconstructs them from the source PDF via word y-position rows and
+numeric-cell x-center column cuts; the spec (page, y-range, xleft, header
+cells, anchors) is per-document JSON. Verify each rebuild row-by-row against
+the PDF, then run `check_tables.py` before dispatching translation agents —
+a guessed header column order compiles, looks aligned, and is wrong.
+See SKILL.md step 2.8 and the Molmo3 example.
+
 ### 4. Extract Comparison Material from Source PDF
 
 Using pymupdf (preferred, available in project Python env) or pdftotext:

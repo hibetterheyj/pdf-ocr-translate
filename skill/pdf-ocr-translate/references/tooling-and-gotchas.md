@@ -125,6 +125,11 @@ Some errors survive OCR cleanup + translation. Common post-translation errors:
 - `\setcounter{enumi}{...}` without prior `\begin{enumerate}` — from OCR misreading of figure labels
 - Unicode characters re-introduced during translation — re-run `fix_ocr_artifacts.py`
 - `\mathbb{1}` requiring `bbold` package — replace with `\mathbf{1}` or ensure `bbold` installed
+- a raw `%` inside a translated `\caption{...}` — it comments out the closing brace, `\label` and `\\`, and longtable cascades into thousands of `Extra alignment tab` / `Misplaced \noalign` errors, eventually `TeX capacity exceeded [semantic nest size]`. Scan every `\caption{` line after merging for a `%` not preceded by a backslash; translators write `（ASR，%）` without thinking (Molmo3: one such caption produced 5,179 errors)
+- `Package caption Error: No float type 'none' defined` — a `\def\LTcaptype{none}` wrapper survived on a table that now carries a real `\caption`; once the caption package is loaded, delete every LTcaptype wrapper
+- `File ended while scanning use of \@writefile` at `\begin{document}` — stale `.aux`/`.toc` from a previously crashed run; clear them and recompile before diagnosing anything
+- `I can't find file 'SimSun'` / `input SimSun` + Emergency stop — a fallback font in MinerU's `\IfFontExistsTF` chain resolves on lookup but cannot load, so TeX goes looking for a *file* named SimSun. Put the platform's real font (Songti SC on macOS) first in the chain
+- captions compiling as `Figure N:` although `\renewcommand{\figurename}{图}` is in the preamble — polyglossia resets it at language activation, same as `\contentsname`; move all three renewcommands into the body right after `\begin{document}`
 
 ## Figure Extraction Heuristics
 

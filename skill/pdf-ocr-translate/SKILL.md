@@ -163,6 +163,34 @@ on text you have already rewritten.** Walk up from the table's own
 `\begin{longtable}` line rather than searching for a marker string. And when a
 pass is meant to be re-runnable, test it by running it twice.
 
+### 2.8. Whole Tables Dumped as Loose Lines of Text
+
+Before splitting, scan for this — it is invisible to every pass above. A table
+can arrive with no `\begin{longtable}`, no `&` separators and a garbled header:
+just model names and numbers, one per line, in reading order. On Molmo3 five
+tables went this way (~2,300 lines, a quarter of the paper's result data), and
+nothing errored, because loose text is legal LaTeX.
+
+Detection: a window of lines with high pure-numeric density (≥30 of 80 lines
+matching `^\d+(\.\d+)?$`) and no `&`/`\begin{longtable}`. Caption prose for the
+table sits somewhere near the region, sometimes glued (`Table41 Cameraintrinsics.`)
+or even promoted to a bogus `\subsection{}` (Molmo3's Table 17 arrived as two
+fake subsections).
+
+`scripts/rebuild_raw_tables.py` reconstructs the table from the source PDF:
+words are bucketed into y-bands (one band per row) and column boundaries are
+derived from the x-centers of the *numeric* cells, which cluster one per
+column. The spec is per-document JSON like a table-width plan — page, y-range,
+`xleft`, header cells, anchor regexes. Verify each rebuild against the PDF
+row-by-row before trusting it, and run `check_tables.py` afterwards: a header
+cell count that disagrees with the declared columns is the fastest way to
+catch a **guessed header order**. On Molmo3 a guessed order compiled and
+aligned plausibly and was wrong; the translator agent caught it only because
+the header had 24 cells against 22 data columns. The declared column count is
+numeric columns + 1 for the label column — forgetting the `+1` reports as
+hundreds of `Extra alignment tab` errors. See
+[example/molmo3_report/](example/molmo3_report/) for the worked run.
+
 ### 3. Split into Translation Chunks
 
 For papers longer than ~300 lines, split the document at major section boundaries. Use the bundled splitter — it handles page-marker removal, chunk size budgeting, and page-range mapping:
@@ -180,7 +208,16 @@ This writes `parts/chunk_NN_*.tex` plus `parts/CHUNK_MAP.json` (chunk → source
 - keeps the multi-line title heading whole in the preamble chunk
 - flags chunks whose heading matches `--drop-markers` (default `contents`) as `DROP_AT_MERGE`
 
-Budget chunk size by `�` density, not just line count — a 500-line proof chunk with 300 `�` symbols takes longer than an 800-line prose chunk with none. Reference the Kimi K3 example (~4000 lines, 9 chunks, 6 agents) and the MAI-Thinking-1 example (7495 lines, 35 chunks, 27 agents in two waves of 14+13).
+Budget chunk size by `�` density, not just line count — a 500-line proof chunk with 300 `�` symbols takes longer than an 800-line prose chunk with none. Reference the Kimi K3 example (~4000 lines, 9 chunks, 6 agents) and the MAI-Thinking-1 example (7495 lines, 35 chunks, 27 agents in two waves of 14+13), and the Molmo3 example (11,685 lines, 35
+chunks, 14 agents with 1-3 chunks each; two pure-References chunks need no
+translation at all -- brief those agents to verify only).
+
+**Run the table checks before dispatching agents** (see steps 2.8 and 6.5):
+`check_tables.py --parts parts` catches declared-vs-actual column mismatches
+now, while the fix is one regex on `main.tex`; after translation the same fix
+means re-translating a chunk. A rebuilt table's header order is the one thing
+worth this extra pass -- a guessed order reaches the agents looking plausible
+and only comes out when an agent cross-checks against the PDF.
 
 ### 4. Translate Chunks in Parallel
 
@@ -238,8 +275,9 @@ collects them with the reasoning:
 
 - `\setCJKmainfont` / `\setCJKsansfont` are **preamble-only** — after `\begin{document}` they raise "Can be used only in preamble".
 - `\renewcommand{\contentsname}{目录}` must go **in the body**, right before `\tableofcontents`: polyglossia re-activates the language and resets it, so a preamble-level setting is silently lost.
+- `\renewcommand{\figurename}{图}` and `\renewcommand{\tablename}{表}` need the same treatment — **in the body, right after `\begin{document}`**. polyglossia resets those too; placed in the preamble they are silently lost and every caption in the compiled PDF reads `Figure N:` / `Table N:` while the source looks correct. (Found on Molmo3: the preamble carried both renewcommands and they had no effect.)
+- Put the platform's own font **first** in MinerU's `\IfFontExistsTF` chain. The chain only guards font *selection*, and a `SimSun`/`FangSong` fallback that resolves on lookup but fails to load sends TeX hunting for a *file* named `SimSun` (`input SimSun`, then `mktextfm`) and the run dies with Emergency stop on machines that have the fallback installed but not the font.
 - Insert the TOC **after the centred title block**, not right after `\begin{document}`. MinerU's preamble chunk contains `\begin{document}` and the title follows it, so inserting at `\begin{document}` puts the contents pages ahead of the title page.
-- ctex does not relabel caption prefixes; add `\renewcommand{\figurename}{图}` and `\renewcommand{\tablename}{表}` or every caption reads `Figure N:`.
 - Load `xurl` **before** `hyperref` so long URLs can break (see step 6.5).
 
 ### 5.5. Normalize Heading Levels
@@ -337,8 +375,20 @@ the table straight off the page. Fix this on the merged file, before compiling:
    tables' captions bunch up and read as both belonging to the later one. Move
    each into a real `\caption` directly under `\begin{longtable}` (that is where
    longtable prints a top caption) and drop the `\def\LTcaptype{none}` that
-   suppressed numbering. Then two longtable defaults still bite:
+   suppressed numbering. Two traps live here:
 
+   - **`\def\LTcaptype{none}` collides with the caption package.** Loading
+     `caption` (which step 6.5 needs for `singlelinecheck=false`) redefines
+     longtable's caption machinery, and a `{none}` captype on a table that now
+     carries a real `\caption` aborts with `No float type 'none' defined`.
+     Once *every* table has a caption, delete all the `LTcaptype` wrappers —
+     they are obsolete, not harmless.
+   - **A raw `%` inside the caption text comments out the rest of the line.**
+     Translators write `（ASR，%）` into `\caption{...}`, and the `%` swallows
+     the closing brace, the `\label` and the `\\`, which longtable then parses
+     as a broken alignment — one such caption produced 5,179 cascading errors
+     on Molmo3 before the real cause was found. After merging, scan every
+     `\caption{` line for `%` not preceded by a backslash and escape it.
    - `\caption` is typeset in a box `\LTcapwidth` wide, and **that length
      defaults to 4in — about 289pt — no matter how wide the table is.** In a
      500pt table the caption renders as a narrow box centred inside it, its left
@@ -360,6 +410,21 @@ the table straight off the page. Fix this on the merged file, before compiling:
    the body prose. Measure the *original* PDF's column positions and rescale
    them so the columns plus their gutter fill `\textwidth`; `em` widths track
    the font size, `\linewidth` fractions survive a caption-size change.
+
+6. **Very wide tables (≥15 columns) need a shrink ladder, applied in order:**
+   convert the label column to `L{}` (it wraps), drop the wrapper to
+   `\scriptsize` with `\setlength{\tabcolsep}{1.8pt}`, rotate long header
+   names with `\rotatebox{90}{...}` (the header names, not the data, set the
+   `l`-column minimum — `ViewSpatial` at scriptsize is wider than any number),
+   and for 21+ columns go to `\tiny`. After the ladder, a bounded residue of
+   40–65pt overhang on the mega-tables is an acceptable stopping point: the
+   source PDF typically set those same tables at ~6pt, and unreadable-but-
+   inside-the-margin is a worse trade than readable-with-bounded-overhang.
+   Record the residue in the example README as known issues rather than
+   chasing it to zero. Related trap: the audit's *caption* overflows on those
+   pages are not caption bugs — longtable centres the caption box on the
+   table's width, so an over-wide table drags its caption past the margin
+   too. Fix the table, not the caption.
 
 Then verify the result against the compiled PDF rather than the source:
 
@@ -414,13 +479,15 @@ xelatex -interaction=nonstopmode main_cn.tex  # third pass for TOC
 
 **Troubleshooting compilation errors:**
 - `File 'X.sty' not found` → `sudo tlmgr install X`
-- `I can't find file 'SimSun'` → Update font fallback chain (add macOS fonts)
+- `I can't find file 'SimSun'` / `input SimSun` + Emergency stop → a fallback font in the `\IfFontExistsTF` chain resolves on lookup but cannot load; put the platform's real font (Songti SC) first in the chain (step 5)
 - `Missing $ inserted` / `Missing number` → Run `fix_ocr_artifacts.py` again on the merged file; these come from OCR artifacts that survived translation
-- `Undefined control sequence` (many, clustered) → usually the `\n` literal trap or stray text-mode math; check the compile log for `\textbackslash{}n` and `\leq`/`\nmid` in prose
-- `Extra alignment tab has been changed to \cr` → a table row has one `&` too many (OCR merged two cells); compare with the PDF page
+- `Undefined control sequence` (many, clustered) → usually the `\n` literal trap or stray text-mode math; check the compile log for `\textbackslash{}n` and `\leq`/`\nmid` in prose. A bare `\degree` is the same class — define it (`\renewcommand{\degree}{\ensuremath{^{\circ}}}`) if degree signs got wrapped
+- `Extra alignment tab has been changed to \cr` → a table row has one `&` too many (OCR merged two cells); compare with the PDF page. If it repeats hundreds of times from one table, a caption's `\label{...}\\` was eaten (see the raw `%` trap in step 6.5) or a rebuilt table's declared column count is off (step 2.8)
+- `Package caption Error: No float type 'none' defined` → a `\def\LTcaptype{none}` wrapper survived on a table that now has a real `\caption`; delete the wrapper (step 6.5)
+- `!` cascade with `semantic nest size=1000` exceeded → a longtable header/body is structurally broken upstream of the reported line; find the *first* error and fix that, not the cascade (and clear stale `.aux`/`.toc` from the crashed run before recompiling)
 - `Text line contains an invalid character` → Control characters in OCR output; run cleanup script
 - `Missing character: There is no X` → Raw Unicode math left in prose; wrap in math mode (see step 6)
-- Non-zero errors with `-halt-on-error` are expected (OCR artifacts); use `-interaction=nonstopmode` to power through. Zero-error compiles are achievable — see the spatiotemporal and MAI-Thinking-1 examples
+- Non-zero errors with `-halt-on-error` are expected (OCR artifacts); use `-interaction=nonstopmode` to power through. Zero-error compiles are achievable — see the spatiotemporal, MAI-Thinking-1 and Molmo3 examples
 
 If the user explicitly requires a pandoc-generated artifact, wrap the already-compiled native PDF:
 ```bash
@@ -500,6 +567,10 @@ Added after a MiMo-V2.6 run; these cover the structural artifact classes in step
 - **`scripts/strip_ocr_contents.py`** — Delete the OCR copy of the printed table of contents (it carries the source language's page numbers, and sits mid-chunk so DROP_AT_MERGE misses it)
 - **`scripts/strip_leaked_figure_labels.py`** — Drop body paragraphs MinerU read out of a figure's interior; matches whole standalone lines so real table labels are not caught
 
+Added after a Molmo3 run; covers the whole-table raw-dump class in step 2.8:
+
+- **`scripts/rebuild_raw_tables.py`** — Rebuild tables MinerU emitted as loose lines of text. Rows come from clustering word y-positions, column boundaries from numeric-cell x-centers, so no table structure has to survive the OCR. Takes a per-document JSON spec (page, y-range, xleft, header cells, anchor regexes) like a table-width plan; idempotent via `% REBUILT:` markers. The module docstring records the three calibration traps: label-column boundary, header order read off the rotated header words' own x positions, and declared columns = numeric columns + 1
+
 ## Assets
 
 - **[assets/pandoc_wrapper.template.md](assets/pandoc_wrapper.template.md)** — Minimal pandoc wrapper template
@@ -519,3 +590,5 @@ See **[example/mai_thinking_1_report/](example/mai_thinking_1_report/)** for the
 See **[example/deepseek_v4_1_flash_report/](example/deepseek_v4_1_flash_report/)** for the run that produced the scripts in step 2.5 and 6.5 (3,313-line OCR, 51-page PDF, 15 chunks, 49-page output, 0 errors / 0 missing glyphs). It is the best example to read if you need to recover dropped math or fix table layout. It demonstrates: **80 U+FFFD symbols recovered from PDF span-font data** (including a wrong `λ`/`τ` that only the surrounding sentence exposed), 12 figures re-rendered at 400 DPI from vector PDF because the OCR cutouts were 41 fragments, a table header written as one `\multicolumn` of flowing text that had to be split into per-column cells, three URLs that OCR had split with a space, two empty `enumerate` blocks printing as stray `(a)` `(b)`, and a merge order bug that put the table of contents before the title page. `translate_latex/` keeps every pipeline script and `README.md` records the reasoning.
 
 See **[example/mimo_v2_6_report/](example/mimo_v2_6_report/)** for the run that produced the cross-validation step (1.5) and the structural-artifact scripts (2.6). Unlike the earlier examples it had **two OCR passes that disagreed**, so the base is a splice: pipeline-pass prose, VLM-pass tables. It demonstrates per-table cross-validation and why one pass is not uniformly better (87.8% similarity; the pipeline pass broke equation (1) with a double subscript and dropped 11 of 12 `-` placeholders, while its prose was cleaner), 24 U+FFFD recovered, 97 ligature losses restored, 31 image stubs re-rendered into 17 figures, footnotes reattached, captions moved above their tables with `\LTcapwidth` set, and the two idempotency bugs described in step 2.7.
+
+See **[example/molmo3_report/](example/molmo3_report/)** for the run that hit a failure mode none of the earlier examples had: **five whole tables emitted as loose lines of text** (no `\begin{longtable}`, no `&`, garbled headers) — a quarter of the paper's result data. `rebuild_raw_tables.py` reconstructs them from the source PDF by clustering word y-positions into rows and deriving column boundaries from numeric-cell x-centers; the README records the three calibration traps (label-column boundary, multi-level header order read off rotated header words rather than guessed, declared columns = numeric columns + 1 for the label). It also demonstrates: a wrong header column order that a translation agent caught against the PDF, raw `%` inside a translated `\caption{}` commenting out the rest of the line and producing 5,179 cascading errors, `\def\LTcaptype{none}` colliding with the caption package once every table carries a real `\caption`, `\figurename` needing the same body-placement rule as `\contentsname` (polyglossia resets both), the graded wide-table shrink ladder (L{} label column → scriptsize + tabcolsep → `\rotatebox{90}` headers → `\tiny` for 21+ columns), and 76 ligature losses fixed with the two-sided PDF test.

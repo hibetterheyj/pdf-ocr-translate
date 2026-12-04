@@ -72,14 +72,15 @@
 
 % --- 6. Caption names and the table of contents ---------------------------
 % ctex does not relabel \caption prefixes; do it explicitly.  \figurename and
-% \tablename may sit in the preamble.
-\renewcommand{\figurename}{图}
-\renewcommand{\tablename}{表}
-
-% \contentsname is different: polyglossia re-activates the language after the
-% preamble and resets it, so a preamble-level \renewcommand is silently lost.
-% It must go in the body, immediately before \tableofcontents.
+% \tablename belong IN THE BODY, right after \begin{document} -- the same rule
+% as \contentsname below.  polyglossia resets all three at language activation;
+% placed in the preamble they are silently lost, and the compiled PDF reads
+% "Figure N:" / "Table N:" while the .tex source looks correct.  (Found on
+% Molmo3: both renewcommands sat in the preamble and had no effect.)
 %
+% \begin{document}
+% \renewcommand{\figurename}{图}
+% \renewcommand{\tablename}{表}
 % \renewcommand{\contentsname}{目录}
 % \tableofcontents
 %
