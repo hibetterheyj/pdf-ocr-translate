@@ -1,32 +1,20 @@
 #!/usr/bin/env python3
-"""Restore the ligature glyphs MinerU swallowed.
+"""Restore the `f` that MinerU drops from `ff`/`fi` ligatures.
 
-Both OCR passes drop the `f` that belongs to an `ff`/`fi`/`fl` ligature, so
-"effective" becomes "efective", "offline" becomes "ofline", "buffer" becomes
-"bufer".  The damage is invisible in isolation — the result is still a
-word-shaped string and nothing in LaTeX complains.
+"effective" -> "efective", "offline" -> "ofline", also in reference author
+names ("Hoffmann" -> "Hofmann"). The result is still a word-shaped string and
+nothing in LaTeX complains, so only a deliberate scan finds them.
 
-Confirmed against the PDF text layer in both directions: the broken spelling
-does **not** occur in `pdf_pages/*.txt`, the repaired one does.  That two-sided
-test is what keeps this list honest.  A dictionary-only scan is not enough in
-either direction:
+The built-in word list is the set found in one report (MiMo-V2.6). It is
+document-specific in the same way a table-width plan: re-derive yours with the
+two-sided PDF test (broken spelling absent from pdf_pages/*.txt AND repaired
+one present -- a dictionary-only scan invents repairs for surnames and misses
+inflected forms) and pass it as --pairs, or take the built-in list plus
+--pairs additions. Run before splitting; the chunks inherit the fix.
 
-  * it proposes repairs for surnames and acronyms that were never broken
-    ("Guo" -> "gulo", "SFT" -> "sift");
-  * it *misses* real losses whenever the repair is an inflected form the system
-    word list lacks — `/usr/share/dict/words` has no "efforts", so the scan
-    above silently dropped `eforts -> efforts` until the PDF was used as the
-    dictionary instead.
-
-Run before splitting; the chunks inherit the fix.
-
-The word list below is the set found in one report (MiMo-V2.6, 97 occurrences
-across 33 forms).  It is document-specific in the same way a table-width plan
-is: re-derive it per document with the two-sided PDF test described above
-rather than assuming these words appear.  The scan is cheap — a dictionary pass
-over the prose, then confirm each candidate against `pdf_pages/*.txt`.
-
-Usage:  fix_ligatures.py main.tex          # in place
+Usage:  fix_ligatures.py main.tex                     # built-in list
+        fix_ligatures.py main.tex --pairs efective=effective,ofline=offline
+        fix_ligatures.py main.tex --pairs-file molmo3.txt
 """
 from __future__ import annotations
 
@@ -34,6 +22,7 @@ import argparse
 import pathlib
 import re
 import sys
+from pathlib import Path
 
 # Broken -> repaired, lower case.  Applied with the first letter's case
 # preserved (Efective -> Effective).
@@ -82,10 +71,32 @@ EXACT: dict[str, str] = {
 }
 
 
+def load_pairs(args) -> dict[str, str]:
+    """Built-in list + --pairs (a,b=c) + --pairs-file (one `a=b` per line)."""
+    pairs = dict(LIGATURES)
+    if args.pairs:
+        for item in args.pairs.split(","):
+            broken, _, fixed = item.partition("=")
+            broken, fixed = broken.strip().lower(), fixed.strip().lower()
+            if broken and fixed:
+                pairs[broken] = fixed
+    if args.pairs_file:
+        for line in Path(args.pairs_file).read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            broken, _, fixed = line.partition("=")
+            pairs[broken.strip().lower()] = fixed.strip().lower()
+    return pairs
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("tex")
+    ap.add_argument("--pairs", help="extra broken=fixed pairs, comma-separated")
+    ap.add_argument("--pairs-file", help="file of `broken=fixed` lines (document-specific list)")
     args = ap.parse_args()
+    pairs = load_pairs(args)
 
     path = pathlib.Path(args.tex)
     text = path.read_text(encoding="utf-8")
@@ -102,7 +113,7 @@ def main() -> int:
         text, n = pattern.subn(fixed, text)
         counted(broken, fixed, n)
 
-    for broken, fixed in LIGATURES.items():
+    for broken, fixed in pairs.items():
         # Never inside a control sequence (\efective) or glued to a word.
         pattern = re.compile(r"(?<![\\A-Za-z])" + broken + r"(?![A-Za-z])", re.I)
 

@@ -1,39 +1,15 @@
 #!/usr/bin/env python3
-"""Render each figure from the source PDF at high resolution.
+"""Render each figure from the source PDF at 400 DPI instead of using MinerU's cutouts.
 
-Why re-render instead of using MinerU's cutouts
------------------------------------------------
-MinerU slices a multi-panel figure into one bitmap per panel, at screen
-resolution, so a six-panel figure arrives as six ~400x300 fragments whose axis
-labels turn to mush once scaled to text width.  On the MiMo-V2.6 run that was
-31 stubs for 17 figures.
+MinerU slices multi-panel figures into per-panel bitmaps at screen resolution,
+so labels turn to mush at text width; the source PDF usually draws them as
+vectors. The crop box is derived per caption (everything above it, down to the
+last line of running prose), with two guards: a caption must touch figure ink
+(a paragraph opening "Figure 11 compares ..." is skipped), and the horizontal
+extent is measured, not assumed. Writes images_hi/manifest.json so a bad crop
+is visible; check it after every run.
 
-The source PDF usually draws these figures as vectors, so rendering the ink
-region at 400 DPI recovers crisp labels at no extra size cost.  Panels that are
-genuine bitmaps (screenshots, photos) still re-render fine from the embedded
-image.
-
-How the crop box is found
--------------------------
-The technique assumes figures sit at the top of a page with the caption
-directly beneath — the common LaTeX float layout, and what MinerU's reading
-order reflects.  For each caption it takes everything above, down to the last
-line of running prose (a text block that is both near-column-width *and* long),
-then trims the white border of the rendered bitmap.
-
-Deriving the box rather than hand-listing crops means a caption that moves does
-not silently produce a wrong crop; the manifest records what was used.  Two
-guards keep it honest:
-
-  * a caption must touch figure ink — a paragraph that merely opens with
-    "Figure 11 compares ..." has running prose above it and is skipped;
-  * the horizontal extent is *measured*, not assumed.  Figures are often wider
-    than the text column, and a fixed clip shaves their outer panels.
-
-Check the manifest after a run, and spot-check the contact sheet; a figure whose
-crop box swallowed a paragraph is obvious there and nowhere else.
-
-Usage:  render_figures.py --pdf <source.pdf> --out-dir images_hi [--dpi 400]
+Usage: render_figures.py --pdf <source.pdf> --out-dir images_hi [--dpi 400]
 """
 from __future__ import annotations
 

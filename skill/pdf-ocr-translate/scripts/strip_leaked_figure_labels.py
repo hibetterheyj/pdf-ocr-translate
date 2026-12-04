@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
-"""Drop body text MinerU read out of a figure and left stranded in the prose.
+"""Drop body lines MinerU read out of a figure's interior.
 
-Figure 17 in this report is a grid of generated web pages whose column header
-("Qwen3.5-9B | MiMo-V2.6-Distill-Qwen-9B  SFT RL") MinerU emitted as ordinary
-body paragraphs — and not next to the figure: the two lines land a section
-later, just before the References heading, where they read as two stray model
-names floating in the text.
+A figure containing a table or a column header gets its cells emitted as
+ordinary body paragraphs — often a section away from the figure, where they
+read as stray fragments. The re-rendered images_hi/ figure already carries
+that text, so the leaked copies are pure duplication.
 
-The re-rendered `images_hi/fig17.png` already contains that header, so the
-leaked copies are pure duplication.  Only whole standalone lines are matched,
-so a table row label of the same name would not be caught.
+Only whole standalone lines are matched, so a table row label of the same
+name is not caught. Labels are per-document (they are figure content, never
+translated): pass them with --labels, or take the built-in MiMo-V2.6 set with
+--defaults.
 
-Usage:  strip_leaked_figure_labels.py main.tex      # idempotent
+Usage:  strip_leaked_figure_labels.py main.tex --labels "Qwen3.5-9B" "MiMo-..." [more]
+        strip_leaked_figure_labels.py main.tex --defaults
 """
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
-# Exact standalone lines, as they appear in both the English source and the
-# translated file (the labels were never translated — they are figure content).
-LEAKED: set[str] = {
+# The set found in one report (MiMo-V2.6, Figure 17's column header). Exact
+# standalone lines as they appear in both source and translated file — the
+# labels were never translated, they are figure content.
+BUILTIN: set[str] = {
     "Qwen3.5-9B",
     "MiMo-V2.6-Distill-Qwen-9B SFT RL",
 }
@@ -29,11 +31,21 @@ LEAKED: set[str] = {
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("tex", nargs="?", default="main.tex")
+    ap.add_argument("--labels", nargs="*", default=[],
+                    help="exact standalone lines to drop (quote each)")
+    ap.add_argument("--defaults", action="store_true",
+                    help="also drop the built-in MiMo-V2.6 set")
     args = ap.parse_args()
+
+    targets = set(args.labels)
+    if args.defaults:
+        targets |= BUILTIN
+    if not targets:
+        ap.error("no labels given: pass --labels or --defaults")
+
     path = Path(args.tex)
     lines = path.read_text(encoding="utf-8").split("\n")
-
-    kept = [l for l in lines if l.strip() not in LEAKED]
+    kept = [l for l in lines if l.strip() not in targets]
     removed = len(lines) - len(kept)
     path.write_text("\n".join(kept), encoding="utf-8")
     print(f"leaked figure labels removed: {removed}")

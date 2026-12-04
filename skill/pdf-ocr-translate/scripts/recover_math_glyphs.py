@@ -1,45 +1,16 @@
 #!/usr/bin/env python3
-"""Recover the math symbols MinerU drops, using the PDF's span-level font data.
+"""Recover the math symbols MinerU replaced with U+FFFD, via span-level fonts.
 
-The problem this solves
------------------------
-When a paper sets math variables in a math font (``XCharterMathMI``, ``Cambria
-Math``, or Unicode Mathematical Italic in general), MinerU cannot map the glyph
-and writes U+FFFD instead.  The trap is that **pymupdf's plain text layer loses
-them too**, so comparing MinerU's output against ``page.get_text("text")``
-suggests the symbol is simply gone.  It is not: ``page.get_text("dict")``
-carries a per-span ``font`` name, and a span whose font looks like a math font
-holds the real codepoint — ``𝐿`` (U+1D43F) is just "MATHEMATICAL ITALIC CAPITAL
-L", i.e. ``L``.
+When a paper sets variables in a math font, MinerU writes U+FFFD for each one
+-- and pymupdf's plain text layer loses them too, so text comparison makes them
+look unrecoverable. They are not: `page.get_text("dict")` exposes a per-span
+`font` name, and spans whose font looks like a math font hold the real
+codepoint (mathematical italic U+1D434+). Emits a worklist with each symbol
+shown inside its sentence; read the proposal against the surrounding words
+before applying -- a wrong symbol compiles cleanly and renders plausibly (a
+real run shipped `lambda` where the equation said `tau`).
 
-So the recovery is: read the span fonts, pull the math glyphs out, and put them
-back where MinerU left a hole.
-
-Why you cannot skip the verification
-------------------------------------
-A *wrong* symbol compiles cleanly.  A real run shipped ``λ`` where the PDF said
-``τ`` (equation defined ``τ = λ·Δb``; the decay rate is ``τ``), and nothing in
-the LaTeX or the PDF rendering complained.  Always read the proposed symbol
-against its surrounding sentence before accepting it.
-
-What this script does
----------------------
-1. Extracts every math glyph from the given pages, in reading order.
-2. Prints the surrounding prose with each symbol marked as ``‹X›``, so you can
-   line the PDF up against a chunk by eye.
-3. Prints the symbol vocabulary with counts (a small vocabulary — usually just
-   italic letters — is the norm).
-4. With ``--chunks``, aligns each chunk against the reference and proposes a
-   replacement for every U+FFFD, flagging low-confidence matches.
-
-The output is a *worklist*.  Turn it into exact substring replacements and apply
-them with a small table-driven pass (see ``fix_lost_math.py`` in the worked
-example for the shape of that table).
-
-Usage
------
-    recover_math_glyphs.py --pdf paper.pdf --pages 4-51
-    recover_math_glyphs.py --pdf paper.pdf --pages 9 --chunks parts/ --out worklist.txt
+Usage: recover_math_glyphs.py --pdf source.pdf --pages 4-51 --chunks parts/ --out worklist.txt
 """
 from __future__ import annotations
 

@@ -1,33 +1,20 @@
 #!/usr/bin/env python3
-"""Move the tables' prose captions into real `\\caption`s, above the table.
+"""Move each table's prose caption into a real `\\caption` above the table.
 
-MinerU emits each table as a bare `longtable` — unnumbered, because the wrapper
-sets `\\def\\LTcaptype{none}` — with the caption as an unmarked body paragraph.
-The paragraph's position follows OCR reading order, not convention, so it lands
-after the table about as often as before it, and consecutive tables' captions
-can bunch together so they read as both belonging to the later table.  On the
-MiMo-V2.6 run, Tables 4 and 5 arrived that way.
+MinerU emits the caption as an unmarked body paragraph whose position follows
+reading order -- after the table about as often as before it, and consecutive
+captions bunch up. Per table this pass consumes the caption paragraph, inserts
+`\\caption{...}\\label{tab:N}` directly under `\\begin{longtable}` (longtable
+prints a top caption there), drops the `\\def\\LTcaptype{none}` that
+suppressed numbering, unifies the wrapper to `\\footnotesize`, and marks
+continuation pages with a right-aligned continuation label instead of
+repeating the caption. Idempotent, so it also works on a translated file.
 
-Per table this pass:
+Requires `\\setlength{\\LTcapwidth}{\\textwidth}` in the preamble -- longtable's
+4in default renders the caption as a narrow centred box (details and the
+`singlelinecheck` followup in references/table-layout.md).
 
-  * finds the caption paragraph ("表 N ..." / "Table N ...") on either side of
-    the block and consumes it;
-  * drops `\\def\\LTcaptype{none}` so the caption increments the `table`
-    counter, and inserts `\\caption{...}\\label{tab:N}\\` directly under
-    `\\begin{longtable}` — longtable prints a top caption there, which is where
-    a table caption belongs;
-  * unifies the font size wrapper to `{\\footnotesize ... }`;
-  * replaces longtable's repeated caption on continuation pages with a
-    right-aligned `（续表）` marker, via `\\endfirsthead` / `\\endhead`.
-
-Numbering then matches the prose references as long as the tables appear in
-order.  `\\renewcommand{\\tablename}{表}` supplies the label; the companion
-preamble patch sets `\\LTcapwidth` to the text width, because longtable's 4in
-default renders the caption as a narrow centred box inside a wider table.
-
-Run on the source before splitting (translators then see `\\caption{}` and
-translate inside it) — it is idempotent, so it also works on an already
-translated file.  Usage:  fix_table_captions.py main.tex
+Usage:  fix_table_captions.py main.tex
 """
 from __future__ import annotations
 

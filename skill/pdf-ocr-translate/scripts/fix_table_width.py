@@ -2,51 +2,17 @@
 """Size the longtables so they fit the text block.
 
 MinerU emits every table with `l` columns, and `l` never wraps: one long
-benchmark label or a row of model names runs straight off the page.  Measured
-on the first compile of the MiMo-V2.6 run, one table overshot the text block by
-1247pt — over twice the page width — and another by 153pt.
+benchmark label runs straight off the page (MiMo-V2.6: one table overshot by
+1247pt). Per table this pass rebinds the prose columns to wrappable `L{}`/
+`C{}`, wraps the enclosing group in `\\footnotesize`, and halves `\\tabcolsep`
+for the widest tables.
 
-Per table this pass:
-
-  * rebinds the label and model columns to a fixed-width, ragged-right `L{}`
-    (or centred `C{}` for names) so their contents wrap, leaving the genuinely
-    numeric columns as `l` so the digits stay aligned;
-  * wraps the whole `{\\def\\LTcaptype{none} ... }` group in `{\\footnotesize
-    ... }`, which shrinks every column at once;
-  * halves `\\tabcolsep` for the widest tables, where the gutter alone eats
-    84-108pt.
-
-Two placement rules that produce confusing errors if you get them wrong:
-
-  * the size command must wrap the *enclosing group*, not the alignment
-    preamble — `\\footnotesize` after `\\endlastfoot` raises
-    `Misplaced \\noalign`;
-  * the pass has to be **idempotent**, because it typically runs both before
-    splitting and again at merge time.  Locate each table's wrapper by walking
-    up from its own `\\begin{{longtable}}` line, never by a global search for
-    the marker text: once some tables have been rewritten to
-    `{{\\footnotesize\\def\\LTcaptype{{none}}`, a global search skips past them
-    and latches onto the previous un-sized table's wrapper, which silently
-    duplicates the whole region between the two tables.
-
-Choosing the widths
--------------------
-This is the one part that is per-document.  Measure the *original* PDF's column
-positions (pymupdf `page.get_text("dict")`, or the x of each header span) and
-rescale them so the columns plus their gutter fill `\\textwidth`.  Filling it
-matters: longtable centres a narrower table, so a table that is only, say, 75%
-of the text width sits inset from both margins and lines up with neither its own
-caption nor the body prose.  Give the script the result as JSON:
-
-    {"1": [[0, "L{13em}"], [1, "L{22em}"]],
-     "3": [[0, "L{0.26\\linewidth}"]]}
-
-with the table's ordinal (its order in the document) as the key.  Fractions of
-`\\linewidth` are more robust than `em` when the caption font differs.
-
-Measured `\\textwidth` from the PDF page rect rather than assuming: US Letter
-with 2cm margins is 498.6pt, A4 is 481.9pt, and a 17pt error is enough to make
-a full-width table overflow.
+The per-document part is the column widths, given as JSON keyed by table
+ordinal; measure them off the original PDF (see references/table-layout.md
+for the full recipe, the two placement rules, and why the pass must locate
+each wrapper by walking up from the table's own `\\begin{longtable}` rather
+than by a global marker search -- a global search silently duplicates whole
+tables on the second run).
 
 Usage:  fix_table_width.py main.tex [--plan widths.json]
 """

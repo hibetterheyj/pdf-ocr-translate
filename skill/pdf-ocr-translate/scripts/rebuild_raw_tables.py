@@ -1,59 +1,20 @@
 #!/usr/bin/env python3
 """Rebuild tables MinerU emitted as loose lines of text.
 
-The failure mode (first seen on Molmo3, five tables, ~2,300 lines): a whole
-table arrives with no `\\begin{longtable}`, no `&` separators and a garbled
-header -- just model names and numbers, one per line, in reading order. A
-quarter of the paper's result data can sit in these dumps, so skipping them
-is not an option and hand-copying is unaffordable.
+A whole table can arrive with no `\\begin{longtable}`, no `&` separators and a
+garbled header -- model names and numbers one per line. Rows are recovered by
+bucketing words into y-bands (one per row); column boundaries come from the
+x-centers of the *numeric* cells, which cluster one per column. Rebuilt blocks
+carry a `% REBUILT: table N` marker so the pass is idempotent.
 
-The source PDF still has the table, and its text layer carries word
-positions. Rows are recovered by bucketing words into y-bands (one band per
-table row); column boundaries are derived from the x-centers of the *numeric*
-cells, which cluster one cluster per column. Each rebuilt table is spliced in
-at the location of the OCR dump and marked with a `% REBUILT: table N`
-comment so the pass is idempotent.
-
-Three calibration points, each of which bit on the first run:
-
-  * the label-column boundary must sit between the model-name column's right
-    edge and the first numeric column's center -- too far left and the first
-    number is swallowed into the label cell, too far right and the model name
-    leaks into the numbers;
-  * a multi-level header (rotated group labels above column names) must be
-    read off the header words' own x positions, never guessed. On Molmo3 a
-    guessed header order compiled, aligned plausibly and was wrong;
-  * the declared column count is numeric columns + 1 for the label column.
-    Forgetting the +1 makes every row one `&` too wide, which longtable
-    reports as `Extra alignment tab has been changed to \\cr` -- hundreds of
-    times over.
+The spec is per-document JSON -- page, y-range, xleft (smallest x a numeric
+cell starts at), header cells, caption/end anchors; see SKILL.md step 2.8 for
+how to derive them and the three calibration traps (label-column boundary,
+header order read off the rotated header words' own x positions, declared
+columns = numeric + 1). Run BEFORE splitting and verify row-by-row against
+the PDF; then check_tables.py before dispatching translation agents.
 
 Usage: rebuild_raw_tables.py --pdf source.pdf --tex main.tex --spec spec.json
-
-The spec maps each raw region to its reconstruction anchors and columns:
-
-    [
-      {
-        "marker": "table 41",
-        "caption": "^Table 41 Camera intrinsics\\.",
-        "end": "^Results\\. Table 40 gives",
-        "page": 69, "y0": 116, "y1": 360,
-        "ncols": 16, "xleft": 207,
-        "header": ["Model", "err", "@1", "@5", "@10", "..."],
-        "label": "tab:41", "caption_text": "Camera intrinsics. ..."
-      }
-    ]
-
-Page and y-range come from opening the source PDF and finding the table's
-extent (its caption's y position and the y where body prose resumes);
-`xleft` is the smallest x a numeric cell starts at, which separates the
-label column from the data columns. Deriving the three of them is a
-per-document task like a table-width plan -- budget one inspection round.
-
-Run BEFORE splitting, so translation agents see the final structure, and
-re-run check_tables.py afterwards: a rebuilt table whose header-cell count
-does not match its declared columns is the fastest way to catch a guessed
-header order before it reaches translators.
 """
 
 from __future__ import annotations
