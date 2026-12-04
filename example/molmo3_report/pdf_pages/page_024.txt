@@ -1,0 +1,49 @@
+X. Pan, N. Charron, Y. Yang, S. Peters, T. Whelan, C. Kong, O. Parkhi, R. Newcombe, and Y. C. Ren. Aria Digital
+Twin: A New Benchmark Dataset for Egocentric 3D Machine Perception. In ICCV, 2023.
+A. Panagopoulou, A. Purohit, A. Kulshrestha, S. Yazdani, and M. Goyal. MapTrace: Scalable Data Generation for
+Route Tracing on Maps. arXiv preprint arXiv:2512.19609, 2025.
+A. Panickssery, S. R. Bowman, and S. Feng. LLM Evaluators Recognize and Favor Their Own Generations. In
+NeurIPS, 2024.
+V. Patraucean, L. Smaira, A. Gupta, A. Recasens, L. Markeeva, D. Banarse, S. Koppula, M. Malinowski, Y. Yang,
+C. Doersch, et al. Perception Test: A Diagnostic Benchmark for Multimodal Video Models. In NeurIPS Datasets
+and Benchmarks Track, 2023.
+K. Pertsch, K. Stachowicz, B. Ichter, D. Driess, S. Nair, Q. Vuong, O. Mees, C. Finn, and S. Levine. FAST: Efficient
+Action Tokenization for Vision-Language-Action Models. In RSS, 2025.
+L. Piccinelli, Y.-H. Yang, C. Sakaridis, M. Segu, S. Li, L. Van Gool, and F. Yu. UniDepth: Universal Monocular
+Metric Depth Estimation. In CVPR, 2024.
+X. Qi, R. Liao, Z. Liu, R. Urtasun, and J. Jia. GeoNet: Geometric Neural Network for Joint Depth and Surface
+Normal Estimation. In CVPR, 2018.
+Y. Qi, Q. Wu, P. Anderson, X. Wang, W. Y. Wang, C. Shen, and A. v. d. Hengel. REVERIE: Remote Embodied
+Visual Referring Expression in Real Indoor Environments. In CVPR, 2020.
+S. Qian and D. F. Fouhey. Understanding 3D Object Interaction from a Single Image. In ICCV, 2023.
+S. Qian, W. Chen, M. Bai, X. Zhou, Z. Tu, and L. E. Li. AffordanceLLM: Grounding Affordance from Vision Language
+Models. arXiv preprint arXiv:2401.06341, 2024.
+L. Qiu, Y. Chen, Y. Ge, Y. Ge, Y. Shan, and X. Liu. EgoPlan-Bench2: A Benchmark for Multimodal Large Language
+Model Planning in Real-World Scenarios. IJCV, 2026.
+Qwen Team. Qwen3.5: Towards Native Multimodal Agents. https://qwen.ai/blog?id=qwen3.5, 2026a.
+Qwen Team.
+Qwen3.6-35B-A3B: Agentic Coding Power, Now Open to All.
+https://qwen.ai/blog?id=qwen3.
+6-35b-a3b, 2026b.
+Qwen Team. Qwen3.8-Max: A New Bar for Coding and Cowork. https://qwen.ai/blog?id=qwen3.8, 2026c.
+P. Rajpurkar, R. Jia, and P. Liang. Know What You Don’t Know: Unanswerable Questions for SQuAD. In ACL, 2018.
+R. Ramachandran, A. Garjani, R. Bachmann, A. Atanov, O. F. Kar, and A. Zamir. How Well Does GPT-4o Understand
+Vision? Evaluating Multimodal Foundation Models on Standard Computer Vision Tasks. In ICLR, 2026.
+S. K. Ramakrishnan, A. Gokaslan, E. Wijmans, O. Maksymets, A. Clegg, J. Turner, E. Undersander, W. Galuba,
+A. Westbury, A. Chang, M. Savva, Y. Zhao, and D. Batra. Habitat-Matterport 3D Dataset (HM3D): 1000 Large-scale
+3D Environments for Embodied AI. In NeurIPS Datasets and Benchmarks Track, 2021.
+H. Rasheed, M. Maaz, S. S. Mullappilly, A. Shaker, S. Khan, H. Cholakkal, R. M. Anwer, E. Xing, M.-H. Yang, and
+F. S. Khan. GLaMM: Pixel Grounding Large Multimodal Model. In CVPR, 2024.
+N. Ravi, V. Gabeur, Y.-T. Hu, R. Hu, C. Ryali, T. Ma, H. Khedr, R. Rädle, C. Rolland, L. Gustafson, et al. SAM 2:
+Segment Anything in Images and Videos. In ICLR, 2025.
+A. Ray, J. Duan, E. Brown, R. Tan, D. Bashkirova, R. Hendrix, K. Ehsani, A. Kembhavi, B. A. Plummer, R. Krishna,
+et al. SAT: Dynamic Spatial Aptitude Training for Multimodal Language Models. In COLM, 2025.
+N. Reimers and I. Gurevych. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. In EMNLP, 2019.
+M. Roberts, J. Ramapuram, A. Ranjan, A. Kumar, M. A. Bautista, N. Paczan, R. Webb, and J. M. Susskind. Hypersim:
+A Photorealistic Synthetic Dataset for Holistic Indoor Scene Understanding. In ICCV, 2021.
+M. B. Sariyildiz, K. Alahari, D. Larlus, and Y. Kalantidis. Fake it till you make it: Learning transferable representations
+from synthetic ImageNet clones. arXiv preprint arXiv:2212.08420, 2022.
+J. L. Schonberger and J.-M. Frahm. Structure-from-Motion Revisited. In CVPR, 2016.
+T. Schops, J. L. Schonberger, S. Galliani, T. Sattler, K. Schindler, M. Pollefeys, and A. Geiger. A Multi-View Stereo
+Benchmark with High-Resolution Images and Multi-Camera Videos. In CVPR, 2017.
+24

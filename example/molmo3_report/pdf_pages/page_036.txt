@@ -1,0 +1,82 @@
+Leg
+Source rows
+Weight
+2D coordinate queries
+49,162
+0.5
+CrossPoint
+174,164
+0.5
+MolmoSpaces 2D
+64,451
+0.5
+RH20T wrist camera 2D
+5,829
+0.059
+3D coordinate queries
+14,274
+0.2
+MolmoSpaces 3D
+64,451
+0.2
+Total
+372,331
+Table 18 MultiViewPoints training mixture. Unique verified source rows per leg, before grouping, and stage-2
+sampling weights. The 0.51M Multi-view examples of Table 1 count grouped examples instead.
+Objects
+Tasks
+Images
+renders of 510 object types
+Ego4D and Action100M frames, 200 activity
+classes
+Steps drafted by
+Gemini 2.5 Pro
+Gemini 3.6 Flash, with a box per step
+Judge
+Gemini 3.1 Pro
+Gemini 3.1 Pro
+Extra cleanup
+left/right check
+grasp/place split, box repair, occlusion check,
+held points
+Workers
+489
+398
+Training images
+23,711
+23,328
+Points
+74,583
+65,937
+Hold / arrow / press-in / pull-out
+(%)
+41 / 48 / 9 / 2
+57 / 28 / 8 / 7
+Table 19 The two parts of DoPoints. 552 workers in total; many labeled both parts.
+2026b) and Gemini 3.8 Flash must each re-find the same point from the text alone, within 2% of the image
+diagonal, and two judges shown the marked point must not find the expression hallucinated, misplaced or
+ambiguous. Expressions that name an object pass for 15,700 queries, and expressions that name a spot on a
+surface pass for 8,028 (34% of those checked); in a blind review of 200 surface-spot expressions, 16 were wrong
+(8.0%). Both kinds feed the four expression legs (about 9% of draws), and four region-expression legs (about
+4%) use 8,724 judge-checked queries that describe a region. Multi-referent queries (4% of draws) join two or
+three verified expressions into one conjunction, such as “the mug and the spoon”, and the model answers every
+view for each referent in turn; they come from 6,019 rows, 4,842 pairs and 1,177 triples.
+Mixture. Table 18 gives the six top-level coordinate legs. Grouping splits the coordinate legs by source, 14
+in 2D (the 13 sources and the hard-occlusion RH20T leg) and 10 in 3D, and four legs each of expression,
+region-expression and multi-referent queries bring the total to 40. The RH20T wrist-camera leg pairs a
+robot’s wrist-camera view with the fixed cameras recording the same scene (5,829 rows). CrossPoint makes
+up 21.1% of MultiViewPoints draws and the simulated legs 41%. With the extra points that grouping adds,
+the coordinate legs hold 1,466,989 query points, the 1.5M of Section 2. We train only on training splits, and
+no evaluation image or frame is used in training.
+A.5
+DoPoints
+A DoPoints answer is an ordered how-to guide grounded in the image: every part a step mentions gets a point,
+and each point carries a motion (a hold, an in-plane arrow, a press-in or a pull-out). The data has two parts
+that go through the same stages: object guides explain how to use an object, on generated images, and task
+guides explain how to get something done in a scene, on real video frames. Models draft the steps and people
+place nearly every point; the parts differ mainly in where the images come from and in how much cleanup real
+scenes need (Table 19).
+Images. For objects, we started from 674 candidate object names drawn from LVIS (Gupta et al., 2019),
+OpenImages (Kuznetsova et al., 2020), an object taxonomy and household lists, and reviewers kept 510 that
+people typically need instructions for. We gathered 1,776 reference photos of them (a median of three per
+36

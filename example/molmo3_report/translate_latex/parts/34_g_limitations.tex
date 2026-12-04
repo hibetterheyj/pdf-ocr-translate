@@ -1,0 +1,93 @@
+\subsection{G 局限性}\label{g-limitations}
+
+3D 检测适用于多种摄影图像，但对高度多样或不寻常的图像支持有限，因为 in-the-wild 数据只来自 COCO 和 V3Det。3D 检测一般也只对物体有效；模型无法围绕指定区域（如“椅子后面的区域”）放置 3D 包围框，尽管它可以指向该区域。
+
+分割结果偶尔会出现轻微块状伪影，可能因为较粗粒度的分数选择了整个区域。精确边界也仍是挑战。学习式上采样可能有帮助，但我们在这里避免使用以免增加复杂度。更一般地，我们认为允许模型迭代细化掩码的方法会有益，但将此留待未来工作。
+
+野外表面法线的精度受教师模型限制，因为很大一部分 in-the-wild 标签依赖 MoGe-2 和 Metric3D v2。
+
+DoPoints 受标签表达能力的限制。运动只用方向表示。每个步骤携带一个单位向量，没有大小、路径、旋转轴或力。多阶段动作（如先扭转再拉拽）必须拆成单独的步骤。
+
+\subsection{H 定性示例}\label{h-qualitative-examples}
+
+我们从评测集中随机选取查询和预测来展示定性示例。对少数过小看不清或无信息量的示例进行了重采样，重采样至多一次。示例按能力层级分组：低层见图 11，中层见图 12，高层见图 13。
+
+
+
+Camera Intrinsics MegaDepth, Stanford2D3D
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/41cfe38c4a52b32319f816cc248aced8be987526fcdb7f79c18db667e3b2cbdd.jpg}}
+
+Estimate the field of view of the camera that took this photo. GT:
+MegaDepth
+
+\textbf{Point to Depth（Depth-Eva）}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/b3fd33514946d9d13df9f2e32f02ab03d557b5b6a99d9f338453c1e7f65918d8.jpg}}
+
+Estimate the distance from the camera to each of the following points: ⊙
+
+\textbf{Surface Normal（Normal-Eval）}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ab65da63507f4cfd0e13750baa99f02b5d0d015ad75bbe2d3467804b3a30ba90.jpg}}
+
+What is the surface normal at this point? ⊙
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/b3021d72145414dc22c4e9591b8c93158543c814cd7905d9900935d057c73a9f.jpg}}
+
+Track this point from Image 1 through all 4 images: ⊙ Image 1: Image 2:
+Image 3: not visible. Image 4: not visible.
+
+\textbf{Multi-View 2D（MVP-Eval）}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8f61396b34937c848abe03085c2cee989c8824a1836b7c63f43d61a6f557bbb8.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/d4f65f9002100fb8cdb3e57c1f1e52bd31248084240b06e80952dfa3c7ededab.jpg}}
+
+Report the horizontal and vertical field of view, in degrees. GT:
+MegaDepth
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ea64db70bdd434040aea2909c0177954fb9f35dd01efeabd3a31eb8302400c12.jpg}}
+
+Tell me the depth of ⊙.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/22f5b02e61bd50ad9e9f4e9b18f0dd9879a6830843e1f9c163f3d6001c57d3ff.jpg}}
+
+What is the depth of ⊙?
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/6441c065a50da97f0a64899193c2e1a3d25d8165c6c0c59ae43b49264456b6ec.jpg}}
+
+What is the surface normal at this point? ⊙
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/da16468da8e43907fc3f772f270f723acbb50c6e4ed070b5536cd2bbe84c4b83.jpg}}
+\caption{定性示例：低层 3D 理解。prompt 以粗体显示，其下为模型输出。位置 token 做了缩写（pt：一个点，stop：列表结束），长输出用 ``. . . '' 截断。青色圆环标记 prompt 中给出的查询点，粉色标记为预测，文本答案的真值以灰色显示。}
+\label{fig:11}
+\end{figure}
+
+What is the surface normal at this point? ⊙
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/534f0625278bb748769f33a15edbd3000458bdfb8b1bbdd894160093b903af1a.jpg}}
+
+Track this point from Image 1 through all 2 images: ⊙ Image 1: Image 2:
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/6fd4920d40aeefbb1e5d0a6d1127a0970a5ca61125694bb130fab1a052d6596f.jpg}}
+\caption{定性示例：中层定位（grounding）。掩码和 3D 框以彩色绘制。输出中 mask 和 ctr 分别标记掩码和框中心 token。}
+\label{fig:12}
+\end{figure}
+
+Track this point from Image 1 through all 3 images: ⊙ Image 1: Image 2:
+Image 3:
+
+
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/6b06984f77994544c3ea384871eee3acb8744a79585280242226baa72ce5ced2.jpg}}
+\caption{定性示例：高层推理。编号徽标将每个 DoPoints 步骤链接到图像中的对应点；蓝色箭头和 ⊗/⊙ 表示预测的运动。}
+\label{fig:13}
+\end{figure}
+
+
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/522fd59d28bf149fefd8f1eed5c10fb29bea1601abfdcba181fc0958ea1d8c00.jpg}}

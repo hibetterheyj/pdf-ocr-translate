@@ -1,0 +1,51 @@
+Molmo3-ObjectAffordance (curated). We train the model to ground free-form object-use questions (e.g.,
+“Where would you hold this to pour?”) to points on actionable object parts. We construct it by converting
+HOVA-500K (Ma et al., 2025a) into 170K question-answer pairs across 62K images, and by converting
+ReasonAff (Wang et al., 2026b) part masks into 4.2K pairs across 624 images. An LLM generates progressively
+harder questions by removing references to the part and then the object, so that answering requires reasoning
+beyond explicit part names. We filter for examples where a VLM correctly identifies the target among
+candidate parts.
+Molmo3-DoPoints (human). We construct DoPoints, a dataset of step-by-step visual instructions grounded in
+points and motions: holding, moving along an in-plane direction, pressing inward, or pulling outward. For
+object instructions, we generate diverse views from 1.8K reference images spanning 510 object types, varying
+object state, scene, style, and lighting. For task instructions, we use frames from Ego4D (Grauman et al., 2022)
+and Action100M (Chen et al., 2026a). A VLM proposes instructional steps, human annotators ground each
+referenced part with a point and motion, and a VLM judge selected for agreement with human evaluations
+reviews submissions, with ambiguous cases resolved manually. The dataset contains 24K rendered object
+images with 75K annotated points and 23K task frames with 66K points, collected from 552 annotators. We
+additionally generate 3.3K multiple-choice questions targeting reasoning beyond point localization, including
+gripper alignment and task progress.
+Molmo3-SR (curated + synthetic). We parse seven 3D scene datasets (Baruch et al., 2021; Dai et al., 2017;
+Yeshwanth et al., 2023; Chang et al., 2017; Zheng et al., 2020; Deitke et al., 2022; Ramakrishnan et al., 2021)
+into one representation (registered metric depth, calibrated cameras in a shared world frame, and objects with
+identities, labels, 3D boxes and per-frame masks) and generate every question from it: each answer is computed
+from the scene geometry, and an LLM is used only to phrase the question, so the answer’s correctness never
+depends on the LLM. The representation also decides once what each visual input can answer, by scoring how
+visible each object is in each frame. We remove duplicate facts, reduce answer skew, and group all questions
+on one visual input into a message tree so the images are encoded once. Curating additional data from
+Ego-Exo4D (Grauman et al., 2024), Ego4D (Grauman et al., 2022), MapTrace (Panagopoulou et al., 2025),
+SPAR-7M-RGBD (Zhang et al., 2025a) and MSMU (Chen et al., 2025) brings the set to 3.05M rows and
+7.16M QA pairs across ten spatial capabilities.
+Molmo3-ER (curated). We distill 3.9M examples from a 12.9M-example pool of public data on instructed
+pointing, spatial referring, 2D trajectories, spatial relations, planning and task progress (Yuan et al., 2025,
+2026c; Zhou et al., 2025a; O’Neill et al., 2024; Khazatsky et al., 2024; Liu et al., 2022; Ray et al., 2025; Yang
+et al., 2025c; Cai et al., 2026; Du et al., 2024; Sermanet et al., 2024; Azzolini et al., 2025; Chen et al., 2026c;
+Suglia et al., 2024), a 3.3× reduction at comparable accuracy, and resample yes/no questions to balance the
+two answers.
+Pointing and OCR (synthetic). We build PixMo-Points-V2 and PixMo-Count-V2 from PixMo-Points and
+PixMo-Count (Deitke et al., 2025) by verifying labels with a VLM, adding masks from a SAM 3 agent (Carion
+et al., 2026), and synthetically generating hard negatives that contain words associated with the image but
+are not actually present. We build Molmo3-synOCR with a code-to-image pipeline (Yang et al., 2025d) for
+OCR training.
+2D-to-3D data augmentation. Data with 3D annotations has limited diversity: the images come from narrow
+domains (e.g., indoor or driving scenes), and the annotations are mostly simple object-level queries. Collecting
+more would be strenuous given the diversity of 3D grounding outputs and the scarcity of images with
+ground-truth depth. Instead, we propose to convert 2D data to pseudo 3D examples by adding randomized
+3D information and removing the loss from the associated tokens. For normals and depth, we add randomized
+values. For 3D boxes, which the model generates after a 2D anchor point, we use the 2D point as the anchor,
+a jittered copy as the box center, and random depth and shape. We extend this to WildDet3D (Huang
+et al., 2026), which provides critical in-the-wild 3D detection data but is often not exhaustively annotated, by
+disabling the loss on its anchor points so they do not train localization (Figure 2). For a 3D detection query,
+the model then finds anchor points as learned from the pseudo 3D data and predicts 3D boxes anchored on
+them as learned from the 3D data, composing at inference two steps learned from different datasets.
+5

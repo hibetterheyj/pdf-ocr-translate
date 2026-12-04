@@ -1,0 +1,292 @@
+Molmo3-ER
+Molmo3-SR
+Spatial QAs
+Balance + subsample
+Original
+Condensed
+Data volume Performance
+Diverse
+scenes
+Unified scene parsing
+Entities
+Fact
+Value
+O1→
+O2 Dir.
+C1
+right
+O1 –
+O2
+Distance
+1.70 m
+O1
+Length
+2.81 m
+O2 –
+C1
+Visibility
+75%
+Spatial fact curation
+LLM
+Q
+A
+QA synthesis
+Synthesis & Condensation
+Perspective
+From the man’s perspective,
+where is the woman?
+On his left.
+State reasoning
+Did the robot place
+the plate in the rack?
+No, it is on the table.
+Planning
+Which actions are needed
+to cook the meat?
+3, 6, 7.
+Affordance
+Find free space
+inside the cabinet.
+Highlighted region.
+Trajectory
+Put the red
+bottle in the sink.
+Highlighted path.
+Spatial & Embodied Capabilities
+Audit & review
+Synthetic image generation
+Retail
+reference
+8–10 states
+30 scenes
+Styles
+Generator
+50 views per object
+Action100m
+Ego4D
+Cooking
+Crafts
+Repair
+Balance & screen
+Task-diverse frame selection
+LLM
+Goal
+Review & refine
+Goal & step
+synthesis
+Screen & review
+Human annotation
+Human-in-the-loop
+Verify &
+post-processing
+Model
+checks
+verify · refine
+Human
+review
+flagged cases
+flag
+decide
+Accept
+Fix
+Relabel
+Discard
+back to
+annotators
+DoPoints
+How do I use this water distiller?
+1 Lift the toilet seat lid
+by its edge.
+2 Pull the toilet brush out of its
+stand by its handle.
+3 Scrub the inside of the
+toilet bowl.
+1
+2
+3
+1 Grip the top unit handle and lift
+the upper housing straight up.
+2 Press in the start/stop button to
+begin distilling.
+3 Grip the carafe handle to hold
+and pour the water.
+How can I clean the toilet bowl?
+HowTo
+Segment the cats
+Segment the languages
+being translated
+Segmentation
+Detect the birds of prey
+Detect the people
+under the red umbrella
+3D Detection
+“Person wearing
+uniform”
+VLM
+query
+SAM 3
+VLM
+verify
+"student"
+retry (≤ 10 rounds)
+Pick
+masks GT point filter
+F1 ≥ 0.9
+Masks
+3D boxes
+<box3d coords="
+[anchor]
+[center]
+2.865 1.66 4.09 7.04 -0.89
+-0.13 -0.44 -0.04 0.98 -0.20
+">horse</box3d>
+2D points
+<box3d coords="
+[anchor]
+[center]
+1.204 0.87 2.31 5.62 0.41
+-0.72 0.15 0.33 0.91 -0.08
+">horse</box3d>
+supervised
+masked (no loss)
+3D Boxes
+Propose
+Molmo3-
+DepthPoints
+privileged info
+depth at the point(s)
+metric depth
+<point x y> or
+“the white sedan and the road…”
+Read GT Depth
+expression:
+LLM / VLM
+SAM 3
+outline from SAM 3;
+point farthest
+inside it
+6.90 m
+Pair & Distance
+<point x y> ×2
+lift with
+depth + K
+‖P₁ − P₂‖
+= 9.33 m
+Molmo3-
+NormPoints
+privileged info
+depth around the point
+metric depth
+<point x y> or
+“How is the road in front oriented?”
+Plane Fit
+cam
+r
+P
+fit a plane
+to the 3D
+points within
+r = 5 cm of P;
+its normal
+is n
+n
+Molmo3-
+MultiViewPoints
+privileged info
+depth in other views
+<point x y> in image 1
+“Point to the box’s front edge across all views.”
+Lift & Reproject
+X
+d < z′
+d ≈ z′
+k
+ref
+j
+— visible
+- - hidden
+lift X from ref,
+project into ≤ 7
+views (j, k)
+z′: depth of X there
+d: depth measured
+Sources
+Verify (against privileged info)
+Confidence Check
+Object Checks
+Pair Check
+Plane Check
+Attainability Check
+Estimators Check
+Visibility Check
+Margin Check
+↻repeat until verified
+Accepted Data Point
+RGB D scans
+Driving LiDAR
+Egocentric SLAM
+Stereo video
+Simulators
+Robot manipulation
+Web photos
+30+ sources
+Extract and Check
+metric depth
+sensor or estimated
+camera
+intrinsics K
++ calibrated
+poses
+pass
+pass
+pass
+answer<point x y> d
+13.62 m
+point · 13.62 m
+7.36 m
+6.90 m
+“the white sedan…” ×2
+9.33 m
+<point x y> ×2
+“a red fire hydrant”
+There are none.
+not attainable
+query
+nx ny nz
+“the road” ×3
+fine texture
+not attainable
+answer<point n x y nx ny nz>
+answer<point x y> per view
+reference
+<point x y>
+<point x y>
+not visible
+Point-Level Verification
+Figure 2 Data pipelines and capabilities in Molmo3. We build data across many 3D and spatial understanding tasks
+using a diverse set of geometric, synthetic, and human-annotated strategies. This enables Molmo3 to perform low-level
+3D understanding tasks, ground diverse images and queries in masks and 3D boxes, and use directional arrows to help
+explain complex tasks.
+et al., 2026a) architecture, which generates points via a pointing head rather than text. Most significantly,
+we add a segmentation head that can directly generate segmentation masks without requiring a secondary
+segmentation or mask decoder model. The segmentation head shares components with the pointing head
+and can generate high-quality masks from a single token. Other new features include support for depth as
+input, support for presence/absence confidence scores across all localization tasks, and various architectural
+improvements. We also propose a 2D-to-3D data augmentation strategy that improves 2D-3D transfer and is
+critical for enabling abilities such as referring-expression 3D detection.
+We train 4B and 8B models using an improved two-stage training pipeline that includes our new datasets
+and many open academic datasets. Molmo3 achieves strong results across many tasks; see Figure 1. On
+fundamental 3D tasks, Molmo3-8B outperforms all other VLMs, including frontier models, across nearly every
+benchmark. It achieves 83.0 δ1.25 on point-to-depth estimation over 17 datasets in five domains, compared
+with 62.0 for Gemini 4 Argon (Google DeepMind, 2026f), leading in every domain (e.g., 89.9 vs. 42.5 on
+Waymo (Sun et al., 2020) for driving); 67.8 on NYUv2 point-to-normal estimation at the 11.25◦threshold,
+compared with 55.9 for Gemini 4 Argon; and 83.4 on multi-view pointing, compared with 68.8 for GPT-6
+Astra (OpenAI, 2026b). For grounding, Molmo3 outperforms all other VLMs besides the recently released
+Gemini 4 Argon (Google DeepMind, 2026f) on pointing and segmentation, achieving 86.8 on PixMoPoints-
+Eval2 F1 vs. 83.4 for GPT-6 Astra (OpenAI, 2026b), and setting a new state of the art on gRefCOCO
+segmentation (Liu et al., 2023b) (75.2 gIoU on testB vs. 71.9 for SegCompass (Lu et al., 2026)). On spatial
+and embodied reasoning, both models lead all open-weight models; even Molmo3-4B averages 64.5 over
+seven spatial benchmarks vs. 55.1 for Qwen3.8-27B (Qwen Team, 2026c). On robotic manipulation tasks,
+Molmo3-4B shows competitive performance as a backbone in both simulation and the real world, as validated
+by controlled comparisons against similarly sized Qwen-series models (Bai et al., 2025; Qwen Team, 2026a)
+3

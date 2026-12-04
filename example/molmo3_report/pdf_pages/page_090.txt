@@ -1,0 +1,54 @@
+DSINE (Bae and Davison, 2024), which builds per-pixel ray direction into the model. Recent specialists
+gain mainly from data and pretrained priors: rendered training data (Eftekhar et al., 2021), joint depth and
+normals in a canonical camera space (Hu et al., 2024), repurposed diffusion models (Ke et al., 2025; Fu et al.,
+2024b; Ye et al., 2024; He et al., 2025a), and point-map models from which normals can be derived (Wang
+et al., 2025e,b). We compare against DSINE, Metric3D v2, MoGe-2 and VGGT at the same query points.
+They output a full normal map but cannot take a referring expression or refuse a point with no surface;
+Molmo3 instead answers at query points, in text, inside a general-purpose VLM. Frozen visual features encode
+surface orientation (El Banani et al., 2024), yet VLMs do not report it reliably, and evaluations of API models
+score normals only through relative rankings (Ramachandran et al., 2026). Work on spatial understanding in
+VLMs mostly supervises objects and relations rather than the geometry at a pixel (Chen et al., 2024a; Cheng
+et al., 2024). As for depth, we follow DepthLM’s sparse-query, text-output recipe for surface normals and
+add refusal and referring-expression queries; as with unanswerable questions in reading comprehension and
+VQA (Rajpurkar et al., 2018; Gurari et al., 2018), refusal is scored as a skill rather than treated as a failure.
+Scoring at sampled points also has precedent in relative depth in the wild (Chen et al., 2016); we likewise
+score every model at the same sampled points of NYUv2 (Silberman et al., 2012), iBims-1 (Koch et al., 2018)
+and OASIS (Chen et al., 2020).
+Multi-view pointing. VLMs now answer by pointing (Deitke et al., 2025; Clark et al., 2026b; Yuan et al.,
+2025; Cheng et al., 2025), but within a single image; Molmo3 carries a target from a reference view into other
+views, where its appearance, scale and visibility change. Multi-view benchmarks for VLMs mostly ask text
+questions about layout and distance (Yang et al., 2026b; Zhang et al., 2025a; Yang et al., 2025b; Xu et al.,
+2026) and test correspondence only as a choice among marked candidates (Fu et al., 2024a; Yeh et al., 2025).
+CrossPoint (Wang et al., 2025i) is the closest prior work: it poses cross-view point correspondence for VLMs
+on pairs of indoor views, and Molmo3 trains on its CrossPoint-378K data. It asks about visibility only as
+a separate yes/no question and scores a point by whether it lands in a mask, whereas Molmo3-MVP-Eval
+requires a point or an abstention in every view of a set, scores the distance to the labeled point, adds a
+3D variant with range, and covers driving, robot, hand–object and simulated scenes. Without language,
+feature matchers (Sun et al., 2021; Lindenberger et al., 2023; Edstedt et al., 2024; Leroy et al., 2024) and
+feed-forward reconstruction models (Wang et al., 2024, 2025b; Keetha et al., 2026) locate a given pixel in
+other views, and point trackers (Doersch et al., 2022, 2023; Karaev et al., 2024) also predict occlusion but
+rely on temporal continuity that sparse, wide-baseline views lack. We run RoMa, CoTracker3, VGGT and
+MapAnything as baselines; they receive the exact query pixel and, unless gated on confidence, answer every
+view. We adopt Average Jaccard from TAP-Vid (Doersch et al., 2022), and our headline Localized J rewards
+a correct abstention as much as a correct point, a decision grounding models rarely make (Liu et al., 2023b).
+Object affordances. Affordance datasets label where an object can be acted on, but index the label by a
+closed vocabulary rather than a question: part masks for affordance categories in UMD (Myers et al., 2015)
+and IIT-AFF (Nguyen et al., 2017), point-cloud labels in 3D AffordanceNet (Deng et al., 2021), heatmaps for
+affordance categories in AGD20K (Luo et al., 2022), handle masks in HANDAL (Guo et al., 2023), masks
+learned from egocentric video in Aff-Grasp (Li et al., 2025a), and contact points with object and action labels
+in HOVA-500K (Ma et al., 2025a). We reuse these annotations rather than collect new ones: Aff-HOVA
+rewrites HOVA-500K contact points as free-form questions, and Molmo3-Aff-Eval keeps Aff-Grasp’s masks and
+asks questions about them, as does our HANDAL test. Language-conditioned benchmarks pair part masks
+with instructions (Wan et al., 2025; Wang et al., 2026b; Wu et al., 2025); they vary how an instruction is
+phrased but do not control which cues it states, whereas our cue-removal ladder fixes them at each tier, down
+to questions that name neither the part nor the object. Affordance models mostly predict a mask or heatmap
+through a dedicated head, such as a SAM decoder in RAGNet’s AffordanceVLM (Wu et al., 2025) and SAM2
+in Affordance-R1 (Wang et al., 2026b), or a heatmap in LOCATE (Li et al., 2023a), AffordanceLLM (Qian
+et al., 2024), GLOVER (Ma et al., 2024b) and GLOVER++ (Ma et al., 2025a). Molmo3 instead answers
+with points in the same format as its other pointing tasks (Deitke et al., 2025), scored by whether they land
+in the part mask, as in pointing benchmarks for robotics (Yuan et al., 2025; Cheng et al., 2025; Zhou et al.,
+2025a), whose affordance subsets are small or at the object level.
+DoPoints. Affordance grounding predicts one region per object and action (Luo et al., 2022; Qian et al.,
+2024), articulation work predicts how parts move but mostly on simulated or 3D assets (Mo et al., 2021), and
+pointing VLMs ground one target per query with no motion (Deitke et al., 2025; Yuan et al., 2025; Zhou et al.,
+90

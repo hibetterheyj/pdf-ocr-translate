@@ -1,0 +1,61 @@
+Task
+Stage 1
+Stage 2
+Point to Depth
+482,890
+1,076,493
+Point to Depth, MolmoSpaces
+135,000
+176,474
+Referring Depth
+44,859
+100,002
+3D Point Distance
+–
+690,681
+3D Point Distance, MolmoSpaces
+–
+88,425
+Depth as input
+401,089
+894,133
+Total
+1,063,838
+3,026,208
+Table 12 DepthPoints training mixture (draws per run). Depth as input: Point to Depth and Referring Depth
+examples that also take the depth map as input.
+13–41% of the candidates survive.
+No-depth points. Points on the sky or on non-photographic images have no depth, and the model refuses
+them with a validity flag of 0 (Section 3). The pool has 354 images with sky from eight of the 17 datasets,
+where only the sky region has no depth, and 650 non-photographic images, where no pixel does.
+3D Point Distance. 3D Point Distance is added in stage 2 training, on the same images as Point to Depth.
+Each pair is drawn from object masks, or from random pixels with valid depth when an image has no usable
+mask. A pair is kept only if its points are at least 5% of the image apart, at least 2 cm apart in 3D, and apart
+by at least 10 times their combined depth noise, so that the noise cannot dominate the answer. Overall 87%
+of drawn pairs pass. Pass rates are lowest on the SLAM and stereo sources, down to 47% on the egocentric
+views of Ego-Exo4D, and most of their failures come from the noise test.
+Mixture. Table 12 gives the number of draws per task in each training stage. Point to Depth and Referring
+Depth also appear with the ground-truth depth map as input (Section A.11).
+A.3
+NormPoints
+NormPoints labels single points rather than dense normal maps, so each label can be checked and dropped on
+its own. A source proposes a point and a normal, and checks that use information the model never sees, such
+as the metric depth around the point or an independent estimator, decide whether the label is kept. A stage-1
+run makes 1,441,200 NormPoints draws.
+Sources. NormPoints draws on 17 real datasets with measured depth, 4 rendered sources and web photos
+(Table 13). Rows there are training rows before the loader samples each leg, a different unit from the draws in
+Table 15.
+Proposals and balancing. Three rules keep large datasets and floors from dominating.
+• Each domain (indoor, driving, egocentric, robot and stereo video) has a cap, its budget is split across its
+sources in proportion to the square root of their size, and each scene has a cap.
+• The data sources draw candidates evenly over slant and azimuth, so walls, ceilings and tilted surfaces get
+their share alongside floors.
+• They also add a few random pixels with valid depth per frame, so the model also sees the ordinary points a
+curated draw would pass over.
+Plane fit. For a candidate pixel, we fit a plane to the 3D points within a small radius of it (Hoppe et al., 1992)
+and use the plane’s normal, flipped to face the camera. The referring-expression legs fall back to a larger
+radius when the fit is too noisy. On dense sources (DIODE, SUN RGB-D, NYUv2, AgiBot and RH20T), a
+referring expression’s label is instead a plane fit over the whole referent region, which changes 30,120 labels by
+a median of 1.14◦.
+Checks. Every depth-derived label receives every check that applies to its source (Table 14). The three
+32

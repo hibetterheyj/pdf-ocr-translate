@@ -1,0 +1,65 @@
+A
+B
+C
+D
+Goal: operate the scissors to cut material.
+A, B: finger loops; C, D: blades closing.
+(a) DoPoints annotation
+1
+2
+3 4
+5
+6
+7
+9
+10
+11
+12
+13
+14
+15
+16
+The 4 original marks and 11 proposed points,
+arrows, regions and lines.
+(b) Candidate marks
+Which pair points toward one another
+across the open gap, representing an
+inward-closing proposal?
+Options: 3 and 4 / 1 and 4 / 1 and 2 / 3 and 2
+(c) Generated question
+Image 1
+(d) Multi-image question (cross-view correspondence)
+Image 2
+Which labeled point in Image 2
+matches the same physical point
+as point 1 in Image 1?
+Options: C / B / A / D
+Figure 7 DoPoints multiple-choice questions. (a) A DoPoints object image with its point and direction annotations.
+(b) Candidate marks: the original annotations plus points, arrows, regions and lines proposed by GPT-6 Astra. (c) A
+question written over a subset of the candidates, rendered on the image. (d) A multi-image question on two frames of
+the same task video. Correct answers are in bold.
+A.6
+Camera Intrinsics
+The model answers with the horizontal and vertical field of view. From panoramas and 3D scenes (Chang
+et al., 2017; Ramakrishnan et al., 2021; Wang et al., 2020; Gardner et al., 2017; Tirado-Garín and Civera,
+2025), we render perspective views with a randomly sampled virtual camera (field of view 11–127◦, aspect
+ratio 0.56–2.32, pitch and roll up to ±45◦), so labels are known by construction rather than estimated. Web
+photos (Tung et al., 2024) take their intrinsics from structure-from-motion (Schonberger and Frahm, 2016);
+photos with strong lens distortion are dropped and the rest are undistorted. Automated checks at build time
+reject views with more than 1% black pixels and fail the build unless rendered labels match the realized camera
+and the field of view is uncorrelated with the source, scene, aspect ratio, tilt and sharpness. At training time,
+half of the web photos are center-cropped to a field of view drawn from the photo distribution, with the label
+recomputed from the crop. Images from all sources are then resized to a random long side of 384–1,792 pixels,
+which leaves the field of view unchanged, so that neither image content nor size gives the answer away.
+A.7
+Object Affordance
+Molmo3-ObjectAffordance teaches the model to answer a free-form question about how to use an object, such
+as “Where would you hold this to pour?”, by pointing to the part that affords the action. It has two parts,
+Aff-HOVA and Aff-ReasonAff. In both, every target point comes from an existing annotation; an LLM writes
+only the question text, and a model from a different family checks it. The model sees only the image and the
+bare question.
+Sources. Aff-HOVA is built from HOVA-500K (Ma et al., 2025a), whose records from 3DOI (Qian and Fouhey,
+2023), Ego4D (Grauman et al., 2022), EPIC-KITCHENS-100 (Damen et al., 2022) and HANDAL (Guo
+et al., 2023) give an object noun, an action verb and contact points. It is large but closed-vocabulary, so
+we write free-form questions for its records. Aff-ReasonAff is built from the ReasonAff (Wang et al., 2026b)
+40

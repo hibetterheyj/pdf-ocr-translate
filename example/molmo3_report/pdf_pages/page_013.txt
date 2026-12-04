@@ -1,0 +1,248 @@
+Model
+Pick
+Pick & Place
+MSProc Classic Filament RandCam
+Into
+Next-To Color
+π0.5
+18.1
+6.4
+7.0
+8.0
+11.7
+8.2
+10.4
+π0.5-Finetuned
+48.0
+28.3
+25.8
+29.7
+43.5
+28.4
+48.3
+MolmoBot-Pi0
+66.2
+35.7
+33.3
+39.8
+44.7
+24.7
+46.2
+MolmoBot-Img
+92.2
+63.5
+61.4
+62.1
+63.0
+21.0
+67.8
+Molmo3Bot-Img
+93.0
+69.0
+64.8
+71.5
+66.0
+51.2
+69.7
+Table 8 MolmoSpaces-Bench results. We report oracle
+success rates over 1,000 episodes using the Franka evalua-
+tion setup of the MolmoBot report. Bold: best result.
+Task
+Model
+MolmoBot-Img Molmo3Bot-Img
+tape-in-brown-bowl
+9 / 10
+10 / 10
+copper-mug-on-tray
+5 / 10
+7 / 10
+apple-next-to-can
+4 / 10
+7 / 10
+lemon-in-white-bowl
+3 / 10
+6 / 10
+Table 9 Real-world DROID deployment results. We
+measure the number of successes across 10 trials for 4 tasks
+that share one zero-shot initial scene. Bold: best result.
+PixMo-Pts.2
+SACo/Gold
+F1
+F1
+pmF1
+baseline
+86.5
+85.5
+86.8
+−audit
+84.6
+80.0
+82.1
+−hard neg.
+86.3
+69.6
+87.9
+text points
+83.7
+84.7
+85.0
+(a) Pointing (stage 1). Auditing
+and adding hard negatives improved
+the PixMo-Points dataset while text
+coordinates hurt pointing.
+SACo/Gold
+pmF1 rough. comp.
+GT
+–
+1.49
+1.56
+baseline
+59.1
+1.53
+2.96
+−anchor
+43.5
+2.01
+6.24
+−conv
+57.7
+1.56
+3.98
+−diffusion
+57.0
+1.65
+4.16
+(b) Segmentation (stage 1). Rough.
+measures the perimeter relative to that
+of a disk of the same area, and comp.
+counts connected components. Remov-
+ing anchor results masks getting incor-
+rectly split or merged, while remov-
+ing conv or difussion make the masks
+rougher and more fragmented.
+Omni3D RefDet3D
+AP3D
+F1
+baseline
+40.4
+67.7
+−2D-to-3D
+40.7
+48.0
+−anchor jitter
+39.6
+65.9
+depth order
+39.3
+65.7
+(c)
+3D detection (fine-tune).
+2D-
+to-3D augmentation enables referring-
+expression 3D detection, and anchor jitter
+makes it more effective. Generating boxes
+in depth order does not help Omni3D and
+hurts RefDet3D, maybe due to creating
+a mismatch with the raster ordering used
+for other tasks.
+Omni3D is the mean
+AP3D over 2k-example samples of the six
+subsets, so it is not comparable to Ta-
+ble 47.
+NYUv2 iBims OASIS N.-Eval
+baseline
+66.5
+85.6
+28.8
+73.7
+−sensor
+61.5
+78.9
+27.4
+48.3
+−estimator
+58.3
+79.4
+13.3
+71.5
+−rendered
+55.6
+83.3
+28.0
+72.4
+unverified
+55.5
+83.7
+28.4
+66.6
+(d)
+Surface normals (stage 1).
+All data sources were important, es-
+pecially sensor label data for preci-
+sion, estimator data for in-the-wild,
+and rendered data for indoor. Re-
+placing half the depth-sensor labels
+with ones our point-level checks re-
+jected costs 7.1 points on Normal-
+Eval, more than halving all Norm-
+Points data.
+2D
+3D
+3D real 3D sim
+baseline
+83.6 64.9
+66.5
+62.4
+−shuffling
+14.4
+3.4
+0.5
+7.7
+−simulation 80.0 29.7
+58.4
+−13.3
+−2D data
+–
+53.0
+54.4
+50.9
+(e) Multi-view pointing (fine-tune).
+Shuffling lets any view be the refer-
+ence; simulated scenes supplied most
+3D labels, and without them 3D drops
+even on real sources. Without the 2D
+data, 3D drops by 12 points on both
+real and simulated sources, so 2D cor-
+respondence also teaches 3D (2D is not
+comparable; Appendix E.5).
+SUS
+Sspa
+Svec
+Object
+baseline
+37.9 71.6 77.5
+VLM points
+31.3
+68.0
+67.4
+Task
+baseline
+42.0 81.8 74.0
+VLM points
+28.4
+80.9
+50.5
+(f) DoPoints (fine-tune). Human-placed
+points and motions beat ones placed by
+a VLM (Gemini 3.8 Flash), mostly by
+improving motion, showing a human-in-
+the-loop data pipeline is key for this task.
+Table 10 Ablations. Each row removes or changes one component; the shaded row is the control for its own sub-table.
+Sub-tables either change the stage-1 recipe and compare against the stage-1 model, or fine-tune a stage-1 checkpoint
+on one task’s data.
+6
+Conclusion
+Molmo3 provides advanced 3D and spatial understanding capabilities that surpass frontier models in several
+domains and is fully open source. Interesting avenues for future work include improving the segmenta-
+tion/pointing architecture and adding a reinforcement learning post-training stage.
+13

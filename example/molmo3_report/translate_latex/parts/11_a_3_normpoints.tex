@@ -1,0 +1,127 @@
+\subsection{A.3 NormPoints}\label{a.3-normpoints}
+
+NormPoints 标注单个点而不是稠密法线图，因此每个标签都可以单独校验和丢弃。来源提出一个点和一个法线，校验利用模型永远看不到的信息（例如点周围的度量深度或独立估计器）决定标签是否保留。一次 stage-1 运行产生 1,441,200 次 NormPoints 抽取。
+
+来源。NormPoints 使用 17 个有实测深度的真实数据集、4 个渲染来源和 Web 照片（表 13）。表中的行是加载器对各分支采样之前的训练行数，与表 15 的抽取数不是同一计量单位。
+
+提议与平衡。三条规则防止大数据集和下限配额占据主导。
+
+• 每个领域（室内、驾驶、自我中心、机器人和立体视频）设有上限，其预算按各来源规模的平方根比例分配，每个场景也设有上限。
+
+• 数据来源在坡度和方位角上均匀抽取候选，因此墙壁、天花板和倾斜表面与地板一样获得相应份额。
+
+• 它们还会每帧加入少量深度有效的随机像素，使模型也能看到精挑细选的抽取会跳过的普通点。
+
+平面拟合。对候选像素，我们对其小半径内的 3D 点拟合平面（Hoppe et al., 1992），并使用翻转至朝向相机的平面法线。当拟合噪声过大时，指代表达分支回退到更大的半径。在稠密来源（DIODE、SUN RGB-D、NYUv2、AgiBot 和 RH20T）上，指代表达的标签改为对整个指代区域做平面拟合，这会以中位数 1.14◦ 改变 30,120 个标签。
+
+校验。每个由深度导出的标签都会接受适用于其来源的全部校验（表 14）。三项平面拟合校验在 13 个来源的 833,857 个提议点中通过 57.2\%，从 Ego-Exo4D 的 21.7\% 到 MatrixCity 的 95.1\%；仅稳定性与范围两项就剔除 31--43\%。来源一致性校验再移除 26,449 个深度行（5.3\%）。在激光扫描场景上，通过的标签与激光法线的中位偏差在 0.79◦ 以内，未通过的标签偏差 13.2◦，可见校验移除的是错误标签而非多余标签。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\caption{NormPoints 来源。Rows：采样前各领域的训练行数。}\label{tab:13}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{3}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+领域 & 数据集 & 行数 \\
+\hline
+室内扫描 & SUN RGB-D (Song et al., 2015), ScanNet (Dai et al., 2017), ScanNet++ (Yeshwanth et al., 2023), NYUv2 (Silberman et al., 2012), ARKitScenes (Baruch et al., 2021) (RGB-D); DIODE (Vasiljevic et al., 2019) (laser) & 447,384 \\
+\hline
+驾驶 & DDAD (Guizilini et al., 2020), Waymo (Sun et al., 2020), CARD (Elazab et al., 2026), Argoverse 2 (Wilson et al., 2021), nuScenes (Caesar et al., 2020) (LiDAR) & 170,041 \\
+\hline
+自我中心 & Ego-Exo4D (Grauman et al., 2024), Aria Everyday Activities (Lv et al., 2024), Nymeria (Ma et al., 2024a) (SLAM) & 98,994 \\
+\hline
+立体视频 & Stereo4D (Jin et al., 2025) & 115,728 \\
+\hline
+机器人 & AgiBot (World et al., 2025), RH20T (Fang et al., 2024) & 40,064 \\
+\hline
+渲染 & Aria Synthetic Environments (Avetisyan et al., 2024), MatrixCity (Li et al., 2023b), Hypersim (Roberts et al., 2021), MolmoSpaces (Kim & 154,818 \\
+\hline
+& et al., 2026) & \\
+\hline
+Web 照片 无表面 & PixMo-Points (Deitke et al., 2025) (no depth) & 19,554 11,820 \\
+\hline
+& 拒答目标 & \\
+\hline
+总计 & & 1,058,403 \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|@{}}
+\caption{对深度导出的 NormPoints 标签的校验。}\label{tab:14}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{2}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+校验 & 规则 \\
+\hline
+Flat & 像素周围的点贴近拟合平面 \\
+\hline
+Stable & 拟合半径增大时法线几乎不变 \\
+\hline
+Well-posed & 足够大的面片上有足够多的点，倾斜不过度，不在深度边缘上，且几乎不是侧视 \\
+\hline
+来源一致 & 立体与稀疏 SLAM 标签必须与 MoGe-2 (Wang et al., 2025e) 一致 \\
+\hline
+Attainability & VLM 对表面分类，由下文的“无表面”规则决定 \\
+\hline
+玻璃、镜子、水 & 移除，因为传感器测量的是背后或反射的内容 \\
+\hline
+\end{longtable}
+}
+
+低置信度标签。每个点都带一个标志：置信、低置信，或无表面（拒答）。仅勉强通过拟合的点（回退到更大半径、坡度过陡，或附近有深度跳变）被标记为低置信。低置信点在其法线之后写 conf=``low''，因此模型仍给出法线，但标明其确定性较低。深度导出、描述和指代表达分支以完整损失训练这些法线，因为它们仍然是测量值；在 Web 照片上，低置信标签不施加法线损失。在 Molmo3-Normal-Eval（可回答点）上，Molmo3-4B 有 3.0\% 的答案、Molmo3-8B 有 2.6\% 的答案被标记。被标记答案的中位误差更高（Molmo3-4B 为 7.5◦ 对 6.0◦，Molmo3-8B 为 6.6◦ 对 6.0◦），落入 22.5◦ 以内的比例更低（86.0\% 对 92.9\%，以及 91.9\% 对 93.4\%），因此该标志标记的是确定性较低的答案。
+
+Web 照片。Web 照片（Deitke et al., 2025）补充了深度来源缺乏的日常场景，但它们没有深度。在人工点击的每个点上，我们读取两个单目估计器——MoGe-2（Wang et al., 2025e）和 Metric3D v2（Hu et al., 2024）——并对其法线取平均。只有当两个估计器一致、MoGe-2 的法线在点周围的小窗口内稳定、且该点的标签文本未提及头发或枝叶等难处理表面时，标签才可信；4,764,247 个已作答点中有 51\% 通过。其余点以低置信标志留在训练中，但不施加法线损失。若改把它们当作置信标签训练，精度没有可测变化（Molmo3-Normal-Eval 22.5◦ 内 +0.05 {[}−1.24, +1.44{]}），因此我们保留该校验作为标注选择，不声称从中获得精度收益。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\caption{NormPoints 训练配比（每次 stage-1 运行的抽取数）。}\label{tab:15}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{3}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+分支 & 抽取数 & 占比 \\
+\hline
+深度导出点 & 552,522 & 38\% \\
+\hline
+描述与指代表达 & 288,678 & 20\% \\
+\hline
+渲染法线 & 315,000 & 22\% \\
+\hline
+Web 照片 & 285,000 & 20\% \\
+\hline
+总计 & 1,441,200 & \\
+\hline
+\end{longtable}
+}
+
+无表面点。有些点没有朝向，模型被训练在这些点回答 not\_attainable，训练与评测使用同一规则。
+
+• 拒答：天空、烟与火焰、平面图形与绘画、茂密枝叶与树冠，以及空像素。
+
+• 作答：玻璃、镜子、水、屏幕、头发与毛发，以及草地与地形。这些是困难但真实的表面，因此模型作答，且常常低置信。
+
+玻璃、镜子和水的点会从深度导出标签中移除，因此模型主要从渲染数据中学习它们的法线——渲染数据中这些是精确的。拒答训练增加了这一能力，而不损失可回答点上的精度（E.3 节）。
+
+描述与指代表达。Gemini 3.8 Flash（Google DeepMind, 2026d）描述一个被圈出的点。另一个模型 Molmo2-8B（Clark et al., 2026b）随后只收到描述和干净图像，必须指向同一位置。该处的平面拟合必须与原始标签一致；或者，当描述指名一个物体时，SAM 3（Carion et al., 2026）必须确认是同一物体；223,964 个描述中有 32.9\% 通过。基于规则的过滤器移除含 ``facing''、``tilted'' 或 ``horizontal'' 等朝向词的描述，因为这些词会泄露答案。
+
+配比。表 15 给出最终配比。我们只在官方训练划分上训练，并先移除一份由留出场景和帧组成的排除列表。

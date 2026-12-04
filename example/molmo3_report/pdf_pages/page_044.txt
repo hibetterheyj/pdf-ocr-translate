@@ -1,0 +1,95 @@
+Group
+Sources
+Examples
+Pointing
+RoboPoint, FSD
+697K
+Spatial referring RefSpatial (4 subsets)
+1,205K
+Traces
+OXE, FSD, DROID, HOI4D
+98K
+Spatial QA
+SAT, VST, SenseNova-SI, EmbSpatial
+711K
+Planning
+RoboVQA, Cosmos-Reason, EgoPlan
+1,086K
+Video QA
+EVUD
+18K
+DoPoints MCQ
+Section A.5
+2.9K
+Fit questions
+RefSpatial 3D (rewritten)
+77K
+Total
+3,896K
+Table 24 Molmo3-ER sources. Unique examples per group.
+Examples
+General ↑Trajectory ↓Planning ↑
+0.2M
+70.1
+144.2
+55.4
+1.0M
+71.5
+127.6
+61.1
+3.9M (Molmo3-ER)
+70.8
+121.2
+62.6
+6.9M
+73.1
+124.9
+63.9
+12.9M (full pool)
+72.4
+124.3
+66.0
+Table 25 Molmo3-ER data scale. Each run fine-
+tunes the 4B stage-1 checkpoint on ER data alone
+for the same number of epochs. General: mean of
+the twelve embodied benchmarks of Table 48 (%).
+Trajectory and Planning: the trajectory RMSE and
+planning & failure detection averages of Table 49.
+captions, leaving out its narration captions and its single-image spatial-relation questions. We then randomly
+subsample six of the remaining subsets. Finally, we add the DoPoints multiple-choice questions (Section A.5)
+and a new set of fit questions.
+Unified format. Each release answers in its own format: points as text tuples on different scales, multiple
+choice written inline, and yes/no questions answered in prose. We write every 2D coordinate, including those
+inside a question or a prose answer, with the point tokens used by all other pointing in Molmo3 (Section B.2),
+and a trace as a list of point tokens in trajectory order, so the model does not learn a second, textual way
+to point. Text rules remove each source’s answer-format instruction and restate the request as “Point to
+. . . ”. Where a RoboPoint answer lists several points inside the target region, we keep one at random. We
+redraw the yes/no questions of RefSpatial 3D reasoning, SAT, RoboVQA and Cosmos-Reason so that half are
+answered yes, and ask those of SenseNova-SI as two-option multiple choice with the option order shuffled.
+Fit questions. Whether an object fits in a space is a basic manipulation question. RefSpatial’s 3D reasoning
+subset holds roughly 180K such placement questions with metric ground truth, but as role-play prose answered
+with a sentence of reasoning. Using text rules only, we rewrite each into a direct two-option question (e.g.,
+“Can a large package that is 1 meter in length fit between the dark wood cabinet at center and the velvet
+yellow swivel chair at left?”), and keep the 77K whose original answer is unambiguous and consistent with the
+gap and item sizes it states.
+Data scale. To choose the size of Molmo3-ER, we fine-tune the 4B stage-1 checkpoint on ER data alone at
+five data sizes, from 0.2M examples to the full 12.9M-example pool, for the same number of epochs (Table 25).
+The smaller sets keep examples from each source in proportion to the square root of its size, so the largest
+sources are cut the most. With 3.3× fewer examples than the full pool, Molmo3-ER has a lower trajectory
+error (121.2 vs. 124.3) and stays within 1.6 points on the general average, at a size that keeps embodied
+reasoning in balance with the other capabilities in the stage-2 mixture (Table 1).
+A.10
+PixMo-Points-V2, PixMo-Count-V2, and CoSyn-Points-V2
+We build PixMo-Points-V2, PixMo-Count-V2, and CoSyn-Points-V2 by adding three additional layers of
+annotation on top of PixMo-Points, PixMo-Count (Deitke et al., 2025), and CoSyn-Point (Yang et al., 2025d).
+Verification. We ask Gemini 3.7 Flash (Google DeepMind, 2026h) to verify, for each query-image-points triple,
+whether the points are correct. On PixMo-Points, this usually flags cases where annotators have missed an
+object or have only annotated a single matching object when multiple matches exist. On CoSyn-Point, this
+generally flags cases where the target object gets incorrect points, such as cases where a point placed in the
+center of the object’s HTML bounding boxes ends up being placed on an overlapping object. During training,
+we continue using the unverified data but add a custom prompt (e.g., “pixmo_points_unverified:”) that flags
+examples that might be unreliable, which allows the model to learn from the data without it influencing the
+model’s default behavior. Preliminary experiments found this to be slightly more effective than just filtering
+the examples. We find verification significantly improves the model’s performance on high-frequency object
+counting.
+44

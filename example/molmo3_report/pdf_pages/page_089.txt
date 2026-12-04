@@ -1,0 +1,54 @@
+et al., 2024). Modern VLMs typically use the SAM models as the decoder (Carion et al., 2026; Ravi et al.,
+2025). Other approaches generate a short sequence of discrete mask tokens that a separate decoder converts
+into a mask, such as the 16 VQ-VAE codebook tokens of PaliGemma (Beyer et al., 2024) or the SAM-based
+mask tokenizers of HiMTok (Wang et al., 2025f) and SAMTok (Zhou et al., 2026).
+Using an external decoder adds compute cost and complexity and potentially limits transfer between tasks.
+However, only a few models do away with pre-trained segmentation components altogether. Text4Seg++ (Lan
+et al., 2025) represents masks as per-patch text labels, although this can require a larger number of tokens
+for each mask. Other models have used an image-generation head for segmentation, but this can also be
+expensive and often requires its own specialized decoder (Han et al., 2026; Lu et al., 2024a). Closer to our
+work, SELF1E (Zhang et al., 2026a) decodes masks from the model’s own features with a single segmentation
+token and no external decoder. Molmo3 also uses no external decoder, but it includes several key innovations,
+including the tight integration with pointing, the multi-granularity location, and the addition of a diffusion
+stage, which makes the approach more effective.
+Metric depth. Monocular depth specialists predict dense metric depth, by modeling the camera (Piccinelli
+et al., 2024; Hu et al., 2024) or by predicting a metric point map (Wang et al., 2025e; Kong et al., 2026), but
+they cannot take a referring expression. Even ordering objects by depth is hard for VLMs (Azad et al., 2025),
+and spatial VLMs learn metric quantities from pseudo-3D labels lifted with monocular depth estimators (Chen
+et al., 2024a; Cheng et al., 2024). Closest to ours, DepthLM (Yeh et al., 2026) shows that a plain VLM
+fine-tuned on sparse text labels can predict metric depth at a pixel marked by an arrow drawn on the image,
+after resizing every image to a common focal length. In Point to Depth, Molmo3 takes the query points as
+input, so one question can ask about many points without altering the image. It also adds Referring Depth,
+which points to every instance an expression describes and gives each one’s distance, and it refuses points
+with no depth. VLMs that accept depth usually add it as a second visual input: SpatialBot (Cai et al., 2025)
+takes a depth image alongside the RGB image, and SpatialRGPT (Cheng et al., 2024) encodes a relative
+depth map with the same image encoder and a separate connector. SD-VLM (Chen et al., 2025) is closer to
+our design and adds a sinusoidal encoding of each patch’s depth to the image embeddings. Molmo3 likewise
+adds depth to the ViT features, but it marks missing depth explicitly, which suits sparse sensors such as
+LiDAR, and it sees depth on tasks that do not need it, which teaches it when to rely on depth (Table 56).
+3D distance. Quantitative spatial QA asks for the distance between objects named in text. SpatialVLM (Chen
+et al., 2024a) measures it between object centers in point clouds lifted from estimated depth, Spatial-
+RGPT (Cheng et al., 2024) asks it about objects given as image regions, and SPAR (Zhang et al., 2025a),
+MSMU (Chen et al., 2025) and VSI-Bench (Yang et al., 2025b) ask similar questions on indoor scans and
+videos. The answer depends on where each object is measured from, its center in SpatialVLM and its closest
+point in VSI-Bench, and labels lifted from estimated depth can carry its errors. 3D Point Distance instead
+gives two pixels, so the answer is unique, and computes it from measured or rendered depth and the camera
+intrinsics. Answering needs the depth of both points and the camera geometry that places them in 3D, so the
+task tests whether these skills combine, and we score it with δ1.25 and AbsRel as for depth.
+Camera intrinsics.
+Single-image calibration estimates the field of view, often with roll, pitch and lens
+distortion, from one image. Learned methods first regressed these parameters with a CNN (Hold-Geoffroy
+et al., 2023). Recent ones predict dense geometric fields and fit the camera to them, by geometric optimization
+in GeoCalib (Veicht et al., 2024), by diffusion in DiffCalib (He et al., 2025b), and from per-pixel rays for any
+camera model in AnyCalib (Tirado-Garín and Civera, 2025). Metric depth models such as UniDepth (Piccinelli
+et al., 2024) also predict the camera together with depth. These methods train mostly on perspective views
+cut from panoramas, where the camera is known by construction. Molmo3-CamIntr renders such views from
+panoramas and 3D scenes, adds web photos (Tung et al., 2024) whose cameras come from structure-from-
+motion (Schonberger and Frahm, 2016), and removes the correlation between field of view and image content.
+Among multimodal models, Puffin (Liao et al., 2026) predicts roll, pitch and the vertical field of view as text,
+but it is a model built for camera-centric understanding and generation. Molmo3 answers the field of view
+inside a general-purpose VLM, and we evaluate it with the protocol of GeoCalib and AnyCalib against these
+specialists.
+Surface normals. Monocular surface-normal estimation is a dense-prediction problem, solved with dedicated
+networks from early CNNs (Eigen and Fergus, 2015; Wang et al., 2015; Qi et al., 2018; Bae et al., 2021) to
+89

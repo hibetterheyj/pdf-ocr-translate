@@ -1,0 +1,33 @@
+Figure 6 DoPoints review tool. A person accepts, discards, sends back or fixes each record and tags each worker; for
+tasks it is the same page with the step boxes drawn. Worker IDs are anonymized.
+object); they serve only as visual references for generation, and no reference photo appears in the training
+data. Instead, Gemini 3 Pro (Google DeepMind, 2026e) writes 8 to 10 states and 30 scenes for each object,
+and Gemini 3 Pro Image (Google DeepMind, 2025) turns a few reference photos and this plan into 50 renders
+per object: 12 in a commercial style under studio lighting, and 26 casual and 12 noisy under one of five
+lighting conditions. Of 27,885 renders, 25,497 passed an audit and reached labeling. For tasks, Gemini 3.6
+Flash (Google DeepMind, 2026c) selects frames from Ego4D (Grauman et al., 2022), which is egocentric, and
+Action100M (Chen et al., 2026a), which is mostly third-person how-to video, balanced across 200 activity
+classes such as cooking, crafts and repair. After removing near-duplicates and frames a second pass rejects,
+27,789 frames reached labeling.
+Steps. For every image, a model drafts a goal and ordered steps and gives each step the kind of mark it
+needs: a point, a point and direction, a press-in, a pull-out, or several marks at once, such as one for each
+hand. For objects, Gemini 2.5 Pro (Comanici et al., 2025) writes the draft and a second call records whether
+the steps must be done in order (81% must). For tasks, Gemini 3.6 Flash writes the draft and a second call
+accepts, revises or discards it. Each task step also gets a box around the region it acts on, merged from two
+independent draws, and for a move the box covers the destination; 4,604 frames whose box could not be
+settled were dropped.
+Labels. Workers recruited on Prolific (Palan and Schitter, 2018) label both parts in the same web tool
+(Figure 5): a click places a point, a second click aims its arrow, and keys mark a press-in or a pull-out. Workers
+can edit, reorder, add or delete the drafted steps, and each image is labeled by one worker. They qualify on a
+screening task of 4 images and 10 instructions, and were paid $8.05–$9.00 per 10-image object session, about
+$20 per hour. The task tool is a sibling UI that shades the selected step’s box as a hint.
+Review. Every submission first passes a structural check that each step’s marks match its kind and number,
+and a mismatch goes back to the worker. A VLM judge (Zheng et al., 2023) (Gemini 3.1 Pro (Google
+DeepMind, 2026a)), chosen for its agreement with a person, then sees the image with the marks drawn and
+the step text, and accepts, fixes, sends back for relabeling or discards. A fix applies when editing or deleting
+an instruction is enough to make the worker’s labels acceptable. An image is discarded when its steps cannot
+be labeled meaningfully, for example, a physically implausible render or a frame in which the target needed
+for the goal is not visible. Workers whose submissions the judge often sends back are excluded, and a person
+settles what the judge and the automatic fixes cannot, in a review tool (Figure 6). During review, faulty
+steps are deleted or renumbered, and incorrect steps are re-annotated by selectively adapting partially correct
+38

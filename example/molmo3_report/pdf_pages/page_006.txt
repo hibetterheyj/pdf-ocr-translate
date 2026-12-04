@@ -1,0 +1,88 @@
+Group
+Data
+%
+Ex.
+Molmo2 SFT
+Molmo2 SFT data (Clark et al., 2026b) without image pointing
+34.9
+7.89M
+Image pointing
+PixMo-Points-V2, PixMo-Count-V2, point-to-point augmentation,
+MolmoPoint data (Clark et al., 2026a) and LVIS (Gupta et al., 2019)
+5.6
+1.98M
+OCR
+Molmo3-synOCR,
+document transcription
+1.2
+1.59M
+Depth
+Molmo3-DepthPoints
+5.6
+0.25M
+Normals
+Molmo3-NormPoints
+4.1
+0.67M
+Camera
+Molmo3-CamIntr
+3.9
+0.68M
+Embodied
+Molmo3-ER (Yuan et al., 2025, 2026c; Zhou et al., 2025a; Ray et al.,
+2025; Yang et al., 2025c; Cai et al., 2026; Du et al., 2024; Sermanet
+et al., 2024; Azzolini et al., 2025; Chen et al., 2026c; Suglia et al.,
+2024)
+11.8
+3.90M
+Multi-view
+Molmo3-MultiViewPoints, (Wang et al., 2025i)
+9.3
+0.51M
+3D boxes
+Academic dataset (Brazil et al., 2023; Roberts et al., 2021; Baruch
+et al., 2021; Ahmadyan et al., 2021; Caesar et al., 2020; Song et al.,
+2015; Huang et al., 2026; Geiger et al., 2012; Lazarow et al., 2025;
+Wen et al., 2024; Li et al., 2025b), 2D-to-3D augmentation
+10.4
+1.59M
+Spatial QA
+Molmo3-SR, (Zhang et al., 2025a; Chen et al., 2025)
+9.9
+3.05M
+Affordance
+Molmo3-ObjectAffordance, Molmo3-DoPoints
+3.2
+0.22M
+Total
+100
+22.32M
+Table 1 Stage 2 training mixture. We create 11 new datasets (in pink) to train Molmo3 and combine them with
+Molmo2’s SFT data and open academic datasets. Rows are grouped into Molmo2 SFT, stage-1 replay and data new
+in stage 2. %: share of the 40.49M stage-2 draws; Ex.: unique training examples; for Multi-view these are grouped
+examples, not the 372K source rows of Table 18. See Section 2 and Appendix A for details.
+3
+Model
+Molmo3 builds upon MolmoPoint (Clark et al., 2026a), adding architectural improvements, native segmentation
+support, support for depth maps as input, and the ability to return confidence scores for all grounding outputs.
+We also add support for several new kinds of grounding outputs.
+Overview. Building on Molmo2 (Clark et al., 2026b), Molmo3 combines a pre-trained LLM and a vision
+transformer (ViT) (Dosovitskiy et al., 2021) via a connector module (Deitke et al., 2025; Liu et al., 2023c) that
+pools 2 × 2 blocks of patch features from the ViT. Molmo3 uses bi-directional attention between image tokens
+from the same frame or image, but not between different frames and images, which we find can significantly
+improve throughput compared to the full bi-directional attention used in Molmo2.
+Pointing. Molmo3 uses the attention-based pointing head from MolmoPoint (Clark et al., 2026a) instead
+of generating text coordinates, since it improves performance, reduces token counts, and increases learning
+efficiency. Key vectors are built for locations in the input image or videos at three levels of granularity: patches,
+the image regions represented by a visual token in the LLM; subpatches, the finer regions represented by the
+ViT patch features before pooling; and locations, a 4 × 4 grid of positions inside each subpatch. Pointing is
+done by emitting special tokens that build query vectors that can select these locations in a coarse-to-fine
+manner through dot-product attention. Unlike in MolmoPoint, we build the subpatch and location keys using
+a SwiGLU (Shazeer, 2020) MLP that combines features from a 3 × 3 convolution on the ViT features and the
+final hidden state of the visual tokens, which especially improves segmentation.
+Input points. Molmo3 also accepts input points encoded in the same special tokens, so we enrich their
+embeddings with positional embeddings and the lower-level ViT patch features. A small auxiliary point-
+to-point task trains the model to echo an input point on diverse images and on adversarially constructed
+images with unusual aspect ratios or tiled, repetitive patterns, so that it uses these embeddings robustly. See
+Appendix A.12 for details.
+6

@@ -1,0 +1,57 @@
+References
+A. Agrawal, D. Batra, D. Parikh, and A. Kembhavi. Don’t Just Assume; Look and Answer: Overcoming Priors for
+Visual Question Answering. In CVPR, 2018.
+A. Ahmadyan, L. Zhang, A. Ablavatski, J. Wei, and M. Grundmann. Objectron: A Large Scale Dataset of Object-
+Centric Videos in the Wild with Pose Annotations. In CVPR, 2021.
+J.-B. Alayrac, J. Donahue, P. Luc, A. Miech, I. Barr, Y. Hasson, K. Lenc, A. Mensch, K. Millican, M. Reynolds, et al.
+Flamingo: a Visual Language Model for Few-Shot Learning. In NeurIPS, 2022.
+X. An, Y. Xie, F. Tang, Y. Yan, H. Tan, D. Zhu, C. Chen, X. Zhao, B. Qin, K. Yang, Y. Shen, Y. Zhang, K. Zhang,
+W. Zhang, Z. Cheng, N. Zhang, C. Wu, C. Ge, Z. Ran, D. Song, C. Li, S. Feng, M. Hu, Z. Chen, J. Niu, B. Li,
+Z. Feng, Z. Liu, Z. Ge, and J. Deng. LLaVA-OneVision-2: Towards Next-Generation Perceptual Intelligence. arXiv
+preprint arXiv:2605.25979, 2026.
+Anthropic.
+Claude
+Fable
+5.2
+&
+Claude
+Mythos
+5.2
+System
+Card.
+https://assets.claude.com/
+27d60918d218125e7504bc7354c4b4626ec56b11.pdf, 2026a.
+Anthropic. Claude Opus 5.5 System Card. https://anthropic.com/claude-opus-5-5-system-card, 2026b.
+I. Armeni, S. Sax, A. R. Zamir, and S. Savarese. Joint 2D-3D-Semantic Data for Indoor Scene Understanding. arXiv
+preprint arXiv:1702.01105, 2017.
+A. Athar, J. Luiten, P. Voigtlaender, T. Khurana, A. Dave, B. Leibe, and D. Ramanan. BURST: A Benchmark for
+Unifying Object Recognition, Segmentation and Tracking in Video. In WACV, 2023.
+A. Avetisyan, C. Xie, H. Howard-Jenkins, T.-Y. Yang, S. Aroudj, S. Patra, F. Zhang, D. Frost, L. Holland, C. Orme,
+et al. SceneScript: Reconstructing Scenes With An Autoregressive Structured Language Model. In ECCV, 2024.
+S. Azad, Y. Jain, R. Garg, V. Vineet, and Y. Rawat.
+Understanding Depth and Height Perception in Large
+Visual-Language Models. In CVPR Workshops (MMFM), 2025.
+A. Azzolini, J. Bai, H. Brandon, J. Cao, P. Chattopadhyay, H. Chen, J. Chu, Y. Cui, J. Diamond, Y. Ding, et al.
+Cosmos-Reason1: From Physical Common Sense To Embodied Reasoning. arXiv preprint arXiv:2503.15558, 2025.
+G. Bae and A. J. Davison. Rethinking Inductive Biases for Surface Normal Estimation. In CVPR, 2024.
+G. Bae, I. Budvytis, and R. Cipolla. Estimating and Exploiting the Aleatoric Uncertainty in Surface Normal Estimation.
+In ICCV, 2021.
+S. Bai, Y. Cai, R. Chen, K. Chen, X. Chen, Z. Cheng, L. Deng, W. Ding, C. Gao, C. Ge, et al. Qwen3-VL Technical
+Report. arXiv preprint arXiv:2511.21631, 2025.
+Z. Bai, T. He, H. Mei, P. Wang, Z. Gao, J. Chen, L. Liu, Z. Zhang, and M. Z. Shou. One Token to Seg Them All:
+Language Instructed Reasoning Segmentation in Videos. In NeurIPS, 2024.
+G. Baruch, Z. Chen, A. Dehghan, T. Dimry, Y. Feigin, P. Fu, T. Gebauer, B. Joffe, D. Kurz, A. Schwartz, and
+E. Shulman. ARKitScenes: A Diverse Real-World Dataset for 3D Indoor Scene Understanding Using Mobile RGB-D
+Data. In NeurIPS Datasets and Benchmarks Track, 2021.
+L. Beyer, A. Steiner, A. S. Pinto, A. Kolesnikov, X. Wang, D. Salz, M. Neumann, I. Alabdulmohsin, M. Tschannen,
+E. Bugliarello, et al. PaliGemma: A versatile 3B VLM for transfer. arXiv preprint arXiv:2407.07726, 2024.
+J. Bjorck, F. Castañeda, N. Cherniadev, X. Da, R. Ding, L. Fan, Y. Fang, D. Fox, F. Hu, S. Huang, et al. GR00T N1:
+An Open Foundation Model for Generalist Humanoid Robots. arXiv preprint arXiv:2503.14734, 2025.
+J. Bjorck, Z. Li, Y. Man, J. Wang, A.-C. Cheng, S. Liu, S. Wang, Z. Yu, A. Badki, S. Birchfield, et al. Vesta: A
+Generalist Embodied Reasoning Model. arXiv preprint arXiv:2606.20905, 2026.
+K. Black, N. Brown, D. Driess, A. Esmail, M. R. Equi, C. Finn, N. Fusai, L. Groom, K. Hausman, B. Ichter, et al. π0:
+A Vision-Language-Action Flow Model for General Robot Control. In RSS, 2025a.
+K. Black, M. Galliker, and S. Levine. Real-Time Execution of Action Chunking Flow Policies. In NeurIPS, 2025b.
+G. Brazil, A. Kumar, J. Straub, N. Ravi, J. Johnson, and G. Gkioxari. Omni3D: A Large Benchmark and Model for
+3D Object Detection in the Wild. In CVPR, 2023.
+16

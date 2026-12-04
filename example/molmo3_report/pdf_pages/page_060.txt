@@ -1,0 +1,52 @@
+drop thin objects, glass, mirrors, windows and screens, and expressions that name an orientation; no image
+is a training frame. Three models from different families (Molmo2-8B, GPT-6 Astra and Gemini 4 Argon)
+re-ground every expression from the image and the expression alone, and expressions they ground consistently
+pass automatically. Human annotators then reviewed every expression, together with labels that the normal
+estimators disagree with, and removed 55: 46 ambiguous, 7 with a wrong normal and 2 no-surface targets
+that do have a surface.
+Metrics and baselines. We report the median and mean angular error and the share of points within 11.25◦,
+22.5◦and 30◦(Fouhey et al., 2013), averaged over sources so that no single source dominates. Each point
+is scored by the angle between the predicted and ground-truth normals. On an answerable point a refusal
+or unparsed answer counts as a 180◦error; on a no-surface point a refusal counts as 0◦and any normal as
+180◦. We also report the correct refusal rate (CRR) on no-surface points and the false refusal rate (FRR) on
+answerable points. Specialists cannot refuse, so we score every model both on all 1,503 points and on the 1,427
+answerable points alone; Table 3 reports the answerable points within 11.25◦. On Molmo3-RefNormal-Eval, a
+referent counts as correct only if a predicted point lands inside its mask and that point’s normal is within
+the threshold; the score pools all answered referents. We report it within 11.25◦(the headline in Table 4)
+and 22.5◦, together with grounding F1, which matches points one-to-one to referent masks and ignores the
+normal. Molmo3 receives a short prompt with the query point. API (OpenAI, 2026b; Google DeepMind,
+2026f,d; Anthropic, 2026b,a) and open-weight VLMs (Bai et al., 2025; Qwen Team, 2026a,c; Team et al., 2026;
+Deshmukh et al., 2026) receive more detailed instructions, including the query pixel and the axis convention,
+and open-weight models are run with and without thinking. Dense normal estimators (DSINE (Bae and
+Davison, 2024), MoGe-2 (Wang et al., 2025e), VGGT (Wang et al., 2025b) and Metric3D v2 (Hu et al., 2024))
+are read at the query pixel. DSINE and MoGe-2 also receive the camera intrinsics, which Molmo3 does not;
+MoGe-2 and Metric3D v2 also help build our labels: they label the NormPoints web photos, check stereo and
+SLAM labels in training and in Molmo3-Normal-Eval, and both flagged labels for review, so any bias from
+this favors them. Dense normal estimators cannot ground a phrase, so Molmo3-RefNormal-Eval compares
+VLMs only.
+Results. Table 34 separates the two skills Molmo3-Normal-Eval tests. On answerable points, Molmo3 is
+the most precise model, specialists included: 74.7% of Molmo3-8B’s normals and 72.8% of Molmo3-4B’s lie
+within 11.25◦, against 72.4% for Metric3D v2 and 68.1% for MoGe-2, and Molmo3 has the lowest median
+error of any model (6.5–6.8◦vs. 7.3◦for Metric3D v2). At the looser 22.5◦threshold the best specialists are
+slightly ahead (94.4% for MoGe-2 and 93.9% for Metric3D v2 vs. 92.5–93.5%), and Metric3D v2 has a lower
+mean error (8.8◦vs. 9.6–10.3◦), so Molmo3’s remaining errors are a small tail of large misses rather than
+imprecision. On all points the lead widens (73.6–75.4% vs. 70.6% within 11.25◦), because Molmo3 refuses
+88.2% of no-surface points while refusing only 0.14–0.21% of answerable points; specialists cannot refuse at
+all. On answerable points, the best proprietary models place only 56.6–56.7% of normals within 11.25◦, and
+the best open-weight model 23.4%. On NYUv2, Molmo3 leads every VLM by about 12 points within 11.25◦
+(67.7–67.8% vs. 55.9% for Gemini 4 Argon and 53.2% for GPT-6 Astra) and is level with DSINE (66.7%),
+but trails MoGe-2 (71.0%) and Metric3D v2 (77.2%); on iBims-1 it leads Gemini 4 Argon by 8.4–9.3 points
+but trails DSINE, MoGe-2 and Metric3D v2. OASIS separates the strongest models least: within 11.25◦,
+Molmo3-4B (29.9%), DSINE (29.9%), Molmo3-8B (29.7%) and MoGe-2 (29.6%) are within 0.3 points of each
+other, and within 22.5◦MoGe-2 leads (63.3%) ahead of Metric3D v2 (60.9%), Molmo3 (59.4–60.3%) and
+DSINE (59.7%). Molmo3 refuses 2.8% of OASIS points; on the points it answers it reaches 61.1–62.0% within
+22.5◦, level with Metric3D v2. Molmo3 leads end to end at both thresholds: Molmo3-8B places 84.5% of
+referents within 11.25◦, against 67.6% for GPT-6 Astra and 54.2% for Gemini 4 Argon, and 89.3% within
+22.5◦, against 85.9% for GPT-6 Astra (Table 35). On grounding, Molmo3 is level with the API models (F1
+91.9–92.3 vs. 91.9–94.2, with Claude Fable 5.2 highest), so these models find the referents and Molmo3’s lead
+over them comes from normal accuracy. The best open-weight models ground nearly as well (F1 83.6–84.2)
+but reach only 12.3–15.8% within 11.25◦. The two sizes are close: Molmo3-8B leads by about 2 points on
+Molmo3-Normal-Eval (74.7% vs. 72.8% on answerable points) and Molmo3-RefNormal-Eval (84.5% vs. 82.2%),
+and the two are within 0.1 points on NYUv2 and 0.2 on OASIS, so model size helps surface normals only
+slightly.
+60

@@ -1,0 +1,32 @@
+2025a). Procedural datasets give ordered steps but place them in time rather than in the image (Zhukov
+et al., 2019; Song et al., 2023). DoPoints joins these threads in one answer: an ordered how-to guide in which
+every part a step mentions gets a point and a motion, and to our knowledge no prior dataset or metric scores
+steps, order, placement and motion together. Our task guides reuse frames from Ego4D (Grauman et al.,
+2022) and Action100M (Chen et al., 2026a) and add points to steps that such sources mark only in time. As
+in prior work that trains on generated images (Sariyildiz et al., 2022; He et al., 2023), we generate the object
+images, but people place nearly every point and motion and we test on real web photos, so the benchmark
+measures the gap between generated and real images directly. SUS uses a VLM judge only to match step text,
+and LLM judges have known biases, including a preference for outputs like their own (Zheng et al., 2023;
+Panickssery et al., 2024); the judge never sees the points, which are scored against part masks.
+G
+Limitations
+3D detection works on many kinds of photographic images but has limited support for highly diverse or
+unusual images since the in-the-wild data only comes from COCO and V3Det. 3D detection also generally
+only works for objects; the model cannot put a 3D bounding box around a specified region like “area behind
+the chair” even though it can point to it.
+Segmentation results can occasionally show slight blocky artifacts, likely due to the coarser-grained scores
+selecting entire regions. Precise borders can also remain a challenge. Learned up-scaling can help, but we
+avoid it here to prevent complexity. More generally, we think a method that allows the model to iteratively
+refine its masks would be beneficial, but we will leave exploring that to future work.
+Surface-normal precision in the wild is bounded by the teacher models, because a large share of the in-the-wild
+labels are dependent on MoGe-2 and Metric3D v2.
+DoPoints are limited by what the labels can express. Motion is expressed in terms of direction only. Each
+step carries one unit vector, with no magnitude, path, rotation axis, or force. A multi-stage movement, such
+as a twist-then-pull, has to be split into separate steps.
+H
+Qualitative Examples
+We show qualitative examples by randomly selecting queries and predictions from our eval sets. We re-sample
+a handful of the examples that were either too small to see or uninformative. Examples were re-sampled at
+most once. Examples are grouped by low-level capabilities in Figure 11, mid-level in Figure 12, and high-level
+in Figure 13.
+91

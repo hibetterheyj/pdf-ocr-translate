@@ -1,0 +1,210 @@
+Camera FoV
+Depth
+Normals
+Multi-View
+Model
+MegaDepth
+err.↓
+S2D3D
+err.↓
+Depth-
+Eval
+δ1.25
+NYUv2
+<11.25◦
+Normal-
+Eval
+<11.25◦
+CrossPoint
+CPt
+2D MVP-
+Eval
+Loc. Jsrc
+3D MVP-
+Eval
+Loc. Jsrc
+API call only
+GPT-6 Astra
+4.6
+7.0
+57.8
+53.2
+56.7
+87.9
+68.8
+12.3
+Gemini 4 Argon
+3.7
+10.3
+62.0
+55.9
+56.6
+92.0
+64.8
+7.1
+Gemini 3.8 Flash
+6.7
+15.5
+47.5
+39.8
+42.1
+85.5
+34.2
+−23.9
+Claude Fable 5.2
+3.6
+10.6
+49.1
+22.7
+39.0
+89.4
+54.9
+−12.3
+Claude Opus 5.5
+7.1
+11.5
+44.1
+8.8
+22.2
+87.9
+47.9
+−18.9
+Open weights only
+Qwen3.8-27B
+14.8
+15.2
+36.7
+16.1
+23.4
+66.3
+7.9
+−9.9
+Qwen3.5-9B
+23.7
+15.4
+28.0
+8.2
+17.5
+12.7
+−3.4
+−4.6
+Qwen3.5-4B
+21.3
+16.6
+22.1
+7.2
+12.6
+7.8
+−2.7
+−3.3
+Qwen3-VL-8B-Inst.
+36.7
+20.4
+24.0
+3.3
+9.5
+12.3
+−7.8
+−24.0
+Qwen3-VL-4B-Inst.
+30.2
+16.0
+24.7
+3.8
+9.8
+3.7
+−19.8
+−35.8
+Gemma 4 26B A4B
+15.7
+13.2
+28.0
+10.8
+19.0
+34.6
+−33.6
+−57.0
+Gemma 4 12B
+14.1
+14.7
+24.5
+5.2
+12.3
+6.7
+−49.7
+−51.2
+Open models
+Nemo.Omni 30B-A3B
+37.5
+18.8
+16.9
+7.9
+13.2
+38.0
+−3.2
+−5.1
+Best specialist
+Model
+(a)
+(a)
+(b)
+(c)
+(c)
+–
+(d)
+–
+Score
+3.3
+2.8
+63.9
+77.2
+72.4
+–
+75.9
+–
+Molmo3 family: Open weights, Open data, Open code
+Molmo3-4B
+2.3
+4.0
+83.6
+67.7
+72.8
+89.4
+84.3
+65.7
+Molmo3-8B
+2.3
+4.6
+83.0
+67.8
+74.7
+87.9
+83.4
+66.6
+Table 3 Low-level results for a range of baselines and the Molmo3 models: camera field of view, depth, surface
+normals and multi-view pointing. Bold: best open-weight VLM. Blue: Molmo3 ahead of every API and open-weight
+model. Unsupported tasks are left blank. Best specialist models: (a) AnyCalib (Tirado-Garín and Civera, 2025),
+(b) MoGe-2 (Wang et al., 2025e), (c) Metric3D v2 (Hu et al., 2024), (d) VGGT (Wang et al., 2025b). Benchmarks:
+MegaDepth (Li and Snavely, 2018), S2D3D (Armeni et al., 2017), NYUv2 (Silberman et al., 2012), CrossPoint (Wang
+et al., 2025i).
+grounding group a flat per-token weight, making sure it is calibrated per group to keep its per-example loss,
+so that long answers are not down-weighted. Additionally, we set a minimum per-example weight for 3D box
+answers.
+Stage 1. Stage 1 trains on images only. It starts from Qwen3-4B-Instruct-2507 (4B) or Qwen3-8B (8B) (Yang
+et al., 2025a) and the SigLIP 2 encoder (Tschannen et al., 2025). Both 4B and 8B train for 32,322 steps
+on packed 4,096-token sequences, which covers 12.9M examples. The mixture teaches the skills the rest of
+training builds on: dense captioning (28% of examples), camera intrinsics (21%), pointing and counting (13%),
+surface normals (12%), point-to-depth with and without a depth map as input (8%), OCR (8%), text-only
+data (8%), and the point-to-point task (3%).
+Stage 2. Stage 2 adds video and multi-image input and trains on 40.5M example draws (22.3M unique;
+Table 1). The mixture has three parts: Molmo2’s SFT data without its image-pointing group (35%), a replay
+of the stage-1 tasks (20%; second block of Table 1), and new grounding, geometry, and embodied data (45%;
+third block), which covers embodied reasoning, 3D boxes, multi-view pointing, spatial QA, and affordance
+and task pointing. Sequences are 16,384 tokens with up to 8 images or 128 video frames. Both the 4B and
+8B models train for 57,437 steps, on the same mixture proportions. Hyperparameters for both stages are in
+Appendix C.5.
+Implementation. Both stages freeze the input token embeddings and train all other parameters. We use
+message trees and dynamic packing (Clark et al., 2026b). On average, 22.4 training annotations are packed into
+each input sequence. Segmentation masks are resized to match the input image through bilinear interpolation
+and used as soft targets with a focal loss weight of 20 and a Dice weight of 5. For inference, we build a
+9

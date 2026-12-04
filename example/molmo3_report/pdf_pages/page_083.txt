@@ -1,0 +1,164 @@
+Depth input
+Depth-Eval
+RefDepth-Eval
+In. & Out.
+Driving
+Ego & Exo
+Robot
+In. & Out.
+Driving
+Ego & Exo
+Robot
+Train
+Test
+δ1.25
+δ1.25
+δ1.25
+δ1.25
+F1
+δ1.25 | XY
+F1
+δ1.25 | XY
+F1
+δ1.25 | XY
+F1
+δ1.25 | XY
+✗
+✗
+82.5
+84.7
+65.9
+83.9
+77.5
+83.8
+68.9
+72.3
+60.1
+63.6
+80.3
+85.7
+✓
+✗
+82.7
+85.9
+66.8
+86.1
+77.2
+83.2
+69.1
+72.7
+61.1
+64.9
+81.3
+86.3
+✓
+✓
+99.4
+89.5
+86.4
+96.8
+88.1
+95.8
+69.6
+73.2
+67.7
+72.4
+87.2
+93.5
+∆
++16.7
++3.5
++19.5
++10.7
++10.9
++12.7
++0.5
++0.5
++6.6
++7.5
++5.9
++7.2
+Table 58 Ablating depth-as-input. We perform stage-1 training without depth-as-input (row 1) and with depth-as-
+input (rows 2, 3), while keeping everything else identical. Without depth at test time, the depth-trained model matches
+the RGB-only model (row 2 vs. row 1), so learning to use depth costs nothing when it is unavailable. When depth is
+provided (row 3), distance estimates improve in every domain, by +13.0 δ1.25 on Depth-Eval and +7.3 δ1.25 | XY on
+RefDepth-Eval overall. Gains are largest where the input depth map is dense (Indoor & Outdoor, Ego & Exo) and
+smallest where it is very sparse (Driving).
+NYUv2
+iBims-1
+OASIS
+Standard ∆
+Normal-Eval
+Normal-Eval ∆
+Within 22.5◦
+Final stage-1 mixture
+85.2
+92.2
+57.7
+–
+92.5
+–
+51% replaced
+71.8
+91.0
+57.8
+−4.80 [−5.58, −4.04]
+87.0
+−5.55 [−8.06, −3.24]
+Within 11.25◦
+Final stage-1 mixture
+66.5
+85.6
+28.8
+–
+73.7
+–
+51% replaced
+55.5
+83.7
+28.4
+−4.43 [−5.21, −3.68]
+66.6
+−7.03 [−10.38, −3.70]
+Table 59 Surface normal pointing: point-level verification. 4B stage-1 models; the replaced row swaps 51% of the
+depth-sensor labels for rejected ones. Standard ∆: change in the mean of NYUv2, iBims-1 and OASIS, with a 95%
+paired cluster-bootstrap interval.
+Normal-Eval ∆
+Standard
+All
+Answerable
+∆
+No refusal training
+−3.65∗
+−0.95
++0.04
+Half the data
+−2.14∗
+−2.09∗
+−1.73∗
+Quarter of the data
+−2.02
+−1.99
+−4.32∗
+Web-photo check off
++0.05
++0.17
++0.05
+Table 60 Surface normal pointing: other recipe choices. Change in accuracy within 22.5◦. ∗: 95% interval excludes
+zero.
+The label-source ablations of NormPoints are in Table 10d, along with a summary of the point-level verification
+run below; here we report the remaining runs.
+Point-level verification. On laser-scanned scenes, depth labels that fail our checks are 13.2◦off at the median,
+against 0.79◦for labels that pass (Section A.3). To test whether such labels also make a worse model, we
+replace verified depth-sensor labels with rejected ones from the same datasets while keeping the number of
+examples and each source’s share fixed. Replacing 51% of them (Table 59) lowers Molmo3-Normal-Eval by
+5.55 points within 22.5◦and by 7.03 within 11.25◦, more than twice the cost of halving all NormPoints data
+(−2.14, Table 60). On the standard benchmarks it costs 4.80 points, mostly on NYUv2 (test) (−13.32). For
+web photos, training on the labels whose two estimators disagree as if they were confident changes nothing
+measurable (+0.05 standard and +0.05 on Molmo3-Normal-Eval), so we keep that check as a labeling choice
+and do not claim an accuracy gain from it.
+Refusal and data size. Without refusal training, Molmo3-Normal-Eval falls by 3.65 points on all points but
+only by 0.95 on the answerable points, and the standard benchmarks do not move, so refusal training adds
+the skill of declining points with no surface without costing accuracy on real surfaces (Table 60). Halving all
+NormPoints data lowers the standard benchmarks by 1.73 points and keeping a quarter lowers them by 4.32,
+83

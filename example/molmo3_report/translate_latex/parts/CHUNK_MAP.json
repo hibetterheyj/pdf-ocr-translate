@@ -1,0 +1,211 @@
+[
+  {
+    "chunk": "chunk_00_preamble.tex",
+    "lines": 103,
+    "pages": "-"
+  },
+  {
+    "chunk": "01_body.tex",
+    "lines": 181,
+    "pages": "1-3",
+    "note": ""
+  },
+  {
+    "chunk": "02_2_data.tex",
+    "lines": 188,
+    "pages": "4-5",
+    "note": ""
+  },
+  {
+    "chunk": "03_3_model.tex",
+    "lines": 177,
+    "pages": "6-7",
+    "note": ""
+  },
+  {
+    "chunk": "04_4_training.tex",
+    "lines": 215,
+    "pages": "8-9",
+    "note": ""
+  },
+  {
+    "chunk": "05_5_evaluation.tex",
+    "lines": 472,
+    "pages": "10-12",
+    "note": ""
+  },
+  {
+    "chunk": "06_6_conclusion.tex",
+    "lines": 123,
+    "pages": "13-15",
+    "note": ""
+  },
+  {
+    "chunk": "07_references.tex",
+    "lines": 504,
+    "pages": "16-20",
+    "note": ""
+  },
+  {
+    "chunk": "08_body.tex",
+    "lines": 499,
+    "pages": "21-25",
+    "note": ""
+  },
+  {
+    "chunk": "09_body.tex",
+    "lines": 211,
+    "pages": "26-28",
+    "note": ""
+  },
+  {
+    "chunk": "10_appendix.tex",
+    "lines": 212,
+    "pages": "30-31",
+    "note": ""
+  },
+  {
+    "chunk": "11_a_3_normpoints.tex",
+    "lines": 211,
+    "pages": "32-33",
+    "note": ""
+  },
+  {
+    "chunk": "12_a_4_multiviewpoints.tex",
+    "lines": 256,
+    "pages": "34-35",
+    "note": ""
+  },
+  {
+    "chunk": "13_a_5_dopoints.tex",
+    "lines": 212,
+    "pages": "36-39",
+    "note": ""
+  },
+  {
+    "chunk": "14_a_6_camera_intrinsics.tex",
+    "lines": 204,
+    "pages": "40-41",
+    "note": ""
+  },
+  {
+    "chunk": "15_a_8_spatial_reasoning__sr_.tex",
+    "lines": 234,
+    "pages": "42-43",
+    "note": ""
+  },
+  {
+    "chunk": "16_a_10_pixmo-points-v2__pixmo-.tex",
+    "lines": 162,
+    "pages": "44-45",
+    "note": ""
+  },
+  {
+    "chunk": "17_b_model_details.tex",
+    "lines": 167,
+    "pages": "46-47",
+    "note": ""
+  },
+  {
+    "chunk": "18_b_2_pointing.tex",
+    "lines": 186,
+    "pages": "48-49",
+    "note": ""
+  },
+  {
+    "chunk": "19_b_5_positional_embeddings.tex",
+    "lines": 214,
+    "pages": "50-52",
+    "note": ""
+  },
+  {
+    "chunk": "20_c_3_stage_1.tex",
+    "lines": 506,
+    "pages": "53-57",
+    "note": ""
+  },
+  {
+    "chunk": "21_d_2_surface_normal_pointing.tex",
+    "lines": 334,
+    "pages": "58-60",
+    "note": ""
+  },
+  {
+    "chunk": "22_d_3_multi-view_pointing.tex",
+    "lines": 374,
+    "pages": "61-64",
+    "note": ""
+  },
+  {
+    "chunk": "23_d_4_dopoints.tex",
+    "lines": 194,
+    "pages": "65-66",
+    "note": ""
+  },
+  {
+    "chunk": "24_d_5_object_affordance_pointi.tex",
+    "lines": 225,
+    "pages": "67-68",
+    "note": ""
+  },
+  {
+    "chunk": "25_d_6_camera_intrinsics.tex",
+    "lines": 153,
+    "pages": "69-70",
+    "note": ""
+  },
+  {
+    "chunk": "26_d_8_segmentation.tex",
+    "lines": 286,
+    "pages": "71-73",
+    "note": ""
+  },
+  {
+    "chunk": "27_d_9_3d_detection.tex",
+    "lines": 215,
+    "pages": "74-75",
+    "note": ""
+  },
+  {
+    "chunk": "28_d_10_spatial_reasoning.tex",
+    "lines": 174,
+    "pages": "76-77",
+    "note": ""
+  },
+  {
+    "chunk": "29_d_12_robotic_manipulation.tex",
+    "lines": 220,
+    "pages": "78-79",
+    "note": ""
+  },
+  {
+    "chunk": "30_d_14_video_counting__pointin.tex",
+    "lines": 208,
+    "pages": "80-81",
+    "note": ""
+  },
+  {
+    "chunk": "31_e_additional_experiments.tex",
+    "lines": 231,
+    "pages": "82-83",
+    "note": ""
+  },
+  {
+    "chunk": "32_e_4_dopoints.tex",
+    "lines": 221,
+    "pages": "84-85",
+    "note": ""
+  },
+  {
+    "chunk": "33_e_7_safety.tex",
+    "lines": 416,
+    "pages": "86-90",
+    "note": ""
+  },
+  {
+    "chunk": "34_g_limitations.tex",
+    "lines": 114,
+    "pages": "91-94",
+    "note": ""
+  }
+]

@@ -1,0 +1,49 @@
+A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. u. Kaiser, and I. Polosukhin. Attention Is
+All You Need. In NeurIPS, 2017.
+A. Veicht, P.-E. Sarlin, P. Lindenberger, and M. Pollefeys. GeoCalib: Learning Single-image Calibration with Geometric
+Optimization. In ECCV, 2024.
+Z. Wan, Y. Xie, C. Zhang, Z. Lin, Z. Wang, S. Stepputtis, D. Ramanan, and K. Sycara. InstructPart: Task-Oriented
+Part Segmentation with Instruction Reasoning. In ACL, 2025.
+F. Wang, X. Fu, J. Y. Huang, Z. Li, Q. Liu, X. Liu, M. D. Ma, N. Xu, W. Zhou, K. Zhang, et al. MuirBench: A
+Comprehensive Benchmark for Robust Multi-image Understanding. In ICLR, 2025a.
+H. Wang, L. Qiao, Z. Jie, Z. Huang, C. Feng, Q. Zheng, L. Ma, X. Lan, and X. Liang. X-SAM: From Segment Anything
+to Any Segmentation. In AAAI, 2026a.
+H. Wang, S. Wang, Y. Zhong, Z. Yang, J. Wang, Z. Cui, J. Yuan, Y. Han, M. Liu, and Y. Ma. Affordance-R1:
+Reinforcement Learning for Generalizable Affordance Reasoning in Multimodal Large Language Models. In AAAI,
+2026b.
+J. Wang, M. Chen, N. Karaev, A. Vedaldi, C. Rupprecht, and D. Novotny. VGGT: Visual Geometry Grounded
+Transformer. In CVPR, 2025b.
+J. Wang, Z. Wu, D. Huang, Y. Zheng, and H. Wang. Unlocking the Potential of MLLMs in Referring Expression
+Segmentation via a Light-weight Mask Decoder. arXiv preprint arXiv:2508.04107, 2025c.
+J. Wang, Q. Zhang, Y.-W. Chao, B. Wen, X. Guo, and Y. Xiang. HO-Cap: A Capture System and Dataset for 3D
+Reconstruction and Pose Tracking of Hand-Object Interaction. In NeurIPS Datasets and Benchmarks Track, 2025d.
+R. Wang, S. Xu, Y. Dong, Y. Deng, J. Xiang, Z. Lv, G. Sun, X. Tong, and J. Yang. MoGe-2: Accurate Monocular
+Geometry with Metric Scale and Sharp Details. In NeurIPS, 2025e.
+S. Wang, V. Leroy, Y. Cabon, B. Chidlovskii, and J. Revaud. DUSt3R: Geometric 3D Vision Made Easy. In CVPR,
+2024.
+T. Wang, C. Cheng, L. Wang, S. Chen, and W. Zhao. HiMTok: Learning Hierarchical Mask Tokens for Image
+Segmentation with Large Multimodal Model. In ICCV, 2025f.
+W. Wang, D. Zhu, X. Wang, Y. Hu, Y. Qiu, C. Wang, Y. Hu, A. Kapoor, and S. Scherer. TartanAir: A Dataset to
+Push the Limits of Visual SLAM. In IROS, 2020.
+W. Wang, Z. He, W. Hong, Y. Cheng, X. Zhang, J. Qi, M. Ding, X. Gu, S. Huang, B. Xu, et al. LVBench: An Extreme
+Long Video Understanding Benchmark. In ICCV, 2025g.
+W. Wang, R. Tan, P. Zhu, J. Yang, Z. Yang, L. Wang, A. Kolobov, J. Gao, and B. Gong. SITE: towards Spatial
+Intelligence Thorough Evaluation. In ICCV, 2025h.
+X. Wang, D. Fouhey, and A. Gupta. Designing Deep Networks for Surface Normal Estimation. In CVPR, 2015.
+Y. Wang, Y. Ji, Y. Liu, E. Zhou, Z. Yang, Y. Tian, Z. Qin, Y. Liu, H. Tan, C. Chi, et al. Towards Cross-View Point
+Correspondence in Vision-Language Models. arXiv preprint arXiv:2512.04686, 2025i.
+Z. Wang, X. Yu, Y. Rao, Y. Ling, Y. Li, O. Wang, M. Gao, Y. Zhou, Y. Liang, Z. Liu, et al. Hy-Embodied-VLM-1.0:
+Efficient Physical-World Agents. arXiv preprint arXiv:2607.12894, 2026c.
+C. Wei, Y. Zhong, H. Tan, Y. Liu, Z. Zhao, J. Hu, and Y. Yang. HyperSeg: Towards Universal Visual Segmentation
+with Large Language Model. arXiv preprint arXiv:2411.17606, 2024.
+B. Wen, W. Yang, J. Kautz, and S. Birchfield. FoundationPose: Unified 6D Pose Estimation and Tracking of Novel
+Objects. In CVPR, 2024.
+B. Wilson, W. Qi, T. Agarwal, J. Lambert, J. Singh, S. Khandelwal, B. Pan, R. Kumar, A. Hartnett, J. K. Pontes,
+D. Ramanan, P. Carr, and J. Hays. Argoverse 2: Next Generation Datasets for Self-Driving Perception and
+Forecasting. In NeurIPS Datasets and Benchmarks Track, 2021.
+A. World, Q. Bu, J. Cai, L. Chen, X. Cui, Y. Ding, S. Feng, S. Gao, X. He, X. Hu, et al. AgiBot World Colosseo: A
+Large-scale Manipulation Platform for Scalable and Intelligent Embodied Systems. arXiv preprint arXiv:2503.06669,
+2025.
+D. Wu, Y. Fu, S. Huang, Y. Liu, F. Jia, N. Liu, F. Dai, T. Wang, R. M. Anwer, F. S. Khan, and J. Shen. RAGNet:
+Large-scale Reasoning-based Affordance Segmentation Benchmark towards General Grasping. In ICCV, 2025.
+26

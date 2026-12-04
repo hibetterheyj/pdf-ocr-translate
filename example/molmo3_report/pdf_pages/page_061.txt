@@ -1,0 +1,100 @@
+End to end
+Grounding
+Model
+<11.25◦
+<22.5◦
+F1
+Proprietary
+GPT-6 Astra
+67.6
+85.9
+93.1
+Gemini 4 Argon
+54.2
+79.8
+93.8
+Gemini 3.8 Flash
+45.2
+67.3
+91.9
+Claude Fable 5.2
+37.2
+70.2
+94.2
+Claude Opus 5.5
+26.8
+57.8
+91.9
+Open
+Gemma 4 26B A4B
+15.8
+34.9
+83.6
+Qwen3.8-27B
+12.3
+32.8
+84.2
+Qwen3.5-9B
+8.4
+23.3
+63.3
+Qwen3.5-4B
+5.9
+18.5
+56.8
+Gemma 4 12B
+5.1
+15.4
+82.2
+Nemotron Omni 30B-A3B
+3.9
+12.7
+59.9
+Qwen3-VL-8B
+3.7
+11.0
+77.0
+Qwen3-VL-4B
+2.5
+7.8
+73.2
+Ours
+Molmo3-4B
+82.2
+87.1
+91.9
+Molmo3-8B
+84.5
+89.3
+92.3
+Table 35 Molmo3-RefNormal-Eval (%). End to end: a point inside the referent’s mask with a normal within the
+threshold. Grounding F1 ignores the normal. Bold: best in column.
+D.3
+Multi-View Pointing
+Task. We evaluate multi-view pointing on a new benchmark, Molmo3-MVP-Eval, in a 2D and a 3D version,
+on CrossPoint (Wang et al., 2025i) (Table 36), and on a new referring benchmark, Molmo3-RefMVP-Eval
+(Table 38). A Molmo3-MVP-Eval query gives 2–6 views of a scene and the pixel coordinates of a point in one
+of them, the reference view. For every other view, the model must point to the same 3D point or answer
+that it is not visible; in 3D Molmo3-MVP-Eval it also gives the point’s straight-line distance from that view’s
+camera and separates occluded from out-of-frame views.
+2D and 3D Molmo3-MVP-Eval. The views come from driving rigs, robot cameras, hand–object captures, scene
+captures and simulators. The benchmarks use held-out splits of sources the model trains on, sharing no
+image or frame with training: driving (Argoverse 2 (Wilson et al., 2021), Waymo (Sun et al., 2020)), robot
+tabletop (RH20T (Fang et al., 2024), in 2D also from its wrist camera), general scenes (DL3DV (Ling et al.,
+2024)), hand–object scenes (OakInk2 (Zhan et al., 2024)) and two simulators (Kubric (Greff et al., 2022)
+and ManiSkill3 (Tao et al., 2025)). Rows come from each source’s official validation or test split, or from
+simulator scenes rendered only for evaluation. In 2D, 301 rows pair an RH20T wrist-camera view with
+the fixed cameras of the same scene, from 90 scenes held out from training; each wrist pose is refined by
+PnP (Perspective-n-Point) against the fixed cameras, and the 28 rows that both VLM reviewers rejected
+are excluded. Labels come from the same lift-and-reproject geometry as training, under stricter per-source
+tolerances, and are audited in layers: a strict geometric re-derivation; two VLM reviewers, GPT-6 Astra and
+Gemini 4 Argon calibrated on control views, where geometry cannot decide; agreement of two depth models,
+MoGe-2 (Wang et al., 2025e) and Metric3D v2 (Hu et al., 2024), on RH20T and DL3DV; and a check of
+every hidden label by Gemini 3.8 Flash crossed with that depth agreement. Human reviewers also reviewed
+sampled label cards of every visibility class in every source. A label is relabeled only when geometry decides
+it unambiguously and is otherwise excluded, and a learned check removes a label only when two independent
+checks agree. Human reviewers checked a uniform random sample of 300 of the 7,610 scored labels outside
+the wrist rows: 298 were right, none wrong and 2 unsure, which bounds the error rate at 1.0% with 95%
+confidence; all 60 hidden labels that one automatic check disputed were also right. Human reviewers reviewed
+contact sheets of all wrist-row labels and accepted them. All models are scored on the same 3,208 2D and
+61

@@ -1,0 +1,73 @@
+Backbone
+LIBERO
+LIBERO-Plus
+RoboTwin 2.0
+RoboSPA-
+Spatial
+Easy
+Hard
+Qwen3-VL-4B-Instruct
+98.0
+80.9
+78.1
+21.8
+52.3
+Qwen3.5-4B
+98.4
+85.4
+79.4
+20.5
+63.3
+Molmo3-4B
+98.1
+†
+85.6
+†
+78.1
+25.0
+63.6
+Table 50 Robotic manipulation success rate (%) with a π0-style action expert. Each run is the better of backbone
+learning rates 10−5 and 3 × 10−5; all are 10−5 except † (3 × 10−5). Bold: best result.
+In Table 49, VABench-V (Yuan et al., 2026b) and ShareRobot-V (Ji et al., 2025) ask for the path a robot arm
+or an object should follow, as ordered 2D waypoints. EgoPlan2 (Qiu et al., 2026) asks for the next action in
+an egocentric video, RoboVQA (Sermanet et al., 2024) asks free-form questions about plans, affordances and
+task success in robot video, Cosmos-Reason (Azzolini et al., 2025) asks multiple-choice questions about robot
+and egocentric video, and RoboFAC (Ye et al., 2025) asks whether a manipulation failed, how it failed, and
+where.
+Metrics. On RefSpatial-Bench, Where2Place, PIO and VABench-P, a pointing answer is scored by the fraction
+of the points predicted by the model that lie inside the mask. Point-Bench and RoboSpatial-Home keep their
+official rules instead: Point-Bench grades only the first point, except on counting questions; and the pointing
+questions of RoboSpatial-Home are correct if either of the first two points is inside the mask. RefSpatial-Bench
+is the mean of its three splits, and RoboSpatial-Home and PIO are averaged over all of their questions.
+Multiple-choice and yes/no questions are scored by accuracy. OpenEQA answers are graded from 1 to 5
+by an LLM judge (GPT-6 Luna (OpenAI, 2026c)) against the reference answer; we report the mean grade
+rescaled to 0–100. RoboVQA is scored with sentence BLEU against the reference answer. On VABench-V
+and ShareRobot-V, the predicted and ground-truth waypoints are placed on a 1000 × 1000 coordinate grid
+and both paths are resampled by linear interpolation to the same number of waypoints, that of the path with
+more; the score is the root-mean-square distance between corresponding points, capped at 1000 per example
+(lower is better). We average this error over all examples: a single-point answer is scored as a path that never
+leaves that point, and an answer with no point receives 1000.
+Results. On pointing and question answering (Table 48), both of our models reach the highest embodied
+average among open-weight and fully open models, and are the strongest of these models on eight of the twelve
+benchmarks, with the largest margins on RefSpatial-Bench, Where2Place and VABench-P. On trajectory
+prediction (Table 49), our models match the API models and are far ahead of all other open-weight and fully
+open models. On planning, they lead every model on RoboVQA and every model except Gemini 4 Argon on
+EgoPlan2, and reach the highest average among open-weight and fully open models.
+D.12
+Robotic Manipulation
+We study Molmo3-4B as a robot-policy backbone in two settings: a controlled backbone comparison in
+simulation, where only the VLM changes, and a real-world deployment with a policy whose backbone starts
+from Molmo3-4B while trained on the same data as MolmoBot-Img (Deshpande et al., 2026).
+Backbone comparison. We use each VLM as the backbone of a vision-language-action policy with the same
+action head and training recipe, so only the backbone changes. We report two action heads: OFT (Kim
+et al., 2025), which regresses action chunks in parallel, and a π0-style action expert (Black et al., 2025a),
+a flow-matching transformer whose layer i attends to the keys and values of LLM layer i. We compare
+Molmo3-4B with Qwen3-VL-4B-Instruct and Qwen3.5-4B (Table 7 for OFT, Table 50 for the π0 head).
+LIBERO (Liu et al., 2023a) has four task suites; LIBERO-Plus (Fei et al., 2026) applies 10,030 perturbations
+to them, such as changes in camera, lighting and layout, to the same tasks, and is evaluated with the policies
+trained on LIBERO. RoboTwin 2.0 (Chen et al., 2026b) has 50 bimanual tasks, evaluated in a clean (Easy)
+and a randomized (Hard) setting. RoboSPA-Spatial is the spatial-reasoning half of RoboSPA (Fan et al.,
+2026): 24 pick tasks at five difficulty levels, evaluated on held-out instructions.
+Backbone protocol. Policies are trained for 40k steps with batch size 128 and one seed (for RoboSPA-Spatial,
+one policy for all 120 variants, trained for 11.1k steps with OFT and 22.2k with the π0 head); LIBERO policies
+78

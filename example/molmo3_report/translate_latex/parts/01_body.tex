@@ -1,0 +1,69 @@
+Chris Dongjoo Kim 1* Sangho Lee 1* Christopher Clark 1* Heeseung Yun 2\\
+Jaehyeon Son 3,1 Suhwan Choi 2,1 Yeonseok Jung 2,1 Taira Anderson 1\\
+Sangkyu Lee1 Weikai Huang4 Savya Khosla5 Yue Yang6 Vincent Shao4 Jaemin
+Cho7\\
+Rohun Tripathi1 Zhongzheng Ren8,1 Jae Sung Park1 Winson Han1
+
+Zsolt Kira3 Gunhee Kim2 Ranjay Krishna 4 Noah A. Smith 4,1
+
+1Allen Institute for AI 2Seoul National University 3Georgia Institute of
+Technology 4University of Washington 5University of Illinois
+Urbana-Champaign 6Thinking Machines Lab 7Johns Hopkins University
+8University of North Carolina at Chapel Hill
+
+∗表示同等贡献。标记为核心贡献者。\\
+完整作者贡献见此处。
+
+模型：Molmo3-4B Molmo3-8B
+
+代码：https://github.com/allenai/molmo3
+
+演示：playground.allenai.org
+
+联系：molmo@allenai.org
+
+\subsection{摘要}\label{abstract}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2e77b28a1b53ba246e494333f29eb96707d921cba914b5d444d8c9013392a747.jpg}}
+
+视觉语言模型（VLM）在恢复三维几何、建立跨视角对应关系以及精确定位空间查询方面仍不可靠。统一这些能力颇具挑战，因为空间监督信号分散在不同任务中，精确的空间输出又难以仅通过语言表达。这些局限在开放模型中尤为突出，限制了学术界与开源社区在空间理解进展的基础上继续构建。我们提出 Molmo3，一个全开放的 VLM，统一了几何感知、2D 与 3D 定位（grounding）、空间推理与具身推理，同时保留 Molmo2 的通用视觉理解能力。为开发 Molmo3，我们在数据与架构两方面引入新进展。我们通过合成与人在回路（human-in-the-loop）流水线构建了 11 个新数据集，覆盖从 point-to-depth 等底层任务到生成带点与箭头指令等高层任务。在架构上，我们基于并改进了 MolmoPoint 提出的免文本坐标指向（pointing）方法，无需二级模型即可原生生成分割掩码，并开发了一种 2D-to-3D 数据增强方法，改善了 2D 定位（grounding）与 3D 理解能力的组合。Molmo3 在相机内参、深度、表面法线、多视角指向、3D 检测、距离估计、可供性（affordance）与 DoPoints 上优于 Gemini 4 Argon、GPT-6 Astra 等前沿 API 模型；在 2D 指向、分割以及空间与具身问答上领先所有开放权重模型；在相机内参、point-to-depth 与多视角指向上达到或超过专用模型。作为机器人操作策略的骨干，Molmo3-4B 在仿真与真实环境中也展现出有竞争力的性能。
+
+
+
+\subsection{1 引言}\label{introduction}
+
+VLM 可以准确描述一个场景，却可能误解其三维几何。即便前沿模型在估计度量距离、表面朝向以及建立跨视角对应关系方面仍不可靠，尽管它们具备很强的物体识别与空间问答能力（Yang et al., 2025b; Wang et al., 2025i; Azad et al., 2025）。这些局限体现在机器人、增强现实、3D 场景重建以及跨相机视角的图像编辑等应用中，暴露出「识别图像描绘的内容」与「恢复其背后世界的几何结构」之间的差距。
+
+近期研究对 VLM 的空间推理、几何感知与 2D/3D 定位做出了各自的改进（Chen et al., 2024a; Cai et al., 2025; Liang et al., 2026; Ma et al., 2025c; Cheng et al., 2024, 2026; Clark et al., 2026a）。然而，在单一模型中统一这些能力仍然困难。首先，空间监督信号分散在不同数据集之间，且需要不同格式，包括深度、表面法线、相机几何、物体定位和空间推理，限制了跨任务学习的能力。其次，空间输出需要不同的表示，从标量测量到精确的点、稠密掩码和 3D 框，仅靠语言生成难以准确表达。最后，通用模型必须处理多样的空间查询，识别所请求的物体何时不存在，并在不牺牲已有视觉理解的前提下获得新能力。与此同时，在克服这些挑战方面进展最大的模型仍然闭源，限制了学术界与开源社区学习并基于其工作继续构建的能力。
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/856f247652f8127f0f03a44074e97a8d1c97d568a93e6026722627aeae4b1cbe.jpg}}
+\caption{Molmo3 统一了 3D 与定位（grounding）能力，从底层几何到高层推理，实现强劲的全面性能，并在许多任务上超越前沿模型。}
+\label{fig:1}
+\end{figure}
+
+我们提出 Molmo3，一个全开放的 VLM，统一了几何感知、2D/3D 定位以及空间推理与具身推理。Molmo3 基于 Molmo2（Clark et al., 2026b）构建，支持底层 3D 理解任务（相机内参、point-to-depth、point-to-normal、point-tracking）、扩展的定位能力（查询到深度、法线、可测量性、3D 框，以及支持野外场景与复杂指代表达的分割）与高级空间理解（包括规划、运动理解、空间推理和轨迹预测）。同时，Molmo3 保留了 Molmo（Deitke et al., 2025）与 Molmo2 的通用图像与视频理解、指向、计数和跟踪能力，并在这些方面持平或有所提升。为促进开放研究，我们发布训练数据、模型权重与训练代码。
+
+为构建 Molmo3，我们针对各类 3D 与定位任务引入 11 个新数据集；见图 2。其中若干数据集基于现有 3D 数据源，通过校验与几何解析流水线构建深度、法线、多视角与问答训练数据。我们提出 DoPoints，这种表示将 Molmo 的指向机制推广到对以空间坐标和运动方向表达的自然语言指令进行定位。这使 Molmo3 能够表达诸如「在此点向上抬起」的概念。我们通过加入过滤、更难的拒答示例与分割掩码，构建了常用数据集 PixMo-Points（Deitke et al., 2025）的改进版本。最后，我们开发了以空间与几何结构为基础的数据流水线，为物体可供性、场景理解与具身智能构建数据集。
+
+为统一这些能力，Molmo3 在建模上做出多项创新。我们扩展了 MolmoPoint（Clark et al., 2026a）架构，该架构通过指向头（pointing head）而非文本生成点。最重要的是，我们加入了一个分割头，可直接生成分割掩码，无需二级分割模型或掩码解码器模型。分割头与指向头共享组件，并能从单个 token 生成高质量掩码。其他新特性包括支持深度作为输入、在所有定位任务中支持存在/缺失置信度分数，以及多项架构改进。我们还提出一种 2D-to-3D 数据增强策略，改善 2D 到 3D 的迁移，对实现指代表达 3D 检测等能力至关重要。
+
+
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4260f24c14da558dc4fe0b9a0f4154eadad82537a3826775010db7290877221d.jpg}}
+\caption{Molmo3 中的数据流水线与能力。我们使用多种几何、合成与人工标注策略，为众多 3D 与空间理解任务构建数据。这使 Molmo3 能够执行底层 3D 理解任务，将多样图像与查询定位为掩码和 3D 框，并使用方向箭头帮助解释复杂任务。}
+\label{fig:2}
+\end{figure}
+
+我们使用改进的两阶段训练流水线训练 4B 与 8B 模型，其中包含我们的新数据集和许多开放的学术数据集。Molmo3 在许多任务上取得强劲结果；见图 1。在基础 3D 任务上，Molmo3-8B 在几乎所有基准上都优于其他所有 VLM，包括前沿模型。在五个领域 17 个数据集上的 point-to-depth 估计中，它取得 83.0 $\delta$，而 Gemini 4 Argon（Google DeepMind, 2026f）为 62.0，并在每个领域都领先（例如驾驶领域的 Waymo（Sun et al., 2020）上为 89.9 对 42.5）；在 11.25◦ 阈值下的 NYUv2 point-to-normal 估计上取得 67.8，而 Gemini 4 Argon 为 55.9；在多视角指向上取得 83.4，而 GPT-6 Astra（OpenAI, 2026b）为 68.8。在定位方面，除最近发布的 Gemini 4 Argon（Google DeepMind, 2026f）外，Molmo3 在指向与分割上优于其他所有 VLM，在 PixMoPoints-Eval2 F1 上取得 86.8，而 GPT-6 Astra（OpenAI, 2026b）为 83.4，并在 gRefCOCO 分割（Liu et al., 2023b）上创下新的最优结果（testB 上 75.2 gIoU，而 SegCompass（Lu et al., 2026）为 71.9）。在空间与具身推理方面，两个模型都领先所有开放权重模型；即便 Molmo3-4B 在七个空间基准上的平均值也达到 64.5，而 Qwen3.8-27B（Qwen Team, 2026c）为 55.1。在机器人操作任务中，Molmo3-4B 作为骨干在仿真与真实世界中都展现出有竞争力的性能，这一点已通过与同等规模 Qwen 系列模型的受控对比（Bai et al., 2025; Qwen Team, 2026a）
+
+
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8bc370b21b4572515494019d122a5ab7f1c539a44fddaa8fcc736f6d2630406f.jpg}}
+\caption{图 1 的分层拆解：在底层感知、中层定位与高层推理上，Molmo3 在多数基准上达到或超过前沿模型，并与专用模型保持竞争力。}
+\label{fig:3}
+\end{figure}
+
+以及在真实 DROID 平台上使用 MolmoBot 数据集（Deshpande et al., 2026）的部署得到验证。

@@ -1,0 +1,79 @@
+Domain
+Datasets
+Images
+Expr.
+Indoor scans
+SUN RGB-D (Song et al., 2015), NYUv2 (Silberman
+et al., 2012) (RGB-D); DIODE (Vasiljevic et al., 2019)
+(laser)
+14,273
+75,842
+Driving
+Waymo (Sun et al., 2020), nuScenes (Caesar et al.,
+2020), Argoverse 2 (Wilson et al., 2021),
+DDAD (Guizilini et al., 2020) (LiDAR)
+20,596
+97,756
+Ego/exocentric
+Ego-Exo4D (Grauman et al., 2024), Aria Everyday
+Activities (Lv et al., 2024), Nymeria (Ma et al., 2024a)
+(SLAM); Aria Digital Twin (Pan et al., 2023)
+25,544
+116,560
+Stereo video
+Stereo4D (Jin et al., 2025)
+6,752
+28,704
+Robot
+AgiBot (World et al., 2025), RH20T (Fang et al., 2024),
+FMB (Luo et al., 2025)
+3,600
+14,894
+Rendered
+HM3D (Ramakrishnan et al., 2021), MolmoSpaces (Kim
+et al., 2026)
+108,221
+–
+No depth
+sky and non-photographic images
+1,004
+6,735
+Total
+179,990
+340,491
+Table 11 DepthPoints sources. Images: Point to Depth images per domain. Expr.: Referring Depth expressions;
+FMB has none. 3D Point Distance uses the same images except the no-depth pool.
+Referring Depth.
+Expressions are written and grounded with the vision-language model Qwen3.6-35B-
+A3B (Qwen Team, 2026b) and SAM 3 (Carion et al., 2026). Qwen first writes a dense caption of each image
+that describes every visible object with its parts, surfaces, attributes and position, and then writes expressions
+in two ways. Caption-based expressions are written from the caption text alone, at most four per image. Qwen
+labels each one with the kind of referent, a whole object, a part of an object or a region such as a floor, and
+with whether it covers one instance or several. Box-based expressions start from objects found in the image.
+Qwen picks two to four object names from the caption and finds every instance of each, which is marked on
+the image with a numbered box. Looking at the image with these boxes, Qwen writes up to two expressions
+for each name, such as “the chair on the left with a jacket draped over it”, and up to two that refer to objects
+of different names together, such as “the desk and the monitor on it”. Each expression keeps the boxes of
+the objects it refers to. On sources with sparse LiDAR depth, expressions about object parts are dropped,
+because the depth rarely covers them.
+A SAM 3 agent then turns each expression into masks: Qwen sends SAM 3 short phrases and keeps the masks
+that match. For a box-based expression, SAM 3 also receives the boxes, and the expression is kept only if it
+has as many masks as boxes and each mask lies mostly inside its box. Each mask then gives one point. Of
+the expressions that reach this step, 8.5% are dropped because a mask’s depth spans two surfaces and 7.5%
+because a mask holds too few valid depth pixels. In the remaining masks, the point is the pixel farthest inside
+the mask among those whose depth lies near the mask’s median, so it sits on the object rather than at its
+boundary. If any mask of an expression fails, the whole expression is dropped, because a partial set of points
+would be a wrong answer. Near-duplicate expressions are removed, leaving at most eight per image. Last,
+Gemini 3.5 Flash (Google DeepMind, 2026b) sees the image with the points marked and must confirm that
+they are exactly the referents, which rejects 12.1% of the expressions it judges.
+Absent objects. Referring Depth also includes 1,978 expressions, 0.6% of the total, for objects that are not in
+the image, so the model learns to answer that nothing matches. Most candidates come from Gemini 3.5 Flash,
+which looks at the image and proposes objects or people that would fit the scene but are not there, or a part
+of such an object. The others replace a present object with a similar one, such as books where there are
+DVDs; they are chosen by WordNet (Miller, 1995) relations and sentence-embedding similarity (Reimers and
+Gurevych, 2019), and Gemini 3.5 Flash removes those that would not fit the scene. Gemini 3.5 Flash then
+reads each candidate without the image and removes phrases that hint at the absence, such as “the missing
+lamp”, and names that are not concrete objects, such as text or logos. A candidate is kept only if four voters
+agree that it is absent: Gemini 3.5 Flash, GPT-5.4 mini (OpenAI, 2026a), SAM 3, and a lexical check that
+rejects names matching a present object under WordNet or embedding similarity. Depending on the sources,
+31

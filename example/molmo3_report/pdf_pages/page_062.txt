@@ -1,0 +1,468 @@
+CrossPoint
+2D MVP-Eval
+3D MVP-Eval
+2D MVP-Eval PCK
+Model
+All
+FG
+CPt
+Vis
+CJ
+AJ
+AJsrc
+LJ
+LJsrc
+AJ
+AJsrc
+LJ
+LJsrc @2%
+@5%
+Proprietary
+GPT-6 Astra
+87.9
+81.4
+88.3
+87.3
+94.2
+69.9
+77.3
+69.7
+68.8
+36.0
+29.4
+26.9
+12.3
+72.1
+87.5
+Gemini 4 Argon
+92.4 85.1 92.2 93.6 98.7 70.7
+78.4
+61.7
+64.8
+41.6
+30.8
+22.2
+7.1
+72.6
+85.8
+Gemini 3.8 Flash
+85.5
+81.4
+84.4
+88.2
+89.1
+35.4
+49.2
+22.4
+34.2
+18.8
+12.8
+-14.7 -23.9
+34.1
+57.1
+Claude Fable 5.2
+88.8
+82.6
+88.8
+88.6
+95.5
+58.2
+69.6
+50.7
+54.9
+25.4
+21.4
+-5.0
+-12.3
+59.6
+81.4
+Claude Opus 5.5
+84.6
+83.9
+83.4
+84.5
+89.1
+48.8
+61.5
+43.6
+47.9
+19.0
+14.2
+-13.5 -18.9
+47.8
+70.0
+Gemini Robotics ER 2
+–
+–
+–
+–
+–
+24.5
+35.9
+-5.6
+7.7
+14.9
+11.0
+-36.2 -34.8
+18.9
+44.1
+Open
+Qwen3-VL-4B
+28.8
+34.2
+5.4
+56.8
+53.2
+5.0
+4.1
+-19.4 -19.8
+3.9
+2.1
+-46.7 -35.8
+0.1
+6.1
+Qwen3-VL-8B
+29.0
+42.9
+4.8
+46.4
+62.2
+4.8
+3.3
+-6.5
+-7.8
+4.1
+1.8
+-32.5 -24.0
+0.2
+5.1
+Qwen3.5-4B
+28.8
+49.7
+3.0
+49.1
+55.1
+1.2
+0.9
+-4.4
+-2.7
+1.0
+0.4
+-1.6
+-3.3
+0.0
+1.0
+Qwen3.5-4B (thinking)
+31.9
+41.6
+7.6
+55.0
+61.5
+5.8
+7.0
+-39.1 -32.9
+3.0
+1.7
+-51.1 -47.4
+0.5
+8.0
+Qwen3.5-9B
+29.6
+47.2
+3.0
+52.7
+57.7
+3.5
+2.5
+-1.1
+-3.4
+2.4
+1.0
+-3.0
+-4.6
+0.1
+3.1
+Qwen3.5-9B (thinking)
+40.0
+50.3
+15.1
+64.5
+68.6
+7.3
+8.8
+-29.4 -24.8
+3.4
+2.0
+-49.8 -49.2
+1.7
+11.1
+Qwen3.8-27B
+52.7
+64.0
+52.3
+49.1
+47.4
+8.9
+12.8
+-6.3
+-0.8
+6.9
+4.5
+-7.2
+-9.9
+1.9
+11.3
+Qwen3.8-27B (thinking)
+66.8
+65.2
+57.0
+79.1
+80.1
+21.1
+27.5
+1.6
+7.9
+12.1
+7.3
+-29.1 -30.5
+13.4
+34.9
+Gemma 4 12B
+30.2
+52.2
+8.6
+49.1
+44.9
+4.8
+4.6
+-53.4 -52.3
+3.1
+2.1
+-70.6 -70.6
+0.8
+7.3
+Gemma 4 12B (thinking)
+28.2
+51.6
+5.2
+50.9
+40.4
+3.8
+3.9
+-47.9 -49.7
+1.3
+1.0
+-47.2 -51.2
+0.8
+5.7
+Gemma 4 26B A4B
+33.6
+51.6
+13.0
+55.9
+44.9
+4.4
+6.6
+-68.1 -65.4
+2.2
+2.9
+-69.7 -60.5
+1.1
+7.8
+Gemma 4 26B A4B (thinking)
+41.7
+57.1
+27.6
+57.3
+45.5
+6.4
+12.9
+-45.7 -33.6
+3.3
+3.0
+-65.5 -57.0
+2.8
+10.6
+Nemotron Omni 30B-A3B
+28.3
+42.9
+6.3
+55.9
+39.7
+3.9
+2.9
+-2.6
+-3.2
+2.4
+1.3
+-7.5
+-5.1
+0.1
+3.8
+Nemotron Omni 30B-A3B (thinking) 42.7
+44.7
+33.7
+55.5
+49.4
+4.4
+3.9
+-54.4 -48.9
+2.6
+1.3
+-59.0 -56.1
+0.4
+6.8
+Specialists
+RoMa
+–
+–
+–
+–
+–
+37.6
+36.6
+37.3
+36.3
+–
+–
+–
+–
+37.7
+38.0
+CoTracker3
+–
+–
+–
+–
+–
+15.0
+14.8
+-17.9 -20.4
+–
+–
+–
+–
+22.4
+24.8
+VGGT tracker
+–
+–
+–
+–
+–
+54.7
+55.9
+-3.6
+-2.7
+–
+–
+–
+–
+91.7
+98.2
+VGGT tracker (vis. gate)
+–
+–
+–
+–
+–
+40.4
+45.6
+39.6
+44.9
+–
+–
+–
+–
+40.5
+41.1
+VGGT lifted
+–
+–
+–
+–
+–
+78.4
+76.2
+78.5
+75.9
+–
+–
+–
+–
+79.6
+86.3
+MapAnything lifted
+–
+–
+–
+–
+–
+66.7
+63.4
+67.0
+60.8
+34.0
+24.1
+24.8
+1.7
+64.1
+80.7
+Ours
+Molmo3-4B
+83.1
+77.6
+90.7
+60.9
+97.4 79.1
+85.2
+80.1
+84.3
+64.6
+66.8
+65.2
+65.7
+77.5
+94.3
+Molmo3-8B
+87.9
+81.4
+90.1
+83.2
+94.9
+78.2
+84.4
+79.3
+83.4
+65.8
+67.9
+66.9
+66.6
+76.3
+94.0
+Table 36 Multi-view pointing. CrossPoint: accuracy overall (All) and on fine-grained grounding (FG), correspondence
+pointing (CPt), visibility (Vis) and correspondence judgment (CJ); baselines use its JSON prompt. MVP-Eval: AJ is
+average Jaccard and LJ is Localized J (0 = chance), averaged over thresholds of 2, 5 and 10% of the image diagonal
+and pooled over views, or averaged per source (src); in 3D a visible view also needs its range within 1.25×. PCK:
+visible views located within 2% or 5% of the diagonal. Best vision-language model in each column in bold.
+1,963 3D rows.
+CrossPoint. CrossPoint asks the same correspondence question, but as separate questions about pairs of images
+of indoor scans. It has 1,000 questions: 463 on correspondence pointing, 156 on correspondence judgment, 161
+on fine-grained grounding and 220 on visibility; we score it with its official protocol, in which the reference
+point is drawn on the image, and also with the reference point given as coordinates. It cannot measure what
+Molmo3-MVP-Eval is for. Every CrossPoint pointing question has a visible target, and visibility is asked only
+as a separate yes/no question, on which always answering yes scores 54%; on Molmo3-MVP-Eval, about half
+of the 2D and two in five of the 3D target views are not visible, and Localized J charges every point given for
+one of them. CrossPoint also accepts any point inside the object or part mask, while Molmo3-MVP-Eval
+scores the distance to the labeled point, so it rewards finding the same physical point rather than the same
+part. We keep CrossPoint as the external benchmark, because published and API numbers exist only for it.
+Molmo3-RefMVP-Eval. The benchmark asks the same question with the query point named by a referring
+expression instead of coordinates: the model must first find the described point in the reference view, then
+answer every other view. It reuses 1,132 rows of 2D and 3D Molmo3-MVP-Eval (693 in 2D, 439 in 3D), with
+the same views and per-view labels, so only the query changes. Gemini 4 Argon or GPT-6 Astra writes each
+expression, and the two models that did not write it check that it names one thing that is present and that
+they can locate. 481 rows pass every check; a looser set adds rows from RH20T, ManiSkill3 and OakInk2 that
+failed a check other than giving the answer away, and grades their reference against a mask of the described
+thing. 41% of the expressions name a spot on a surface rather than an object.
+Metrics and baselines. Each version of Molmo3-MVP-Eval reports two numbers over all non-reference target
+62

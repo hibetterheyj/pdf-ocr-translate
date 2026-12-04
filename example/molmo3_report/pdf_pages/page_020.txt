@@ -1,0 +1,49 @@
+X. Han, J. Li, K. Deng, Z. Chen, X. Shi, S. Wang, B. Li, L. Wang, S. Xie, X. You, et al. Vision as Unified Multimodal
+Generation. arXiv preprint arXiv:2607.06560, 2026.
+X. Hao, L. Zhou, Z. Huang, Z. Hou, Y. Tang, L. Zhang, G. Li, Z. Lu, S. Ren, X. Meng, et al. MiMo-Embodied:
+X-Embodied Foundation Model Technical Report. arXiv preprint arXiv:2511.16518, 2025.
+J. He, H. Li, W. Yin, Y. Liang, L. Li, K. Zhou, H. Zhang, B. Liu, and Y.-C. Chen. Lotus: Diffusion-based Visual
+Foundation Model for High-quality Dense Prediction. In ICLR, 2025a.
+R. He, S. Sun, X. Yu, C. Xue, W. Zhang, P. Torr, S. Bai, and X. Qi. Is Synthetic Data from Generative Models Ready
+for Image Recognition? In ICLR, 2023.
+X. He, G. Xu, B. Zhang, H. Chen, Y. Cui, and D. Guo. DiffCalib: Reformulating Monocular Camera Calibration as
+Diffusion-Based Dense Incident Map Generation. In AAAI, 2025b.
+Y. Hold-Geoffroy, D. Piché-Meunier, K. Sunkavalli, J.-C. Bazin, F. Rameau, and J.-F. Lalonde. A Perceptual Measure
+for Deep Single Image Camera and Lens Calibration. IEEE TPAMI, 2023.
+W. Hong, Y. Cheng, Z. Yang, W. Wang, L. Wang, X. Gu, S. Huang, Y. Dong, and J. Tang. MotionBench: Benchmarking
+and Improving Fine-grained Video Motion Understanding for Vision Language Models. In CVPR, 2025.
+H. Hoppe, T. DeRose, T. Duchamp, J. McDonald, and W. Stuetzle. Surface Reconstruction from Unorganized Points.
+In SIGGRAPH, 1992.
+M. Hu, W. Yin, C. Zhang, Z. Cai, X. Long, H. Chen, K. Wang, G. Yu, C. Shen, and S. Shen. Metric3D v2: A Versatile
+Monocular Geometric Foundation Model for Zero-shot Metric Depth and Surface Normal Estimation. IEEE TPAMI,
+2024.
+W. Huang, J. Zhang, S. Li, J. Duan, Y. Cheng, J. Cho, M. Wallingford, R. Soraki, C. D. Kim, S. Liu, et al. WildDet3D:
+Scaling Promptable 3D Detection in the Wild. arXiv preprint arXiv:2604.08626, 2026.
+W.-C. Hung, V. Casser, H. Kretzschmar, J.-J. Hwang, and D. Anguelov. LET-3D-AP: Longitudinal Error Tolerant 3D
+Average Precision for Camera-Only 3D Detection. In ICRA, 2024.
+P. Intelligence, K. Black, N. Brown, J. Darpinian, K. Dhabalia, D. Driess, A. Esmail, M. Equi, C. Finn, N. Fusai, et al.
+π0.5: a Vision-Language-Action Model with Open-World Generalization. In CoRL, 2025.
+Y. Ji, H. Tan, J. Shi, X. Hao, Y. Zhang, H. Zhang, P. Wang, M. Zhao, Y. Mu, P. An, X. Xue, Q. Su, H. Lyu, X. Zheng,
+J. Liu, Z. Wang, and S. Zhang. RoboBrain: A Unified Brain Model for Robotic Manipulation from Abstract to
+Concrete. In CVPR, 2025.
+M. Jia, Z. Qi, S. Zhang, W. Zhang, X. Yu, J. He, H. Wang, and L. Yi. OmniSpatial: Towards Comprehensive Spatial
+Reasoning Benchmark for Vision Language Models. In ICLR, 2026.
+L. Jin, R. Tucker, Z. Li, D. Fouhey, N. Snavely, and A. Holynski. Stereo4D: Learning How Things Move in 3D from
+Internet Stereo Videos. In CVPR, 2025.
+N. Karaev, I. Makarov, J. Wang, N. Neverova, A. Vedaldi, and C. Rupprecht. CoTracker3: Simpler and Better Point
+Tracking by Pseudo-Labelling Real Videos. arXiv preprint arXiv:2410.11831, 2024.
+S. Kazemzadeh, V. Ordonez, M. Matten, and T. Berg. ReferItGame: Referring to Objects in Photographs of Natural
+Scenes. In EMNLP, 2014.
+B. Ke, K. Qu, T. Wang, N. Metzger, S. Huang, B. Li, A. Obukhov, and K. Schindler. Marigold: Affordable Adaptation
+of Diffusion-Based Image Generators for Image Analysis. IEEE TPAMI, 2025.
+N. Keetha, N. Müller, J. Schönberger, L. Porzi, Y. Zhang, T. Fischer, A. Knapitsch, D. Zauss, E. Weber, N. Antunes,
+et al. MapAnything: Universal Feed-Forward Metric 3D Reconstruction. In 3DV, 2026.
+A. Kembhavi, M. Salvato, E. Kolve, M. Seo, H. Hajishirzi, and A. Farhadi. A Diagram Is Worth A Dozen Images. In
+ECCV, 2016.
+A. Khazatsky, K. Pertsch, S. Nair, A. Balakrishna, S. Dasari, S. Karamcheti, S. Nasiriany, M. K. Srirama, L. Y. Chen,
+K. Ellis, et al. DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset. In RSS, 2024.
+A. Khoreva, A. Rohrbach, and B. Schiele. Video Object Segmentation with Language Referring Expressions. In ACCV,
+2018.
+M. J. Kim, K. Pertsch, S. Karamcheti, T. Xiao, A. Balakrishna, S. Nair, R. Rafailov, E. P. Foster, P. R. Sanketi,
+Q. Vuong, et al. OpenVLA: An Open-Source Vision-Language-Action Model. In CoRL, 2024.
+20

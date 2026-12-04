@@ -1,0 +1,65 @@
+Question type
+Train
+Held-out
+Total
+General object questions
+1,768
+158
+1,926
+Cross-view correspondence
+346
+48
+394
+Temporal evidence and progress
+179
+26
+205
+Trajectory interpretation and selection
+174
+21
+195
+Navigation and perspective
+151
+34
+185
+Local motor alignment
+153
+12
+165
+Cross-view visibility and completion
+96
+15
+111
+Relative spatial relations
+79
+26
+105
+Total
+2,946
+340
+3,286
+Table 20 DoPoints multiple-choice questions by type.
+answers. We chose the judge by comparing candidates on 477 submissions and the person agreed with over
+94% of its accepts.
+Cleanup. In both parts, an arrow cannot show a part turning about its own axis, such as a knob, so Gemini
+3.8 Flash turns such arrows into points, with a coding agent and a person settling the unclear cases, deleting
+6.9% of the arrows. For objects, a pass checks steps that name a left or right side against the image, revising
+655 steps after human review. For tasks, scenes need additional cleanup. Workers often draw a single arrow
+for “transfer X to Y”, so we split such moves into a grasp step and a place step. We repair boxes that miss
+their labels, keeping a new box only if it contains all of the step’s points, and review steps whose points land
+on a hand or on an object hiding the target. Steps that place something or use a tool without clear direction
+become a held point on the destination.
+Guides. Finally, GPT-6 Astra rewrites each guide while seeing the points: a title and one sentence per step,
+with each part as a lettered placeholder such as {A: handle} bound to one point. The wording can therefore
+change while the points stay where the worker put them; for tasks, the rewrite keeps the worker’s verbs and
+adds no direction words of its own. The object training set has 23,711 renders, and the task training set has
+23,328 frames from 15,173 videos, about two-thirds from Action100M, with 61,596 steps.
+Mixture. Stage 2 draws each part for 12 epochs, 284,532 object and 279,936 task draws. Together they are
+564,468 draws, 1.39% of stage-2 draws, within the 3.2% Affordance group (Table 1).
+Multiple-choice questions. To cover reasoning that points alone do not teach, such as gripper alignment,
+cross-view correspondence and task progress, GPT-6 Astra writes 3,286 four-way questions on DoPoints
+images: 1,926 general questions on object renders and 1,360 in seven targeted categories. A multi-image
+question is kept only if a separate GPT-6 Astra run, without the answer key, gives the same answer under the
+original and a permuted option order. 340 are held out for evaluation; Table 20 gives the counts by type and
+Figure 7 shows how questions are built.
+39

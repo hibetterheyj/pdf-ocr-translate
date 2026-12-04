@@ -1,0 +1,146 @@
+Model
+PixMoPoints-Eval2
+SACo/Gold
+mIoU
+pmF1
+mIoU
+cgF1
+pmF1
+mIoU-pos
+API models
+Gemini 4 Argon
+69.5
+51.9
+90.6
+53.1
+63.4
+78.8
+Gemini 3.8 Flash
+61.4
+36.4
+82.2
+32.4
+45.8
+71.0
+Specialist
+SAM 3 (Carion et al., 2026)
+53.5
+44.8
+92.2
+55.2
+66.7
+72.6
+Open-weight segmentation VLMs
+Falcon-Perception (Lê Kh´ăc et al., 2026)
+51.6
+42.9
+79.9
+35.2
+60.8
+73.6
+SetCon 8B (Zhang et al., 2026b)
+40.9
+18.5
+72.0
+19.6
+38.3
+62.6
+SenseNova-Vision 7B (Han et al., 2026)
+48.4
+–
+52.9
+–
+–
+67.1
+Sa2VA-4B (Yuan et al., 2026a)
+37.5
+–
+25.1
+–
+–
+64.6
+SELF1E-8B (Zhang et al., 2026a)
+31.6
+–
+13.8
+–
+–
+59.4
+X-SAM (Wang et al., 2026a)
+20.7
+–
+11.5
+–
+–
+55.7
+PaliGemma 2 3B (Beyer et al., 2024)
+19.3
+–
+11.1
+–
+–
+47.8
+Molmo3
+Molmo3-4B
+68.9
+48.0
+82.8
+38.5
+59.1
+75.9
+Molmo3-8B
+68.7
+48.0
+84.0
+39.9
+59.5
+76.4
+Molmo3 + Oracle Calibration
+Molmo3-4B (calibrated)
+69.8
+48.3
+90.0
+43.5
+56.5
+70.2
+Molmo3-8B (calibrated)
+68.6
+48.1
+90.1
+45.0
+58.0
+71.9
+Table 43 Segmentation results. Oracle calibration replaces the model’s presence threshold with one threshold
+chosen on the eval set. Bold: best open-weight VLM, excluding calibrated rows.
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+IoU Threshold
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90
+F1 (positive queries)
+pmF1 range
+Molmo3-8B (59.5)
+Molmo3-4B (59.1)
+SAM 3 (66.7)
+Figure 10 F1 as IoU threshold changes. Molmo3 is slightly ahead only at very low thresholds and loses ground as the
+threshold increases.
+changes (see Figure 10); the official pmF1 metric averages over all thresholds from 0.5 to 0.95. Molmo3 is
+slightly ahead at the lowest thresholds (below 0.25), suggesting comparable localization, but loses ground as
+the threshold increases, indicating that its masks are more often incomplete. The gap increases at very high
+thresholds, suggesting that the masks are often not as smooth and precise.
+RefCOCO training. We fine-tune on RefCOCO, RefCOCO+ (Kazemzadeh et al., 2014; Yu et al., 2016),
+RefCOCOg (Mao et al., 2016) and gRefCOCO (Liu et al., 2023b) training splits starting from the stage-1
+checkpoint. We start from the stage-1 checkpoint since the stage-2 training mixture has many sources that
+72

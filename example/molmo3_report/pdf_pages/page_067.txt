@@ -1,0 +1,28 @@
+Figure 9 DoPoints-Eval mask tool. For each step, the worker sees the instruction and whether the step’s point falls
+inside the current mask (left), the photo with the suggested mask (center), and SAM 3 candidates grouped by how
+they were prompted, each tagged with how many of the step’s points it covers (right). The worker accepts a candidate
+or edits it with the paint, erase and grow tools (bottom).
+On tasks, Molmo3’s lead is bigger. Molmo3-8B scores 43.3 SUS and Molmo3-4B 41.7, against 36.2 for Gemini
+4 Argon and 21.0 for Qwen3.8-27B with thinking. Most of the gain is in motion. Molmo3 reaches Svec
+74.3–75.5, while no other model gets above 64.3, only slightly above the 62.9 that a DoPoints fine-tune trained
+without motion reaches (Section E.4), since most task points are holds. Molmo3 also places points better
+(Sspa 80.7–81.6 vs. at most 76.5). As with objects, Gemini 4 Argon writes more complete step lists (step F1
+85.2 vs. 79.4–79.9) and is on par with Molmo3 on meaning (Ssem 86.8 vs. 86.8–87.3). Order barely separates
+the models: all of them score 97.6–98.9 on it.
+The pipeline scores 31.4 on objects and 20.7 on tasks, below Gemini 3.8 Flash on its own (32.2 and 28.4), so a
+good guide is not enough: placing the points takes DoPoints training. Mixing DoPoints into stage 2 costs
+little: Molmo3-4B is less than 1 SUS below a 4B model fine-tuned on DoPoints alone from the same stage-1
+checkpoint (0.8 lower on objects and 0.3 on tasks; Section E.4).
+D.5
+Object Affordance Pointing
+Task. Given an image and a free-form question about how to use an object, the model points to the part that
+affords the action. We evaluate on ReasonAff (Wang et al., 2026b), on Molmo3-Aff-Eval, a new benchmark
+we build from Aff-Grasp (Li et al., 2025a), and on HANDAL (Guo et al., 2023) (Table 40).
+ReasonAff. ReasonAff is the only existing free-form affordance benchmark with part masks: we use the test
+split released with Affordance-R1, 600 questions on 537 images, and score it as pointing F1, so our numbers
+are not comparable with its published mask IoU. Its questions follow one style and do not control which cues
+they state, it has 600 questions, and its authors describe its labels as coarse: its own ground-truth points land
+inside their masks on only 95.6% of rows, which caps its F1. On its 131 rows with several instances, we split
+the single mask into one mask per instance.
+Molmo3-Aff-Eval. The benchmark keeps Aff-Grasp’s 721 images and hand-drawn masks and asks about each
+67

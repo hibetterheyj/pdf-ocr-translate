@@ -1,0 +1,210 @@
+Low-level perception
+C
+A
+M
+E
+R
+A
+ I
+N
+T
+RI
+N
+SI
+C
+S
+P
+O
+IN
+T
+ 
+T
+O
+ 
+D
+E
+P
+T
+H
+S
+U
+R
+F
+A
+C
+E 
+N
+O
+R
+M
+A
+L
+M
+U
+L
+TI
+-
+V
+IE
+W
+MegaDepth
+S2D3D
+Indoor &
+Outdoor
+Driving
+Average
+NYUv2
+Normal-Eval
+CrossPoint
+2D MVP-
+Eval
+3D MVP-
+Eval
+Mid-level grounding
+P
+O
+IN
+TI
+N
+G
+S
+E
+G
+M
+E
+N
+T
+A
+TI
+O
+N
+3
+D
+ 
+D
+E
+T
+E
+C
+TI
+O
+N
+3
+D
+ 
+DI
+S
+T
+A
+N
+C
+E
+R
+E
+F
+E
+R
+RI
+N
+G
+ 3
+D
+PixMoPoints-Eval2
+SA-Co Gold
+PixMoPoints-
+Eval2
+SA-Co
+Gold
+Omni3D
+RefDet3D-Eval
+Distance-Eval
+RefDepth-
+Eval
+RefNorm-
+Eval
+RefMVP-Eval
+High-level reasoning
+A
+F
+F
+O
+R
+D
+A
+N
+C
+E
+D
+O
+P
+O
+IN
+T
+S
+E
+M
+B
+O
+DI
+E
+D
+S
+P
+A
+TI
+A
+L
+Average
+Step Understanding
+Motion
+Grounding
+General
+Trajectory
+Planning
+Average
+3DSRBench
+SPAR-Bench
+Farther from the center is better · each axis is scaled to the best model shown (0% if unsupported)
+Molmo3-8B (ours)
+GPT-6 Astra
+Qwen3.8-27B
+Nemotron Omni 30B-A3B
+Specialist models
+Figure 3 Per-level breakdown of Figure 1: across low-level perception, mid-level grounding, and high-level reasoning,
+Molmo3 matches or exceeds frontier models on most benchmarks and stays competitive with task-specific specialists.
+and by deployment on the real-world DROID platform using the MolmoBot dataset (Deshpande et al., 2026).
+2
+Data
+We introduce 11 new datasets: one human-annotated, three synthetic, five combining curated data with
+synthetic labels, and two curated by repurposing existing open data. Below, we summarize some of their novel
+designs and construction pipelines, as well as a new 2D-to-3D data augmentation approach. See Appendix A
+for details.
+Molmo3-DepthPoints / NormPoints / MultiViewPoints (curated + synthetic). We construct three datasets
+with metric depth, surface normals, or corresponding locations across views. Existing 3D data sources
+often contain noisy or incomplete geometry. Rather than relying on all their annotations, we verify each
+point independently using geometric information, such as local depth measurements, calibrated multiview
+observations, or agreement between independent estimators. This point-level verification allows us to retain
+reliable labels even from imperfect sources. We apply this approach to over 30 datasets spanning RGB-D (Song
+et al., 2015; Dai et al., 2017; Yeshwanth et al., 2023), LiDAR (Sun et al., 2020; Caesar et al., 2020; Wilson et al.,
+2021), SLAM (Grauman et al., 2024; Pan et al., 2023; Ma et al., 2024a), stereo (Jin et al., 2025), robotics (Fang
+et al., 2024; World et al., 2025), and simulation (Kim et al., 2026; Roberts et al., 2021; Ramakrishnan
+et al., 2021). For DepthPoints, we sample pixels with reliable depth measurements, or select points within
+SAM 3 (Carion et al., 2026) masks of objects described by a VLM. We supervise both the metric distance to
+individual points and the 3D distance between pairs of verified points. For NormPoints, we estimate surface
+normals by fitting planes to local depth measurements. Accepted normals have a median angular error of
+0.79◦relative to laser scans; for points without reliable depth, we instead require agreement between two
+monocular normal estimators. For MultiViewPoints, we project 3D points into up to seven additional views
+and determine whether each point is visible, occluded, or outside the image, retaining labels only when depth
+measurements provide a clear determination. DepthPoints contains 340K referring expressions and 180K
+images with verified depth, from which we sample up to 30 points per image during training. NormPoints
+contains 1.44M training examples, and MultiViewPoints 1.5M query points built from 372K verified source
+rows (Table 18).
+Molmo3-CamIntr (curated + synthetic). We train on horizontal and vertical field-of-view prediction using
+perspective renders of panoramas and 3D scenes (Chang et al., 2017; Ramakrishnan et al., 2021; Wang et al.,
+2020; Gardner et al., 2017; Tirado-Garín and Civera, 2025). We randomize field of view from 11◦to 127◦
+and pitch and roll within ±45◦, yielding exact ground-truth labels. We add web images (Tung et al., 2024)
+with camera intrinsics estimated through structure-from-motion (Schonberger and Frahm, 2016). To prevent
+shortcut learning, we verify that the field of view is uncorrelated with the data source, scene, aspect ratio, tilt,
+and sharpness, and we randomly crop and resize images to remove image-size cues. The dataset contains
+678K training examples: 494K rendered views and 184K web images.
+4

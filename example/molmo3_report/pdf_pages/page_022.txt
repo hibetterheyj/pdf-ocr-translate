@@ -1,0 +1,46 @@
+Z. Li and N. Snavely. MegaDepth: Learning Single-View Depth Prediction from Internet Photos. In CVPR, 2018.
+H. Liang, Y. Shen, Y. Deng, S. Xu, Z. Feng, T. Zhang, Y. Liang, and J. Yang. HiSpatial: Taming Hierarchical 3D
+Spatial Understanding in Vision-Language Models. In CVPR, 2026.
+K. Liao, S. Wu, Z. Wu, L. Jin, C. Wang, Y. Wang, F. Wang, W. Li, and C. C. Loy. Thinking with Camera: A Unified
+Multimodal Model for Camera-Centric Understanding and Generation. In ICLR, 2026.
+T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan, P. Dollár, and C. L. Zitnick. Microsoft COCO:
+Common Objects in Context. In ECCV, 2014.
+T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár. Focal Loss for Dense Object Detection. In ICCV, 2017.
+P. Lindenberger, P.-E. Sarlin, and M. Pollefeys. LightGlue: Local Feature Matching at Light Speed. In ICCV, 2023.
+L. Ling, Y. Sheng, Z. Tu, W. Zhao, C. Xin, K. Wan, L. Yu, Q. Guo, Z. Yu, Y. Lu, et al. DL3DV-10K: A Large-Scale
+Scene Dataset for Deep Learning-based 3D Vision. In CVPR, 2024.
+B. Liu, Y. Zhu, C. Gao, Y. Feng, Q. Liu, Y. Zhu, and P. Stone. LIBERO: Benchmarking Knowledge Transfer for
+Lifelong Robot Learning. In NeurIPS Datasets and Benchmarks Track, 2023a.
+C. Liu, H. Ding, and X. Jiang. GRES: Generalized Referring Expression Segmentation. In CVPR, 2023b.
+H. Liu, C. Li, Q. Wu, and Y. J. Lee. Visual Instruction Tuning. In NeurIPS, 2023c.
+J. Liu, W. Wang, Y. Zhang, Y. Tang, X. He, L. Guo, T. Yue, and X. Wang. Towards Unified Referring Expression
+Segmentation Across Omni-Level Visual Target Granularities. arXiv preprint arXiv:2504.01954, 2025a.
+J. Liu, H. Sun, W. Li, Y. Zhang, R. Yang, Z. Zhu, Y. Yang, S. Zheng, N. Jiang, J. Jiang, et al. OpenSpatial: A
+Principled Data Engine for Empowering Spatial Intelligence. In ECCV, 2026.
+S. Liu, S. De Mello, J. Gu, G. Zhong, M.-H. Yang, and J. Kautz. Learning Affinity via Spatial Propagation Networks.
+In NeurIPS, 2017.
+X. Liu, Y. Zhu, J. Gu, Y. Lan, C. Yang, and Y. Qiao. MM-SafetyBench: A Benchmark for Safety Evaluation of
+Multimodal Large Language Models. In ECCV, 2024a.
+X. Liu, P. Tayal, J. Wang, J. Zarzar, T. Monnier, K. Tertikas, J. Duan, A. Toisoul, J. Y. Zhang, N. Neverova, et al.
+UnCommon Objects in 3D. In CVPR, 2025b.
+Y. Liu, Y. Liu, C. Jiang, K. Lyu, W. Wan, H. Shen, B. Liang, Z. Fu, H. Wang, and L. Yi. HOI4D: A 4D Egocentric
+Dataset for Category-Level Human-Object Interaction. In CVPR, 2022.
+Y. Liu, S. Li, Y. Liu, Y. Wang, S. Ren, L. Li, S. Chen, X. Sun, and L. Hou. TempCompass: Do Video LLMs Really
+Understand Videos? In Findings of ACL, 2024b.
+J. Lu, C. Clark, S. Lee, Z. Zhang, S. Khosla, R. Marten, D. Hoiem, and A. Kembhavi. Unified-IO 2: Scaling
+Autoregressive Multimodal Models with Vision, Language, Audio, and Action. In CVPR, 2024a.
+P. Lu, H. Bansal, T. Xia, J. Liu, C. Li, H. Hajishirzi, H. Cheng, K.-W. Chang, M. Galley, and J. Gao. MathVista:
+Evaluating Mathematical Reasoning of Foundation Models in Visual Contexts. In ICLR, 2024b.
+Z. Lu, L. Li, J. Wang, H. Kang, Y. Feng, K. Chen, and Y. Wang. SegCompass: Exploring Interpretable Alignment
+with Sparse Autoencoders for Enhanced Reasoning Segmentation. In CVPR, 2026.
+J. Luiten, A. Osep, P. Dendorfer, P. Torr, A. Geiger, L. Leal-Taixé, and B. Leibe. HOTA: A Higher Order Metric for
+Evaluating Multi-Object Tracking. IJCV, 2021.
+H. Luo, W. Zhai, J. Zhang, Y. Cao, and D. Tao. Learning Affordance Grounding from Exocentric Images. In CVPR,
+2022.
+J. Luo, C. Xu, F. Liu, L. Tan, Z. Lin, J. Wu, P. Abbeel, and S. Levine. FMB: a Functional Manipulation Benchmark
+for Generalizable Robotic Learning. IJRR, 2025.
+Z. Luo, Y. Wu, T. Cheng, Y. Liu, Y. Xiao, H. Wang, X.-P. Zhang, and Y. Yang. CoHD: A Counting-Aware Hierarchical
+Decoding Framework for Generalized Referring Expression Segmentation. arXiv preprint arXiv:2405.15658, 2024.
+Z. Lv, N. Charron, P. Moulon, A. Gamino, C. Peng, C. Sweeney, E. Miller, H. Tang, J. Meissner, J. Dong, et al. Aria
+Everyday Activities Dataset. arXiv preprint arXiv:2402.13349, 2024.
+22

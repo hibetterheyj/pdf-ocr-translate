@@ -1,0 +1,103 @@
+Stage 1
+Stage 2
+Optimizer
+Optimizer
+AdamW
+β1, β2
+0.9, 0.95
+ϵ
+10−6
+Weight decay
+0.0
+Grad. clip norm
+1.0, per parameter group
+Z-loss
+10−4
+Precision
+bf16, fp32 grad. reduction
+Seed (model / data)
+6198 / 95818
+Learning rate
+ViT
+1×10−5
+Connector
+2×10−4
+1×10−5
+LLM
+2×10−5
+1×10−5
+Pointing/seg. head
+2×10−4
+1×10−4
+Schedule
+Cosine to 10% of peak
+Warmup (ViT, LLM)
+2000
+200
+Warmup (conn., head)
+200, 1000
+200
+Training
+Steps
+32,322
+57,437
+Batch size (seqs.)
+128
+Seq. length
+4,096
+16,384
+Token slots / step
+0.5M
+2.1M
+Max images
+1
+8
+Max video frames
+–
+128
+Max crops / image
+8 (16 high-res)
+8 (24 high-res)
+Residual dropout
+0.1
+Response dropout
+0.05
+0
+Frozen
+Orig.-vocab. input embeddings
+Act. ckpt.
+Conn.
+Conn., ViT
+(8B: + half LLM)
+Table 28 Training hyperparameters, shared by Molmo3-4B and Molmo3-8B except where noted. Warmup is linear
+and in steps; the batch size counts packed sequences.
+Model
+Stage 1
+Stage 2
+Total
+GPUs
+time
+GPU hr.
+GPUs
+time
+GPU hr.
+GPU hr.
+4B
+32
+13.6
+435
+64
+56.5
+3.6k
+4.1k
+8B
+64
+9.5
+608
+64
+67.1
+4.3k
+4.9k
+Table 29 Training time in hours on Nvidia B300 GPUs: the number of steps times the measured time per step,
+excluding job startup, restarts and repeated steps.
+54

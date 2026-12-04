@@ -1,0 +1,182 @@
+Aff-Eval ladder
+Model
+T0
+T1+T2
+T3
+T4
+ReasonAff
+HANDAL
+Proprietary
+GPT-6 Astra
+86.3
+87.4
+90.2
+88.3
+58.3
+92.0
+Gemini 4 Argon
+90.3
+91.4
+94.7
+89.3
+60.0
+95.8
+Gemini 3.8 Flash
+83.8
+82.1
+85.5
+84.8
+53.4
+88.4
+Claude Fable 5.2
+86.1
+83.3
+85.5
+87.7
+57.8
+89.2
+Claude Opus 5.5
+85.9
+80.9
+80.1
+80.0
+52.7
+89.4
+Open
+Qwen3-VL-4B
+77.8
+60.9
+52.1
+50.8
+38.8
+47.4
+Qwen3-VL-8B
+64.6
+39.6
+37.5
+29.1
+21.5
+39.7
+Qwen3.5-4B
+67.7
+62.9
+59.9
+50.4
+49.3
+56.7
+Qwen3.5-4B (thinking)
+62.5
+34.2
+38.9
+27.9
+34.2
+57.4
+Qwen3.5-9B
+74.9
+65.1
+66.1
+54.9
+48.0
+53.0
+Qwen3.5-9B (thinking)
+41.0
+34.5
+40.3
+32.5
+29.4
+40.6
+Qwen3.8-27B
+78.9
+61.4
+65.5
+61.6
+44.5
+74.8
+Qwen3.8-27B (thinking)
+79.5
+66.3
+64.7
+57.7
+44.5
+81.6
+Gemma 4 12B
+79.8
+47.3
+44.1
+46.9
+35.1
+51.2
+Gemma 4 12B (thinking)
+83.2
+43.9
+45.8
+32.2
+38.8
+61.3
+Gemma 4 26B A4B
+84.5
+81.8
+82.2
+72.7
+50.0
+61.6
+Gemma 4 26B A4B (thinking)
+87.0
+74.6
+74.7
+69.1
+46.0
+64.8
+Nemotron Omni 30B-A3B
+82.9
+77.6
+75.5
+62.5
+50.4
+65.0
+Nemotron Omni 30B-A3B (thinking)
+74.9
+58.8
+61.2
+43.4
+40.7
+62.7
+Ours
+Molmo3-4B
+94.4
+94.3
+94.6
+92.9
+77.1
+90.7
+Molmo3-8B
+90.7
+93.9
+93.8
+92.5
+78.1
+91.1
+Table 40 Object affordance pointing (F1). Aff-Eval tiers T0–T4 as in Section D.5. Best in each column in bold.
+affordance at several tiers of the cue-removal ladder used in training: T0 is a templated control that names the
+object and the affordance verb, T1 follows ReasonAff’s style, T2 describes the function without the part name
+or verb, T3 names only the goal and not the object, and T4 defines the function through another object in the
+scene, so it covers only the 329 images with a usable second object. Gemini 3.1 Pro writes the questions under
+the same banned-word lists as training, GPT-5.1, used as a judge (Zheng et al., 2023), picks the intended
+mask among the candidates for 77.2–82.7% of them against 25% chance, and near-duplicate questions are
+removed, leaving 6,494 questions. No ReasonAff or Molmo3-Aff-Eval image duplicates an image in the two
+affordance training sets. 52.4% of Molmo3-Aff-Eval images are AGD20K (Luo et al., 2022) photos, as are
+most ReasonAff images, so the two count as one family of evidence and HANDAL is the independent check.
+HANDAL. HANDAL tests handle localization on 1,954 test frames of unseen object instances, reviewed by a
+person, with one fixed handle question; it is in-domain, because HANDAL training frames are in the mixture.
+Metrics and baselines. Each question is scored on its own, and scores are averaged over questions. Predicted
+points are matched one-to-one to ground-truth parts by pixel distance, and a match is a hit when the point lies
+inside its part mask; the mask sets the tolerance, so there is no distance threshold. An empty or unparsable
+answer scores 0. Table 5 reports the unweighted mean of three F1 scores: Molmo3-Aff-Eval, itself the plain
+average of its four ladder rows (T0, T1+T2, T3 and T4), HANDAL, and ReasonAff test. Molmo3 receives the
+bare question with no format instruction. API and open-weight VLMs receive a format instruction, without
+which their answers cannot be parsed, and coordinates in their own convention; API models run with high
+reasoning, and open models with and without thinking. Forcing API models to always point moves their
+ReasonAff F1 by −0.7 to +10.4, and the best, 64.5 for Gemini 3.1 Pro, stays 12.6 below Molmo3-4B, so the
+prompt does not explain the lead. Molmo2-4B never points when given the bare question, so we do not report
+it.
+68

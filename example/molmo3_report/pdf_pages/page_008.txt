@@ -1,0 +1,86 @@
+Benchmark
+Task
+Size
+Metric
+Normal-Eval
+Surface normal at given points
+1.5k
+Ang. acc.
+MVP-Eval
+Find a point in 2–6 other views or say it is hidden; 3D
+adds distance
+5.2k
+Loc. J
+RefMVP-Eval
+Find a described point in 2–6 other views or say it is
+hidden; 3D adds distance
+1.1k
+Loc. J
+Depth-Eval
+Depth at given points
+4.8k
+δ1.25
+RefDepth-Eval
+Point to referred objects and give their depth
+14.4k
+F1
+RefNormal-Eval
+Point to referred surfaces and give their normals, or refuse
+1.3k
+Ang. acc.
+Distance-Eval
+3D distance between two points
+1.4k
+δ1.25
+RefDet3D-Eval
+Referring-expressions 3D detection on WildDet3D-Bench
+1.4k
+LET F1
+PixMoPoints2
+Free-form pointing queries with human annotated masks
+1.2k
+F1
+Aff-Eval
+Free-form affordance benchmark with part masks
+721
+F1
+DoPoints-Eval
+Step-by-step guides with a point and motion per step
+3.4k
+SUS
+Table 2 Molmo3 benchmarks. Ang. acc. is the share of points whose predicted normal lies within a threshold of the
+label (11.25◦, 22.5◦or 30◦). RefNormal-Eval counts a referent only if a point lands in its mask and its normal is within
+11.25◦. RefMVP-Eval gives the reference point as an expression; a row whose reference is not found fails in every
+other view. Loc. J (Localized J) adapts Youden’s J (Youden, 1950): accuracy on visible views plus abstention rate on
+hidden ones, minus 1; the main results average it per source. SUS (Step Understanding Score) matches predicted to
+ground-truth steps and scores point placement (Sspa) and motion (Svec). LET-F1 matches predicted and ground-truth
+boxes following LET-3D-AP (Hung et al., 2024). F1 metrics use precision and recall after matching ground truth and
+predicted grounding outputs (Deitke et al., 2025).
+3D detection. To produce 3D boxes, the model generates a 2D anchor point, which can be anywhere on the
+object, followed by a point for the object’s 3D center projected onto the image plane. The box depth and
+size are then specified in text by the log of the center’s depth, the box dimensions in meters, and the box
+orientation as a 6D rotation representation (Zhou et al., 2019), normalized following Huang et al. (2026).
+During training, we select an anchor point either randomly from the object’s segmentation mask, if there is
+one, or otherwise by slightly jittering the box’s 2D center point.
+Camera intrinsics. Following prior work (Veicht et al., 2024; Tirado-Garín and Civera, 2025), camera intrinsics
+are predicted by generating the vertical and horizontal field-of-view parameters in degrees as text.
+Grounding confidence scores. When generating points, masks, normals, depths, and 3D boxes, we use the
+probability of the special stop-pointing class (Clark et al., 2026a) of the point, or anchor point, as a generalized
+presence/absence score. During inference, we force the model to either generate no grounding output or at
+least one grounding output, depending on whether that score surpasses a user-supplied threshold, which is set
+to 0.50 by default. This allows users to set a custom confidence threshold for presence/absence detection,
+enabling use cases such as customizing how precisely the model requires expressions to match objects in the
+image; Appendix D.7 shows the effect of calibrating it.
+4
+Training
+Molmo3-4B and Molmo3-8B are trained in two stages: an image-only stage targeting foundational skills,
+followed by a longer second stage that also includes video and multi-image inputs. We present high-level
+details here but leave the specifics to Appendix C.
+Mixture. We define our stage-2 mixture by breaking the 390 datasets in the training mixture into groups
+that target specific capabilities and either (1) defining how many examples from each group the model should
+see during training or (2) assigning groups a fixed ratio of the data, which is usually used for groups that
+target capabilities we are only trying to preserve. The number of training steps is then derived from these
+counts, accounting for batch size and packing. We initialize the target number of examples based on how
+much training the model needs to saturate learning on these groups in isolation, and then tune it empirically
+by iterating on the overall mixture. We also extend Molmo2’s length-based token weighting by giving each
+8

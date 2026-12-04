@@ -1,0 +1,62 @@
+select any valid patch through an OR loss:
+Lregion = −log
+∑︂
+p∈R
+exp(sp)
+exp(s∅) + ∑︁
+q∈P exp(sq),
+(1)
+where sp is the <PATCH> token’s score for patch p, s∅= 0 the score of the stop-pointing class, P the set of
+patches in the example, and R ⊆P the set of valid anchor patches for the target mask.
+The loss is the negative log of the total probability assigned to R. The loss is minimized when the probability
+mass falls anywhere in R, rather than on one arbitrarily chosen patch.
+This <PATCH> token has rotary embeddings and can return the stop-pointing class just like the ones for
+pointing. The segmentation token’s patch query uses the position of the anchor patch for its RoPE position
+id, but it is not used for future <PATCH> tokens.
+Segmentation masks. Next, a <SEG_MASK> token is generated. The <SEG_MASK> token builds patch, subpatch,
+and location query vectors through its own set of linear layers.
+These are each scored against all the
+corresponding key vectors to produce 3 masks at three levels of granularity, which are summed to get the final
+mask. This gives the model a 3.5-pixel resolution relative to its input image after preprocessing. Since the
+model supports arbitrary resolution images the output resolution can be increased by upscaling the input
+image.
+We do not embed the <SEG_MASK> token. We experimented with approaches such as using the mean embedding
+of tokens within the mask but found that it does not increase performance, likely because embedding the
+anchor <PATCH> is sufficient as a marker to show where the mask is.
+Segmentation diffusion. The summed scores give each location its own logit, so the head cannot express
+joint decisions such as including a location only if its neighbors are included. We add this coupling with a
+lightweight learned diffusion over the mask logits, similar to convolutional spatial propagation (Liu et al.,
+2017; Cheng et al., 2018). A 3 × 3 convolution over the ViT features predicts, for every location, a weight wij
+for each of its eight neighbors j ∈N(i), bounded as tanh(·)/8 so their magnitudes sum to at most one. Each
+step then updates the logit mi of every location as
+mi ←mi +
+∑︂
+j∈N (i)
+wij (mj −mi).
+(2)
+Positive weights pull a location toward its neighbors and smooth the mask, while negative weights push it
+away and sharpen the mask at object boundaries. We apply two steps, and the loss is computed on the
+diffused logits, so the weights are learned end to end from mask supervision alone. The weights depend only
+on the image, not on the query, so they are computed once per image and reused for every mask; during
+inference they are cached alongside the image keys. The convolution is zero-initialized, so the diffusion starts
+as an exact no-op and adding it does not change the model at the start of training.
+Segmentation loss. This produces N location scores, where N is the number of locations. To get ground
+truth for these scores, we resize the ground truth binary mask through bilinear resizing with anti-aliasing to
+obtain a soft mask of the same size and use it to supervise the location scores through focal (Lin et al., 2017)
+and Dice (Milletari et al., 2016) losses.
+B.4
+Depth Input
+Molmo3 optionally accepts a metric depth map aligned with the input image, e.g., from an RGB-D sensor on
+a robot or VR headset. Pixels with invalid or missing depth, such as sky, reflective surfaces, or pixels outside
+a sparse LiDAR scan, are allowed and are marked explicitly.
+Encoding. Depth is quantized into a single 8-bit code per pixel. Valid depths are clipped to [0.1, 250] m and
+mapped to 255 log-spaced bins,
+c = 1 + round
+(︃
+254 ·
+log d −log 0.1
+log 250 −log 0.1
+)︃
+,
+(3)
+49

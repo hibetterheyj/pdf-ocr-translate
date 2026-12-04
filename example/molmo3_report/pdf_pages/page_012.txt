@@ -1,0 +1,141 @@
+Model
+PixMoPoints-Eval2
+SACo/Gold
+mIoU
+pmF1
+mIoU
+cgF1
+pmF1
+mIoU-pos
+API models
+Gemini 4 Argon
+69.5
+51.9
+90.6
+53.1
+63.4
+78.8
+Gemini 3.8 Flash
+61.4
+36.4
+82.2
+32.4
+45.8
+71.0
+Specialists
+SAM 3
+53.5
+44.8
+92.2
+55.2
+66.7
+72.6
+Open-weight segmentation VLMs
+Falcon-Perception (Lê Kh´ăc et al., 2026)
+51.6
+42.9
+79.9
+35.2
+60.8
+73.6
+SetCon 8B (Zhang et al., 2026b)
+40.9
+18.5
+72.0
+19.6
+38.3
+62.6
+SenseNova-Vision 7B (Han et al., 2026)
+48.4
+–
+52.9
+–
+–
+67.1
+Sa2VA-4B (Yuan et al., 2026a)
+37.5
+–
+25.1
+–
+–
+64.6
+SELF1E-8B (Zhang et al., 2026a)
+31.6
+–
+13.8
+–
+–
+59.4
+X-SAM
+20.7
+–
+11.5
+–
+–
+55.7
+Ours
+Molmo3-4B
+68.9
+48.0
+82.8
+38.5
+59.1
+75.9
+Molmo3-8B
+68.7
+48.0
+84.0
+39.9
+59.5
+76.4
+Table 6 Segmentation results on PixMoPoints-Eval2 (general referring expression) and SACo/Gold (object-attribute
+and refusal queries). Bold: best open-weight VLM.
+Backbone
+LIBERO
+LIBERO-Plus
+RoboTwin 2.0
+RoboSPA-
+Spatial
+Easy
+Hard
+Open-weight models
+Qwen3-VL-4B-Instruct
+97.9
+82.2
+74.7
+9.3
+56.2
+Qwen3.5-4B
+98.3
+85.1
+78.2
+16.3
+58.0
+Molmo3-4B
+98.2
+86.2
+78.9
+28.7
+62.8
+Table 7 Robotic manipulation success rate (%) with each VLM as the policy backbone. Bold: best result.
+comparison with the Qwen series (Bai et al., 2025; Qwen Team, 2026a) and through real-world deployment.
+For the controlled comparison, only the backbone changes to Qwen3-VL or Qwen3.5 of the same size, under
+the same OFT (Kim et al., 2025) action head and recipe (Table 7). All backbones are close on LIBERO (Liu
+et al., 2023a), LIBERO-Plus (Fei et al., 2026) and RoboTwin 2.0 (Chen et al., 2026b) Easy, while Molmo3-4B
+leads on RoboTwin 2.0 Hard (28.7% vs. 16.3% for Qwen3.5) and RoboSPA-Spatial (Fan et al., 2026) (62.8% vs.
+58.0%); the lead on RoboTwin 2.0 Hard also holds with a π0-style action expert (Black et al., 2025a) (25.0%
+vs. 21.8%, Appendix D.12). For the real-world deployment, we train Molmo3Bot-Img, built from Molmo3-4B
+and the same amount of DROID platform (Khazatsky et al., 2024) data as MolmoBot-Img (Deshpande
+et al., 2026). We observe that Molmo3Bot-Img surpasses MolmoBot-Img on both MolmoSpaces-Bench (Kim
+et al., 2026) and real-world pick-and-place tasks (Table 8 and Table 9), demonstrating that Molmo3-4B is
+competitive in real-world deployment as well. Training and evaluation details are in Appendix D.12.
+Molmo3 does not regress on general performance compared to Molmo2. Molmo3 shows nearly equal average
+performance on the image QA, video QA, video tracking, and video pointing benchmarks from Molmo2. This
+means the new capabilities in Molmo3 do not come at the expense of general abilities. We do observe a small
+drop in long-video benchmarks due to the lack of a long-context fine-tuning stage and the disallowance of
+bi-directional attention across frames, which were removed to manage compute constraints and could easily
+be re-introduced to the Molmo3 models and training recipe.
+Ablations. Table 10 ablates key design choices. Due to compute constraints, we do ablations on either the
+stage 1 4B model, or on the stage 1 4B model fine-tuned on datasets for single capability. See the captions for
+discussion.
+12

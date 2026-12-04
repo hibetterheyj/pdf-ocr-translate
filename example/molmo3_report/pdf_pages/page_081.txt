@@ -1,0 +1,221 @@
+BURST-VC (Athar et al., 2023)
+Molmo2-VC
+Molmo2-VP
+Model
+Acc.
+Close acc.
+Acc.
+Close acc.
+F1
+Recall
+Precision
+Molmo2
+Molmo2-4B
+61.5
+76.1
+34.3
+56.1
+39.9
+42.7
+39.4
+Molmo2-8B
+60.8
+75.0
+35.5
+53.3
+38.4
+39.3
+38.7
+MolmoPoint
+MolmoPoint-8B
+61.6
+76.9
+35.6
+54.6
+36.2
+35.7
+37.8
+Molmo3
+Molmo3-4B
+62.1
+76.6
+37.3
+59.7
+41.2
+40.6
+42.7
+Molmo3-8B
+62.1
+77.8
+36.8
+56.3
+42.3
+41.6
+43.7
+Table 53
+Video counting and pointing results on BURST-VC and the Molmo2-VC and Molmo2-VP bench-
+marks (Clark et al., 2026b). Close accuracy counts a predicted count as correct if |pred −gt| ≤1 + ⌊0.05 × gt⌋, where
+gt is the ground-truth count. Molmo2 and MolmoPoint numbers are from their papers (Clark et al., 2026b,a). The
+best result is in bold, and the second best is underlined.
+MeViS (Ding et al., 2023) Ref-YT-VOS (Seo et al., 2020) Ref-Davis (Khoreva et al., 2018) ReasonVOS (Bai et al., 2024)
+valid-u
+valid
+valid
+test
+Model
+F1
+HOTA
+F1
+HOTA
+F1
+HOTA
+F1
+HOTA
+Molmo2
+Molmo2-4B
+75.5
+72.4
+80.4
+78.8
+83.1
+81.1
+66.5
+64.0
+Molmo2-8B
+75.9
+72.6
+78.7
+77.3
+81.3
+78.7
+70.8
+68.6
+MolmoPoint
+MolmoPoint-8B
+77.0
+73.8
+81.9
+80.5
+84.1
+82.2
+68.8
+67.0
+Molmo3
+Molmo3-4B
+79.1
+76.6
+80.7
+79.2
+84.3
+81.9
+71.3
+69.6
+Molmo3-8B
+81.4
+78.7
+80.9
+79.5
+83.0
+80.8
+71.2
+69.5
+Table 54 Video tracking results on academic benchmarks. F1 measures whether the predicted points fall inside
+the object masks, and HOTA (Luiten et al., 2021) also accounts for consistent object identities across frames. Molmo2
+and MolmoPoint numbers are from their papers (Clark et al., 2026b,a). The best result is in bold, and the second best
+is underlined.
+Animals
+Person
+Sports
+Dancers
+Misc
+Overall
+Model
+F1
+HOTA
+F1
+HOTA
+F1
+HOTA
+F1
+HOTA
+F1
+HOTA
+F1
+HOTA
+Molmo2
+Molmo2-4B
+83.0
+83.7
+48.3
+47.7
+53.1
+54.3
+64.4
+64.4
+35.1
+31.3
+57.5
+57.6
+Molmo2-8B
+82.0
+83.0
+47.9
+48.0
+53.3
+54.8
+63.9
+63.5
+31.5
+29.7
+57.1
+57.5
+MolmoPoint
+MolmoPoint-8B
+84.4
+85.8
+51.2
+50.9
+56.9
+57.7
+65.6
+64.2
+45.7
+43.1
+60.2
+60.0
+Molmo3
+Molmo3-4B
+85.3
+86.3
+53.8
+53.7
+57.4
+58.6
+65.5
+64.3
+47.0
+45.0
+61.3
+61.3
+Molmo3-8B
+87.2
+88.0
+53.7
+53.7
+57.0
+58.7
+66.0
+64.6
+48.1
+46.0
+61.5
+61.6
+Table 55 Video tracking results on Molmo2-Track (Clark et al., 2026b) by video domain. Overall is computed over
+all samples. Molmo2 and MolmoPoint numbers are from their papers (Clark et al., 2026b,a). The best result is in
+bold, and the second best is underlined.
+Tracking. Molmo3 improves on Molmo2 of the same size on every tracking benchmark. On the academic
+benchmarks (Table 54), Molmo3-8B leads on MeViS with 78.7 HOTA and Molmo3-4B on ReasonVOS with 69.6,
+against 73.8 for MolmoPoint-8B and 68.6 for Molmo2-8B, and Molmo3 is within 1.4 points of MolmoPoint-8B
+on Ref-YT-VOS and Ref-Davis. On Molmo2-Track (Table 55), Molmo3-8B reaches 61.6 HOTA overall, against
+57.5 for Molmo2-8B and 60.0 for MolmoPoint-8B, and leads in every domain.
+81

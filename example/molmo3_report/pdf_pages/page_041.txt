@@ -1,0 +1,70 @@
+Set
+Source labels
+Questions
+Images
+Points
+Aff-HOVA
+object noun, action verb, contact points
+169,720
+62,433
+192,549
+Aff-ReasonAff
+free-form question, part mask
+4,185
+624
+5,630
+Table 21 Molmo3-ObjectAffordance sources (training questions).
+Tier The question states
+Example
+T0
+template: object and affordance verb, not
+the part
+the part of the knife that is used to cut through something
+T1
+object and action in ReasonAff’s style;
+may name the part
+Where on the mug would you grip to lift it?
+T2
+object and function, no part name or verb Which part of the mug keeps your fingers off the hot surface?
+T3
+goal only, object not named
+Where would you hold this to pour?
+T4
+object named, function defined by another
+object
+Where on the mug would the hook on the wall go through?
+Table 22 Cue-removal ladder.
+training split, which has free-form questions and part masks but only 1,800 questions; we add questions on
+the cue-removal ladder and turn the masks into points (Table 21).
+Selection. Merging HOVA-500K records that share an image and an object leaves 487,899 records, and
+removing HANDAL’s official test objects and the 3DOI images from EPIC-KITCHENS test videos leaves
+465,882. Capping the records per frame, the main reduction, leaves 90,805, and coordinate checks leave 90,198,
+each asked about twice. For Aff-ReasonAff, 533 of the 1,226 training images duplicate a ReasonAff test or
+Molmo3-Aff-Eval image and are removed before anything else.
+Point placement. Aff-HOVA reduces each record’s contact samples to their medoid; the samples form a
+single cluster in 87–100% of records, depending on the source, so one point usually summarizes the contact.
+Aff-ReasonAff places one point inside each piece of a part mask, at its most interior pixel, because the mask’s
+centroid falls outside the mask on 23.1% of rows.
+Questions. Questions follow a cue-removal ladder (Table 22). T0 is a templated control that names the
+object and the affordance verb but not the part, and T1 follows ReasonAff’s style; from there each tier states
+fewer cues: T2 drops the part name and verb, T3 the object name, and T4 any direct description of the
+function, which it instead defines through another object in the scene. The harder tiers are built so that
+matching words to labels, a known shortcut in generated benchmarks (Gururangan et al., 2018; Geirhos et al.,
+2020), is not enough. Gemini 3.6 Flash writes the Aff-HOVA questions, with templates for T0, and Gemini
+3.1 Pro writes the Aff-ReasonAff questions, which sit alongside ReasonAff’s own. The writer sees the object
+noun, verb, part name and object class; the trained model sees none of them. Each tier has a list of words its
+questions may not contain, checked mechanically; a question that breaks it is sent back to the writer, and no
+violating question was released. We also cap how often a question opening repeats within a tier, and shorten
+half the Aff-HOVA questions to a bare noun phrase such as “the handle”.
+Checks. GPT-5.1 (OpenAI, 2025) receives each question and, as a judge (Zheng et al., 2023), must pick its
+target among the candidate parts on the image, and questions it fails are dropped. It passes 53.8–61.2%
+of Aff-HOVA questions and 75.6–85.5% of Aff-ReasonAff questions, depending on the tier; the HANDAL
+questions at T4 failed as a group and were dropped. All 5,630 Aff-ReasonAff training points, and every
+Aff-HOVA point from HANDAL, the one HOVA-500K source with masks, lie inside their source mask. Guesses
+that ignore the question, the visual analogue of answering from language priors (Agrawal et al., 2018), rarely
+hit a target: the image center hits 9.8% of Aff-HOVA targets and 21.5% of Aff-ReasonAff targets. We
+compared every evaluation image with every image in the two affordance training sets; after removing the 533
+duplicates above, ReasonAff test and Molmo3-Aff-Eval share no image with them. Because Aff-ReasonAff
+comes from the ReasonAff training split and follows its labeling convention, ReasonAff is an in-distribution
+benchmark for Molmo3; Molmo3-Aff-Eval, whose masks come from Aff-Grasp (Li et al., 2025a), is not.
+41

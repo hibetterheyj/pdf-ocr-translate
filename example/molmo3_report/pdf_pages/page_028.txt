@@ -1,0 +1,42 @@
+W. Yuan, J. Duan, V. Blukis, W. Pumacay, R. Krishna, A. Murali, A. Mousavian, and D. Fox. RoboPoint: A
+Vision-Language Model for Spatial Affordance Prediction in Robotics. In CoRL, 2025.
+Y. Yuan, H. Cui, Y. Chen, Z. Dong, F. Ni, L. Kou, J. Liu, P. Li, Y. Zheng, and J. Hao. From Seeing to Doing: Bridging
+Reasoning and Decision for Robotic Manipulation. In ICLR, 2026b.
+Y. Yuan, Y. Huang, X. Yao, Y. Li, S. Zhang, L. Han, P. Li, J. Sun, W. Jia, Z. Zhang, et al. Embodied-R1.5: Evolving
+Physical Intelligence via Embodied Foundation Models. arXiv preprint arXiv:2606.11324, 2026c.
+X. Yue, Y. Ni, K. Zhang, T. Zheng, R. Liu, G. Zhang, S. Stevens, D. Jiang, W. Ren, Y. Sun, et al. MMMU: A Massive
+Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI. In CVPR, 2024.
+X. Zhan, L. Yang, Y. Zhao, K. Mao, H. Xu, Z. Lin, K. Li, and C. Lu. OAKINK2: A Dataset of Bimanual Hands-Object
+Manipulation in Complex Task Completion. In CVPR, 2024.
+A. Zhang, X. Ji, G. Gao, J. Jiao, C. H. Liu, and Y. Wei. Rethinking MLLM Itself as a Segmenter with a Single
+Segmentation Token. In CVPR, 2026a.
+J. Zhang, Y. Chen, Y. Xu, Z. Huang, J. Mei, C. Chen, Y. Zhou, Y.-J. Yuan, X. Cai, G. Huang, et al. From Flatland
+to Space: Teaching Vision-Language Models to Perceive and Reason in 3D. In NeurIPS Datasets and Benchmarks
+Track, 2025a.
+Y. Zhang, T. Cheng, L. Zhu, R. Hu, L. Liu, H. Liu, L. Ran, X. Chen, W. Liu, and X. Wang. EVF-SAM: Early
+Vision-Language Fusion for Text-Prompted Segment Anything Model. arXiv preprint arXiv:2406.20076, 2024a.
+Y. Zhang, C. Liu, X. Ren, H. Ni, S. Zhang, Z. Ding, J. Hu, H. Shan, Z. Niu, Z. Liu, et al. Pelican-VL 1.0: A Foundation
+Brain Model for Embodied Intelligence. arXiv preprint arXiv:2511.00108, 2025b.
+Z. Zhang, Y. Ma, E. Zhang, and X. Bai. PSALM: Pixelwise SegmentAtion with Large Multi-Modal Model. In ECCV,
+2024b.
+Z. Zhang, Y. Li, S. Ding, Y. Zang, S. Ding, L. Xing, Y. Wang, Q. Zhang, and J. Wang. SetCon: Towards Open-Ended
+Referring Segmentation via Set-Level Concept Prediction. In NeurIPS, 2026b.
+B. Zheng, G. Chen, H. Zhong, Q. Teng, Y. Tan, Z. Liu, W. Wang, J. Liu, J. Yang, H. Jing, J. Wei, W. Su, X. Zhu,
+B. Zheng, and K. Zhang. USB: A Comprehensive and Unified Safety Evaluation Benchmark for Multimodal Large
+Language Models. In ACL, 2026.
+J. Zheng, J. Zhang, J. Li, R. Tang, S. Gao, and Z. Zhou. Structured3D: A Large Photo-realistic Dataset for Structured
+3D Modeling. In ECCV, 2020.
+L. Zheng, W.-L. Chiang, Y. Sheng, S. Zhuang, Z. Wu, Y. Zhuang, Z. Lin, Z. Li, D. Li, E. P. Xing, H. Zhang, J. E.
+Gonzalez, and I. Stoica. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. In NeurIPS Datasets and
+Benchmarks Track, 2023.
+E. Zhou, J. An, C. Chi, Y. Han, S. Rong, C. Zhang, P. Wang, Z. Wang, T. Huang, L. Sheng, et al. RoboRefer: Towards
+Spatial Referring with Reasoning in Vision-Language Models for Robotics. In NeurIPS, 2025a.
+J. Zhou, Y. Shu, B. Zhao, B. Wu, Z. Liang, S. Xiao, M. Qin, X. Yang, Y. Xiong, B. Zhang, et al. MLVU: Benchmarking
+Multi-task Long Video Understanding. In CVPR, 2025b.
+Y. Zhou, C. Barnes, J. Lu, J. Yang, and H. Li. On the Continuity of Rotation Representations in Neural Networks. In
+CVPR, 2019.
+Y. Zhou, T. Zhang, D. Gong, Y. Wu, Y. Tian, H. Wang, H. Yuan, J. Wang, L. Qi, H. Fei, S. Ji, A. Wang, Z. Wang,
+Y. Wang, C. Chen, and X. Li. SAMTok: Representing Any Mask with Two Words. In CVPR, 2026.
+D. Zhukov, J.-B. Alayrac, R. G. Cinbis, D. Fouhey, I. Laptev, and J. Sivic. Cross-task Weakly Supervised Learning
+from Instructional Videos. In CVPR, 2019.
+28

@@ -1,0 +1,124 @@
+\subsection{A.5 DoPoints}\label{a.5-dopoints}
+
+一个 DoPoints 回答是一份以图像为依据、按顺序排列的操作指南：步骤提到的每个部件都有一个点，每个点都带有一种运动（按住、平面内箭头、按入或拉出）。数据分两部分，经历相同的处理阶段：物体指南在生成图像上说明如何使用一个物体，任务指南在真实视频帧上说明如何在场景中完成一件事。模型起草步骤，人几乎放置每一个点；两部分的主要差别在于图像从何而来，以及真实场景需要多少清理（表 19）。
+
+图像。对于物体，我们从 LVIS（Gupta et al., 2019）、OpenImages（Kuznetsova et al., 2020）、一个物体分类体系和家居清单中提取了 674 个候选物体名，审阅者保留了其中 510 个人们通常需要操作说明的物体。我们收集了这些物体的 1,776 张参考照片（每个物体中位数 3 张）；它们只在生成时充当视觉参考，训练数据中不出现任何参考照片。取而代之，Gemini 3 Pro（Google DeepMind, 2026e）为每个物体写 8 到 10 个状态和 30 个场景，Gemini 3 Pro Image（Google DeepMind, 2025）把几张参考照片和这份方案变成每个物体 50 张渲染图：12 张影棚灯光下的商业风格，26 张休闲风格和 12 张噪点图，处于五种光照条件之一。27,885 张渲染图中，25,497 张通过审核并进入标注。对于任务，Gemini 3.6 Flash（Google DeepMind, 2026c）从 Ego4D（Grauman et al., 2022，第一人称视角）和 Action100M（Chen et al., 2026a，多为第三人称 how-to 视频）中选帧，在 200 个活动类别（如烹饪、手工艺和维修）间保持均衡。去除近重复帧以及第二轮复核拒收的帧后，27,789 帧进入标注。
+
+
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/29523b44e24c69bfd2dbea19d87b399e63afeadbacbd20641c66a1bb7136c2a6.jpg}}
+\caption{DoPoints 采集工具。上：物体。下：任务。标注员看到图像、目标和起草的步骤，并为每个步骤放置标记：一个点表示点，一个点加箭头表示点和方向，一个带圈的叉表示按入，一个虚线圆圈表示拉出。任务工具是物体工具的分支，会把选中步骤的框加阴影作为提示。工具栏和页脚已裁掉。}
+\label{fig:5}
+\end{figure}
+
+
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3f7b292b0b5a028e46db047bab26172ed4c6adb293e1fbc37859eb74b6b010f3.jpg}}
+\caption{DoPoints 审核工具。审核人接受、丢弃、退回或修正每条记录，并给每个标注员打标签；任务部分使用同一页面，只是画出步骤框。标注员 ID 已匿名化。}
+\label{fig:6}
+\end{figure}
+
+步骤。对每张图像，模型起草一个目标和有序步骤，并给每个步骤指定所需的标记种类：一个点、点和方向、按入、拉出，或同时多个标记（例如每只手一个）。对于物体，Gemini 2.5 Pro（Comanici et al., 2025）写草稿，另一次调用记录步骤是否必须按顺序执行（81\% 必须）。对于任务，Gemini 3.6 Flash 写草稿，另一次调用接受、修订或丢弃。每个任务步骤还会得到一个框，围住其作用区域，由两次独立绘制合并而来；对于移动类步骤，框覆盖目的地；4,604 个框无法确定的帧被丢弃。
+
+标注。在 Prolific（Palan and Schitter, 2018）招募的标注员在同一个网页工具里标注两部分（图 5）：点击放置一个点，再次点击确定箭头指向，按键标记按入或拉出。标注员可以编辑、重排、添加或删除起草的步骤，每张图像由一名标注员标注。他们需通过一个含 4 张图像、10 条指令的筛选任务，报酬为每 10 张图像的物体会话 \$8.05--\$9.00，约每小时 \$20。任务工具是同类界面，会把选中步骤的框加阴影作为提示。
+
+审核。每次提交先通过结构检查，确认每个步骤的标记与其种类和数量匹配，不匹配则退回标注员。VLM 判官（Zheng et al., 2023）（Gemini 3.1 Pro（Google DeepMind, 2026a），因其与人的一致性而被选中）随后查看画有标记的图像和步骤文本，并接受、修正、退回重标或丢弃。当编辑或删除一条指令足以让标注员的标签可接受时，采用修正。当图像的步骤无法有意义地标注时丢弃该图像，例如物理上不合理的渲染，或目标所需的目标物体在帧中不可见的帧。提交经常被判官退回的标注员被剔除，判官和自动修正无法解决的问题由人工在审核工具中裁定（图 6）。审核期间，有缺陷的步骤被删除或重新编号，错误的步骤通过选择性调整部分正确的答案重新标注。我们通过在 477 份提交上比较候选者来选择判官，人工对其接受项的一致率超过 94\%。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\caption{按类型划分的 DoPoints 多项选择题。}\label{tab:20}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{4}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+问题类型 & 训练 & 留出 & 总计 \\
+\hline
+一般物体问题 & 1,768 & 158 & 1,926 \\
+\hline
+跨视角对应 & 346 & 48 & 394 \\
+\hline
+时序证据与进度 & 179 & 26 & 205 \\
+\hline
+轨迹解释与选择 & 174 & 21 & 195 \\
+\hline
+导航与透视 & 151 & 34 & 185 \\
+\hline
+局部运动对齐 & 153 & 12 & 165 \\
+\hline
+跨视角可见性与补全 & 96 & 15 & 111 \\
+\hline
+相对空间关系 & 79 & 26 & 105 \\
+\hline
+总计 & 2,946 & 340 & 3,286 \\
+\hline
+\end{longtable}
+}
+
+清理。在两部分的处理中，箭头都无法表示部件绕自身轴旋转（如旋钮），因此 Gemini 3.8 Flash 把这类箭头改为点，由编程 agent 和人工裁定不明确的情况，删除了 6.9\% 的箭头。对于物体，有一轮检查将点名左侧或右侧的步骤与图像核对，经人工复核修订了 655 个步骤。对于任务，场景需要额外清理。标注员常为「把 X 转移到 Y」画单个箭头，因此我们把这类移动拆成一个抓取步骤和一个放置步骤。我们修复与标签不符的框，只有新框包含该步骤的全部点时才能保留，并复核点落在手上或落在遮挡目标的物体上的步骤。没有明确方向的放置或工具使用步骤，改为目的地上一个按住点。
+
+指南。最后，GPT-6 Astra 在能看到点的情况下改写每份指南：一个标题和每个步骤一句话，每个部件是带字母的占位符（如 \{A: handle\}），绑定到一个点。因此措辞可以变化，而点仍留在标注员放置的位置；对于任务，改写保留标注员的动词，不自行添加方向词。物体训练集有 23,711 张渲染图，任务训练集有来自 15,173 个视频的 23,328 帧（约三分之二来自 Action100M），共 61,596 个步骤。
+
+配比。Stage 2 对两部分各抽取 12 个 epoch，物体 284,532 次、任务 279,936 次。合计 564,468 次抽取，占 stage-2 抽取的 1.39\%，位于 3.2\% 的 Affordance 组内（表 1）。
+
+多项选择题。为覆盖仅靠点无法教会的推理，如夹爪对齐、跨视角对应和任务进度，GPT-6 Astra 在 DoPoints 图像上编写 3,286 道四选一问题：物体渲染图上的 1,926 道一般问题，以及七个定向类别中的 1,360 道。多图问题只有在另一次不带答案键的 GPT-6 Astra 运行在原始选项顺序和打乱选项顺序下给出相同答案时才保留。340 道留作评测；表 20 按类型给出数量，图 7 展示问题的构建方式。
+
+
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8f92e6d23492ca29e43fcf9d0735c93e9effcfb103245ead5dfe11db1aeeaccc.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  DoPoints 标注
+\end{enumerate}
+
+目标：操作剪刀裁剪材料。A、B：手指环；C、D：闭合的刀刃。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/38132165d026d0efc501ad626250311f92a40ef0a2868c7bdce96ed186cc4e1a.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  候选标记
+\end{enumerate}
+
+4 个原始标记和 11 个提议的点、箭头、区域和线条。
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/26ca61c2fe5d5bfb1bd46af13321c36e6d1e8e2d54211d37a812aa0c2e118d49.jpg}}
+\caption{DoPoints 多项选择题。(a) 一张带有其点和方向标注的 DoPoints 物体图像。(b) 候选标记：原始标注加上 GPT-6 Astra 提议的点、箭头、区域和线条。(c) 在候选标记的一个子集上写的问题，渲染在图像上。(d) 关于同一任务视频两帧的多图问题。正确答案加粗。}
+\label{fig:7}
+\end{figure}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  生成的问题
+\end{enumerate}
+
+哪一对在开口两侧相互指向，表示一个向内闭合的提议？选项：3 和 4 / 1 和 4 / 1 和 2 / 3 和 2
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/974b4a642fd8209bd361b9fe55d732b1aa54bc54efae414568a3dbc8e600f9c4.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  多图问题（跨视角对应）
+\end{enumerate}
+
+图像 2 中哪个带标签的点与图像 1 中的点 1 是同一物理点？选项：C / B / A / D

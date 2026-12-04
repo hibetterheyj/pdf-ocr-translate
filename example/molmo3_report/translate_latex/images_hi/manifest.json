@@ -1,0 +1,205 @@
+{
+  "fig01": {
+    "pdf_page": 2,
+    "clip_pt": [
+      64.5,
+      55.0,
+      548.5,
+      339.1
+    ],
+    "png": "fig01.png",
+    "size": [
+      2631,
+      1531
+    ],
+    "caption_head": "Figure 1 Molmo3 unifies 3D and grounding skills, from low-le"
+  },
+  "fig02": {
+    "pdf_page": 3,
+    "clip_pt": [
+      64.9,
+      56.5,
+      547.1,
+      380.0
+    ],
+    "png": "fig02.png",
+    "size": [
+      2638,
+      1759
+    ],
+    "caption_head": "Figure 2 Data pipelines and capabilities in Molmo3. We build"
+  },
+  "fig04": {
+    "pdf_page": 7,
+    "clip_pt": [
+      64.9,
+      57.8,
+      546.9,
+      262.4
+    ],
+    "png": "fig04.png",
+    "size": [
+      2609,
+      1077
+    ],
+    "caption_head": "Figure 4 Segmentation in Molmo3. Keys are built for image lo"
+  },
+  "fig05": {
+    "pdf_page": 37,
+    "clip_pt": [
+      71.5,
+      63.5,
+      540.5,
+      665.6
+    ],
+    "png": "fig05.jpg",
+    "size": [
+      2564,
+      3314
+    ],
+    "caption_head": "Figure 5 DoPoints collection tools. Top: objects. Bottom: ta",
+    "note": "converted to JPEG q85 (photo content) for size"
+  },
+  "fig06": {
+    "pdf_page": 38,
+    "clip_pt": [
+      64.9,
+      57.8,
+      547.1,
+      295.1
+    ],
+    "png": "fig06.jpg",
+    "size": [
+      2638,
+      1288
+    ],
+    "caption_head": "Figure 6 DoPoints review tool. A person accepts, discards, s",
+    "note": "converted to JPEG q85 (photo content) for size"
+  },
+  "fig07": {
+    "pdf_page": 40,
+    "clip_pt": [
+      64.9,
+      57.8,
+      547.1,
+      353.4
+    ],
+    "png": "fig07.jpg",
+    "size": [
+      2485,
+      1558
+    ],
+    "caption_head": "Figure 7 DoPoints multiple-choice questions. (a) A DoPoints ",
+    "note": "converted to JPEG q85 (photo content) for size"
+  },
+  "fig08": {
+    "pdf_page": 51,
+    "clip_pt": [
+      60,
+      58,
+      552,
+      232
+    ],
+    "png": "fig08.png",
+    "size": [
+      2734,
+      967
+    ],
+    "caption_head": "Figure 8 Grounding output format. Every grounding output is ",
+    "note": "re-rendered manually: renderer ink-box heuristic clipped a fragment"
+  },
+  "fig09": {
+    "pdf_page": 67,
+    "clip_pt": [
+      64.9,
+      57.8,
+      547.1,
+      347.1
+    ],
+    "png": "fig09.jpg",
+    "size": [
+      2638,
+      1576
+    ],
+    "caption_head": "Figure 9 DoPoints-Eval mask tool. For each step, the worker ",
+    "note": "converted to JPEG q85 (photo content) for size"
+  },
+  "fig10": {
+    "pdf_page": 72,
+    "clip_pt": [
+      170.7,
+      397.2,
+      441.4,
+      582.3
+    ],
+    "png": "fig10.png",
+    "size": [
+      1419,
+      948
+    ],
+    "caption_head": "Figure 10 F1 as IoU threshold changes. Molmo3 is slightly ah"
+  },
+  "fig11": {
+    "pdf_page": 92,
+    "clip_pt": [
+      69.6,
+      139.1,
+      542.2,
+      593.8
+    ],
+    "png": "fig11.jpg",
+    "size": [
+      2584,
+      2465
+    ],
+    "caption_head": "Figure 11 Qualitative examples: low-level 3D understanding. ",
+    "note": "converted to JPEG q85 (photo content) for size"
+  },
+  "fig12": {
+    "pdf_page": 93,
+    "clip_pt": [
+      69.6,
+      103.3,
+      542.2,
+      651.6
+    ],
+    "png": "fig12.jpg",
+    "size": [
+      2585,
+      2985
+    ],
+    "caption_head": "Figure 12 Qualitative examples: mid-level grounding. Masks a",
+    "note": "converted to JPEG q85 (photo content) for size"
+  },
+  "fig13": {
+    "pdf_page": 94,
+    "clip_pt": [
+      69.6,
+      92.5,
+      542.2,
+      662.4
+    ],
+    "png": "fig13.jpg",
+    "size": [
+      2585,
+      3105
+    ],
+    "caption_head": "Figure 13 Qualitative examples: high-level reasoning. Number",
+    "note": "converted to JPEG q85 (photo content) for size"
+  },
+  "fig03": {
+    "pdf_page": 4,
+    "clip_pt": [
+      58,
+      54,
+      552,
+      209.6
+    ],
+    "png": "fig03.png",
+    "size": [
+      2745,
+      865
+    ],
+    "note": "rendered manually: full-page radar chart the renderer missed"
+  }
+}

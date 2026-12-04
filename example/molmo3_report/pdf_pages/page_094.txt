@@ -1,0 +1,107 @@
+Affordance
+AFF, ReasonAFF,
+HANDAL
+Which part of this utensil would you use to slice
+the piece of bread on the board?
+<points coords=" pt 1 stop ">Which part of this
+utensil would you use…</points>
+AFF
+the part of the mug that is held in the hand
+while the object is used
+<points coords=" pt 1 stop ">the part of the
+mug that is held in the…</points>
+HANDAL
+I want to snip the bandage shown here — which
+region of this tool does the actual work?
+<points coords=" pt 1 stop ">I want to snip the
+bandage shown here —…</points>
+AFF
+DoPoints
+DoPoints-Eval
+Embodied
+Embodied
+benchmarks
+Point to left gripper.
+<points coords=" pt 1 stop ">left
+gripper</points>
+PIO
+Estimate the real-world distances between
+objects in this image. Which object is closer to
+the refrigerator (highlighted by a red box), the
+door (highlighted by a blue box) or the pillow
+(highlighted …
+(A) door
+GT: (A)
+CV-Bench
+i need to go to tallahassee, which direction
+should i turn?
+Only return the correct answer option.
+A. right
+B. left
+A. right
+SAT
+Spatial
+Spatial benchmarks
+Which stands higher in the image, the monitor
+or the laptop ?
+the monitor stands higher.
+GT: the monitor stands higher.
+MSMU-Bench
+Question: Is the refrigerator on the right side of
+the picture Please answer yes or no.
+Options:
+A: yes
+B: no
+B
+SITE
+Question: Can you describe the position of the
+sink relative to the towel?
+Choices: A. above
+B. front-left
+C. front-up
+D. front-right
+Reply only to the corresponding option.
+Answer:
+ViewSpatial
+How do I use this reamer to enlarge or deburr a
+hole?
+T-handle reamer
+Goal: Enlarge or deburr a hole with the reamer.
+1. Grip the 1 T-handle on the viewer's left and
+the 1 T-handle on the viewer's right together.
+2. 
+Push the 2 reaming bit tip straight down
+into the hole.
+3. Turn the 3 upper shaft clockwise to cut and
+enlarge or smooth the hole.
+DoPoints-Eval (object)
+How do I retrieve the folding ruler from the
+bucket?
+Retrieving the folding ruler
+Goal: Retrieve the folding ruler from the bucket.
+1. Place the metal rod onto the 1 support
+platform.
+2. Grasp the 2 folding ruler inside the bucket.
+3. 
+Lift the 3 folding ruler out of the bucket.
+DoPoints-Eval (task)
+How do I put reading materials in this rack and
+carry it?
+Black metal magazine rack
+Goal: Store and carry reading materials in the
+rack.
+1. 
+Lower reading materials down into the 1
+storage slot.
+2. 
+Grip the 2 handle on the viewer's left and
+the 2 handle on the viewer's right, then lift both
+straight up together to carry the rack.
+DoPoints-Eval (object)
+B. front-left
+GT: B
+GT: B
+GT: A
+Figure 13 Qualitative examples: high-level reasoning. Numbered badges link each DoPoints step to its point in the
+image; blue arrows and ⊗/⊙show the predicted motion.
+94

@@ -1,0 +1,48 @@
+F. Sener, D. Chatterjee, D. Shelepov, K. He, D. Singhania, R. Wang, and A. Yao. Assembly101: A Large-Scale
+Multi-View Video Dataset for Understanding Procedural Activities. In CVPR, 2022.
+S. Seo, J.-Y. Lee, and B. Han. URVOS: Unified Referring Video Object Segmentation Network with a Large-Scale
+Benchmark. In ECCV, 2020.
+P. Sermanet, T. Ding, J. Zhao, F. Xia, D. Dwibedi, K. Gopalakrishnan, C. Chan, G. Dulac-Arnold, S. Maddineni,
+N. J. Joshi, et al. RoboVQA: Multimodal Long-Horizon Reasoning for Robotics. In ICRA, 2024.
+N. Shazeer. GLU Variants Improve Transformer. arXiv preprint arXiv:2002.05202, 2020.
+N. Silberman, D. Hoiem, P. Kohli, and R. Fergus. Indoor Segmentation and Support Inference from RGBD Images. In
+ECCV, 2012.
+A. Singh, V. Natarajan, M. Shah, Y. Jiang, X. Chen, D. Batra, D. Parikh, and M. Rohrbach. Towards VQA Models
+That Can Read. In CVPR, 2019.
+C. H. Song, V. Blukis, J. Tremblay, S. Tyree, Y. Su, and S. Birchfield. RoboSpatial: Teaching Spatial Understanding
+to 2D and 3D Vision-Language Models for Robotics. In CVPR, 2025.
+S. Song, S. P. Lichtenberg, and J. Xiao. SUN RGB-D: A RGB-D Scene Understanding Benchmark Suite. In CVPR,
+2015.
+Y. Song, E. Byrne, T. Nagarajan, H. Wang, M. Martin, and L. Torresani. Ego4D Goal-Step: Toward Hierarchical
+Understanding of Procedural Activities. In NeurIPS Datasets and Benchmarks Track, 2023.
+J. Su, M. Ahmed, Y. Lu, S. Pan, W. Bo, and Y. Liu. RoFormer: Enhanced Transformer with Rotary Position
+Embedding. Neurocomputing, 2024.
+A. Suglia, C. Greco, K. Baker, J. L. Part, I. Papaioannou, A. Eshghi, I. Konstas, and O. Lemon. AlanaVLM: A
+Multimodal Embodied AI Foundation Model for Egocentric Video Understanding. In Findings of EMNLP, 2024.
+J. Sun, Z. Shen, Y. Wang, H. Bao, and X. Zhou. LoFTR: Detector-Free Local Feature Matching with Transformers. In
+CVPR, 2021.
+P. Sun, H. Kretzschmar, X. Dotiwalla, A. Chouard, V. Patnaik, P. Tsui, J. Guo, Y. Zhou, Y. Chai, B. Caine, et al.
+Scalability in Perception for Autonomous Driving: Waymo Open Dataset. In CVPR, 2020.
+H. Tan, E. Zhou, Z. Li, Y. Xu, Y. Ji, X. Chen, C. Chi, P. Wang, H. Jia, Y. Ao, et al. RoboBrain 2.5: Depth in Sight,
+Time in Mind. arXiv preprint arXiv:2601.14352, 2026.
+Y. Tang, D. Ding, Y. Rao, Y. Zheng, D. Zhang, L. Zhao, J. Lu, and J. Zhou. COIN: A Large-scale Dataset for
+Comprehensive Instructional Video Analysis. In CVPR, 2019.
+S. Tao, F. Xiang, A. Shukla, Y. Qin, X. Hinrichsen, X. Yuan, C. Bao, X. Lin, Y. Liu, T.-k. Chan, et al. ManiSkill3:
+GPU Parallelized Robotics Simulation and Rendering for Generalizable Embodied AI. In RSS, 2025.
+G. Team, S. E. Abd, V. Aggarwal, R. Algayres, A. Andreev, O. Bachem, I. Ballantyne, C. Brick, V. Cărbune,
+M. Casbon, et al. Gemma 4 Technical Report. arXiv preprint arXiv:2607.02770, 2026.
+G. R. Team, S. Abeyruwan, J. Ainslie, J.-B. Alayrac, M. G. Arenas, T. Armstrong, A. Balakrishna, R. Baruch,
+M. Bauza, M. Blokzijl, et al. Gemini Robotics: Bringing AI into the Physical World. arXiv preprint arXiv:2503.20020,
+2025.
+J. Tirado-Garín and J. Civera. AnyCalib: On-Manifold Learning for Model-Agnostic Single-View Camera Calibration.
+In ICCV, 2025.
+S. Tong, E. Brown, P. Wu, S. Woo, M. Middepogu, S. C. Akula, J. Yang, S. Yang, A. Iyer, X. Pan, et al. Cambrian-1:
+A Fully Open, Vision-Centric Exploration of Multimodal LLMs. In NeurIPS, 2024.
+M. Tschannen, A. Gritsenko, X. Wang, M. F. Naeem, I. Alabdulmohsin, N. Parthasarathy, T. Evans, L. Beyer, Y. Xia,
+B. Mustafa, et al. SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding,
+Localization, and Dense Features. arXiv preprint arXiv:2502.14786, 2025.
+J. Tung, G. Chou, R. Cai, G. Yang, K. Zhang, G. Wetzstein, B. Hariharan, and N. Snavely. MegaScenes: Scene-Level
+View Synthesis at Scale. In ECCV, 2024.
+I. Vasiljevic, N. Kolkin, S. Zhang, R. Luo, H. Wang, F. Z. Dai, A. F. Daniele, M. Mostajabi, S. Basart, M. R. Walter,
+et al. DIODE: A Dense Indoor and Outdoor DEpth Dataset. arXiv preprint arXiv:1908.00463, 2019.
+25

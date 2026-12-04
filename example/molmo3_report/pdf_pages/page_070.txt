@@ -1,0 +1,52 @@
+API models and open-weight VLMs, and with single-image calibration methods: Perceptual (Hold-Geoffroy
+et al., 2023), UniDepth (Piccinelli et al., 2024), GeoCalib (Veicht et al., 2024), DiffCalib (He et al., 2025b)
+and AnyCalib.
+Results. Molmo3 is the most accurate VLM on both test sets. On MegaDepth, Molmo3-4B has a median
+vertical error of 2.2◦, against 3.4◦for Claude Fable 5.2, the best frontier model. It also beats every specialist:
+AnyCalib, the strongest of them, has a median error of 3.1◦and an AUC@10◦of 59.1, against 69.4 for
+Molmo3-4B. On Stanford2D3D, Molmo3-4B has a median vertical error of 3.7◦, against 6.6◦for GPT-6 Astra,
+but trails GeoCalib (3.2◦) and AnyCalib (2.6◦). Unlike most of Molmo3’s tasks, which ask about image
+content, this task asks about the camera that formed the image. Our training data also removes the correlation
+between field of view and content, so content cues learned from other tasks do not help. In addition, its
+training images, many of them tilted views rendered from panoramas, differ from most of Molmo3’s other
+images. We therefore give the task a large share in both stages: 21% of stage-1 examples (four passes over the
+data) and 3.9% of stage-2 examples (about 2.3 passes).
+D.7
+Pointing
+Benchmarks. We evaluate pointing on SACo/Gold from SAM 3 (Carion et al., 2026) and on PixMoPoints-
+Eval2. PixMoPoints-Eval2 expands PixMoPoints-Eval (Clark et al., 2026b) to 1,215 queries with ground-truth
+masks, which we manually annotated for randomly selected examples from the PixMo-Points validation split
+using a SAM 3-based annotation tool1. To make evaluating many VLMs feasible, we subsample SACo/Gold
+to at most 2,000 positive and 3,000 negative queries per subset, for a total of 34,526 queries on 11,133 images.
+The two benchmarks test different skills: SACo/Gold contains only short object-attribute queries and most of
+its queries have no target (64% of the queries we evaluate on), while PixMoPoints-Eval2 has more complex
+expressions and few absent queries (12%).
+Metric. Following Molmo2 (Clark et al., 2026b), a predicted point is correct if it lies inside a ground-truth mask.
+We match predicted points to masks with bipartite matching, compute precision and recall from the number
+of matched masks, and take their harmonic mean as the query’s F1. A query with no ground-truth masks
+scores 1 if the model returns no points and 0 otherwise, and we report the mean F1 over queries. SACo/Gold
+has three annotators per query; following SAM 3, each prediction is scored against every annotation and
+the best score is kept. Because subsampling changes the ratio of present to absent queries, each SACo/Gold
+query is weighted by the inverse of its sampling rate when computing the overall average so that it reflects
+the benchmark’s original class balance. Following the SACo/Gold evaluation protocol, we compute this for
+each subset and average over all subsets.
+Baselines. VLMs are prompted for a JSON list of points with coordinates normalized to 0–1000 and decoded
+with temperature 0, which we found to be a good format for all models. API models use high reasoning effort,
+and open-weight models that support thinking are evaluated both with and without it. We also evaluate
+SAM 3 as a pointing model by converting each output mask to its centroid, snapped to the nearest mask
+pixel when the centroid falls outside the mask. SAM 3 can only signal that a target is absent through its
+score threshold, so we use 0.5 on SACo/Gold, where its F1 peaks, and 0.3 on PixMoPoints-Eval2, where most
+targets are present.
+Results.
+Molmo3 is the strongest open VLM on both benchmarks, including models several times its
+size. Among API models, it is behind only Gemini 4 Argon on PixMoPoints-Eval2, and behind Gemini
+4 Argon, Gemini 3.8 Flash and Claude Fable 5.2 on SACo/Gold, where Claude Opus 5.5 is also ahead of
+Molmo3-4B. Molmo3 is behind SAM 3 on SACo/Gold due to its worse absent accuracy, but is far ahead on
+PixMoPoints-Eval2 since SAM 3 does not support complex expressions.
+Oracle calibration. Table 42 also reports Molmo3 with an oracle-calibrated confidence threshold. Using
+Molmo3’s grounding confidence (Section 3), we force the model to produce at least one output per query and
+record its confidence. We then select a single threshold per benchmark, shared across all SACo/Gold subsets,
+that maximizes F1, and discard the outputs of queries whose confidence is below it. Because the threshold is
+selected on the evaluation set, these numbers are an upper bound. Calibration puts Molmo3 ahead of every
+1https://roboflow.com
+70

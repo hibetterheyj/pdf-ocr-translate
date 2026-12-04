@@ -1,0 +1,49 @@
+Author Contributions
+Chris Dongjoo Kim led the project and its 3D data efforts, along with the surface-normal pointing, multi-view
+pointing, DoPoints, and object affordances capabilities. He also led model training and worked on training
+infrastructure and pipeline optimization. Beyond this, he served as a technical mentor and contributor to
+Molmo3-SR, Molmo3-ER, and robotics applications.
+Sangho Lee co-led the project with Chris Dongjoo Kim, together setting the capabilities and scope of the
+model. He led the depth and camera intrinsics work, and developed the validity flag that lets the model
+abstain on points without valid geometry. He also built the evaluation harness for baselines on the general and
+3D benchmarks, contributed to the curation of the DoPoints data, and helped build the training infrastructure.
+Christopher Clark led model architecture, developed the segmentation, 3D detection capabilities, and 2D-to-3D
+data augmentation approach, worked on the core training infrastructure, and helped optimize the overall
+training pipeline. He advised and helped direct the overall project direction.
+Heeseung Yun built Molmo3-SR, the spatial reasoning data, from 3D scene parsing and question generation
+to condensation, and set up its benchmarks and ablations. He also curated the task split of DoPoints and
+contributed to the rest of DoPoints, object affordances, and embodied reasoning.
+Jaehyeon Son led the effort to develop embodied reasoning capability, defining its scope, selecting the
+benchmarks, and curating Molmo3-ER. He also played a key role in building the evaluation harness for
+baselines and contributed to robotics applications.
+Suhwan Choi led the controlled backbone comparison for vision-language-action models. He also contributed
+to the curation of Molmo3-ER and built the DoPoints multiple-choice questions.
+Yeonseok Jung led the verification and refinement of the DoPoints object and task data, evaluated baseline
+models on DoPoints, and contributed to the training and evaluation data for object affordances.
+Taira Anderson managed the project.
+Sangkyu Lee led the application of real-world robotic manipulation, including its architecture, implementation,
+training, and deployment. He also helped to curate planning and failure detection datasets for Molmo3-ER.
+Weikai Huang set up the initial 3D detection data pipeline and training experiments and helped develop the
+anchor-point 3D box output.
+Savya Khosla developed depth-as-input capability, enabling the model to use depth for tasks requiring 3D
+understanding while ignoring it when unnecessary. He also contributed to positional encoding (3D RoPE and
+absolute positional embeddings for subpatches).
+Yue Yang proposed the code-to-image pipeline for synthetic OCR and discussed the novel pointing capabilities
+in the early stages of the project.
+Vincent Shao used MolmoSpaces to generate synthetic training data for multi-view pointing, depth estimation,
+and surface-normal estimation.
+Jaemin Cho contributed to developing the 3D trajectory planning datasets and training pipeline.
+Rohun Tripathi led the application of Molmo3 as a high-level robotic task planner, including its implementation
+and training, and contributed to discussions on a Molmo3-based low-level manipulation model.
+Jae Sung Park contributed to building multi-view pointing data using MolmoSpaces and to research discussions
+throughout the project.
+Winson Han designed and advised on figures for this report.
+Zsolt Kira, Gunhee Kim, Ranjay Krishna and Noah A. Smith gave high-level guidance on research direction.
+Acknowledgements
+This work would not be possible without the support of our colleagues at Ai2.
+• We thank David Albright, Kristin Cha, David Everhart, Stephen Kelman, Crystal Nam, Ronak Shah,
+Will Smith, Amarsh Vutukuri and Kyle Wiggers for their important work for the Molmo3 public release.
+• We thank the many colleagues on the Ai2 Open Ecosystem team who provided advice and feedback on
+our work, including Iz Beltagy, Pradeep Dasigi, Allyson Ettinger, Malia Morgon, Martaan Step, and
+Peter Sushko.
+14

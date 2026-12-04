@@ -1,0 +1,217 @@
+Model
+PixMoPoints-Eval2
+SACo/Gold
+All
+Low
+Med
+High
+Absent
+API models
+GPT-6 Astra
+83.4
+73.0
+89.7
+80.0
+74.5
+66.9
+Gemini 4 Argon
+89.0
+94.7
+92.5
+85.3
+82.2
+95.6
+Gemini 3.8 Flash
+82.7
+87.8
+87.2
+78.9
+73.5
+88.0
+Claude Fable 5.2
+83.2
+87.7
+90.6
+81.4
+74.1
+87.2
+Claude Opus 5.5
+82.6
+85.6
+88.9
+80.5
+71.6
+84.5
+Specialist
+SAM 3
+57.6
+92.9
+79.2
+75.9
+76.2
+95.9
+Open-weight models
+Qwen3.8-27B
+69.8
+74.4
+79.6
+67.1
+58.6
+73.4
+Qwen3.8-27B (think)
+66.5
+67.8
+72.0
+71.2
+67.8
+65.5
+Qwen3.5-9B
+61.8
+74.9
+78.4
+66.3
+59.6
+73.8
+Qwen3.5-9B (think)
+48.3
+57.2
+48.5
+38.4
+30.8
+60.0
+Qwen3.5-4B
+58.6
+71.7
+76.5
+62.4
+53.0
+70.7
+Qwen3.5-4B (think)
+46.0
+60.4
+67.5
+55.4
+41.9
+58.6
+Qwen3-VL-8B Instruct
+54.8
+73.8
+69.2
+52.5
+42.5
+77.4
+Qwen3-VL-4B Instruct
+63.8
+67.1
+76.2
+57.7
+45.4
+66.3
+Gemma 4 26B A4B
+59.7
+82.6
+78.3
+64.4
+58.4
+85.4
+Gemma 4 26B A4B (think)
+62.0
+84.6
+80.2
+66.3
+57.5
+87.5
+Gemma 4 12B
+55.7
+67.8
+76.2
+64.3
+55.0
+66.5
+Gemma 4 12B (think)
+58.9
+75.6
+78.4
+65.0
+52.5
+76.2
+Fully-Open
+Nemotron Omni 30B-A3B
+54.0
+59.2
+76.6
+48.7
+33.3
+56.3
+Nemotron Omni 30B-A3B (think)
+48.5
+52.8
+69.2
+54.0
+42.5
+50.0
+Molmo2 4B
+82.0
+55.6
+86.3
+75.7
+68.3
+46.9
+Molmo2 8B
+83.1
+59.5
+86.7
+76.5
+68.7
+51.4
+MolmoPoint 8B
+85.1
+57.0
+87.0
+70.7
+65.2
+48.9
+Molmo3
+Molmo3-4B
+86.4
+85.5
+89.8
+80.6
+76.4
+84.6
+Molmo3-8B
+86.8
+87.0
+89.9
+80.8
+76.8
+86.5
+Molmo3 + Oracle Calibration
+Molmo3-4B (calibrated)
+86.9
+93.4
+81.3
+71.6
+68.1
+97.6
+Molmo3-8B (calibrated)
+87.6
+93.6
+81.3
+72.1
+66.5
+97.9
+Table 42 Pointing results (F1). Absent, Low, Med and High are scores on queries with 0, 1–3, 4–9, 10+ ground
+truth masks, taking the max across all annotators. Only All is weighted by inverse subsampling rate. Open-weight
+models are shown without thinking unless marked (think). Bold: best open-weight model.
+model except Gemini 4 Argon on SACo/Gold (93.4 and 93.6 vs. 94.7), by trading lower F1 on queries with
+targets for much higher absent accuracy (97.6 and 97.9).
+D.8
+Segmentation
+We evaluate segmentation on SACo/Gold and PixMoPoints-Eval2 just as with pointing, including sub-sampling
+SACo/Gold in the same way, and through a fine-tuning experiment on RefCOCO.
+We include more detailed results in Table 43. As with pointing, we include results with oracle calibration,
+which significantly improves cgF1 due to better presence/absence scores but, on SACo/Gold, lowers pmF1
+and mIoU-pos due to more refusals on examples with positive ground-truth annotations.
+SACo/Gold IoU threshold. In addition to Table 6, we show how the F1 score varies as the IoU threshold
+71

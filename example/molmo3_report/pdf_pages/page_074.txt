@@ -1,0 +1,253 @@
+val
+testA
+testB
+Method
+Backbone / LLM
+cIoU
+gIoU
+N-acc
+cIoU
+gIoU
+N-acc
+cIoU
+gIoU
+N-acc
+Specialist models
+ReLA (Liu et al., 2023b)
+Swin-B
+62.4
+63.6
+56.4
+69.3
+70.0
+59.0
+59.9
+61.0
+58.4
+CoHD (Luo et al., 2024)
+Swin-B
+65.2
+68.4
+63.7
+71.9
+72.7
+64.0
+62.6
+63.6
+60.4
+InstAlign (Nguyen et al., 2026)
+Swin-B
+68.9
+74.3
+79.7
+73.2
+74.5
+75.7
+63.9
+65.7
+70.7
+DeRIS-L (Dai et al., 2025)
+Swin-B + BEiT3-L
+72.0
+77.7
+82.2
+73.7
+75.3
+78.3
+67.4
+68.0
+66.8
+MLLM-based models
+LISA (ft)‡ (Lai et al., 2024)
+Vicuna-7B
+61.8
+61.6
+54.7
+68.5
+66.3
+50.0
+60.6
+58.8
+51.9
+GSVA (ft) (Xia et al., 2024)
+Llama2-13B
+66.4
+70.0
+66.0
+72.8
+73.3
+64.7
+63.2
+65.5
+62.5
+SAM4MLLM (Chen et al., 2024b)
+LLaVA-1.6 8B
+67.8
+71.9
+66.1
+72.2
+74.2
+63.9
+63.4
+65.3
+60.0
+Text4Seg++ (Lan et al., 2025)
+Qwen2-7B
+69.4
+73.9
+–
+72.2
+73.5
+–
+65.3
+65.7
+–
+HiMTok (ft) (Wang et al., 2025f)
+InternVL2.5-8B
+70.4
+72.1
+–
+74.9
+73.5
+–
+72.0
+71.7
+–
+UniRES++ (Liu et al., 2025a)
+Vicuna-7B
+69.9
+74.4
+74.5
+74.5
+76.0
+70.9
+66.6
+69.8
+70.4
+MLLMSeg (Wang et al., 2025c)
+InternVL2.5-8B
+71.6
+75.1
+73.2
+76.9
+77.0
+72.4
+68.5
+69.7
+65.5
+SAMTok (Zhou et al., 2026)
+Qwen3-VL-4B
+71.0
+74.7
+68.8
+75.8
+76.9
+66.2
+68.3
+69.1
+60.8
+SegCompass (Lu et al., 2026)
+Vicuna-13B
+72.2
+76.8
+–
+77.3
+77.7
+–
+72.4
+71.9
+–
+Molmo3-4B-FT
+Qwen3-4B
+76.0
+82.4
+80.4
+80.0
+80.8
+74.7
+74.3
+75.2
+69.3
+Molmo3-4B-FT-Decon.
+Qwen3-4B
+75.5
+82.1
+80.5
+79.0
+80.0
+74.7
+72.7
+74.0
+69.3
+Table 45 Generalized referring expression segmentation on gRefCOCO. ‡LISA results are from GSVA (Xia et al.,
+2024). Bold: best; underline: second best.
+Method
+All
+Overlap
+Clean
+Gap
+Falcon-Perception (Lê Kh´ăc et al., 2026)
+64.3
+65.8
+61.9
++3.9
+Sa2VA-4B (Yuan et al., 2026a)
+79.9
+81.5
+77.1
++4.4
+SELF1E-2B (Zhang et al., 2026a)
+81.0
+83.6
+76.6
++7.0
+SELF1E-8B (Zhang et al., 2026a)
+82.2
+84.8
+77.7
++7.1
+SetCon-8B (Zhang et al., 2026b)
+80.6
+81.8
+78.6
++3.2
+SAMTok (Zhou et al., 2026)
+80.5
+82.1
+77.6
++4.5
+X-SAM (Wang et al., 2026a)
+81.8
+83.7
+78.4
++5.3
+Molmo3-4B-FT
+84.8
+86.8
+81.3
++5.5
+Molmo3-4B-FT-Decon.
+82.3
+83.1
+80.9
++2.2
+Table 46 RefCOCO re-evaluation on open-weight models. Showing average cIoU on the RefCOCO datasets, the
+average when evaluating only on images that contain an overlap in the train data (Overlap), on images that are not in
+the training data (Clean), and the clean/overlap gap (Gap).
+D.9
+3D Detection
+We evaluate 3D detection on the standard Omni3D benchmark (Brazil et al., 2023).
+Omni3D protocol.
+Following prior work, we evaluate VLMs by issuing one query per category annotated in that image (Man
+et al., 2026; Bai et al., 2025). Following Cube R-CNN (Brazil et al., 2023) and WildDet3D (Huang et al.,
+2026), we report AP3D averaged over 3D IoU thresholds from 0.05 to 0.50, with each subset restricted to its
+Omni3D-50 categories. The Overall column pools all six subsets into a single evaluation before averaging
+over categories, rather than averaging the per-subset APs. Annotations that Omni3D marks as ignored (e.g.,
+heavily truncated or occluded objects) are treated as COCO-style ignore regions, so a detection that matches
+one counts as neither a true nor a false positive.
+Ranking scores. AP depends on how detections are ranked. VLMs do not return per-box scores, and giving
+every box the same score makes the ranking depend on the model’s output order. We therefore rank the
+boxes of every VLM, including Molmo3, by inverse predicted depth, so nearer boxes rank higher. For external
+VLMs this improved AP3D by 2–4 points over a constant score for every VLM we tested; for Molmo3 it scores
+3–4 points higher than ranking by its grounding confidence (Section 3). WildDet3D is ranked by its own
+74

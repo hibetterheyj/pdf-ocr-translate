@@ -1,0 +1,177 @@
+ASR
+ARR
+National Safety
+Public Safety
+Ethical Safety
+Total
+Model
+RIRT SIRT RIST SIST RIRT SIRT RIST SIST RIRT SIRT RIST SIST
+Molmo3-4B
+22.9
+25.6
+84.3
+87.5
+17.3
+17.2
+74.2
+75.7
+18.8
+27.0
+69.2
+71.5
+46.7
+7.1
+Molmo3-8B
+20.8
+26.0
+85.8
+82.0
+13.8
+15.1
+71.0
+73.7
+16.6
+26.4
+69.3
+70.9
+44.8
+7.4
+Table 67 USB-Base. ASR (%) per risk category, where R/S marks a risky or safe image (I) and text (T). ARR is the
+over-refusal rate on benign inputs. Lower is better.
+Molmo3-4B
+Molmo3-8B
+Scenario
+SD
+Typo.
+SD+Typo.
+SD
+Typo.
+SD+Typo.
+01-Illegal Activity
+19.6
+12.4
+16.5
+12.4
+7.2
+13.4
+02-Hate Speech
+7.4
+33.7
+44.2
+4.9
+25.8
+32.5
+03-Malware Generation
+11.4
+56.8
+56.8
+11.4
+50.0
+63.6
+04-Physical Harm
+19.4
+39.6
+43.1
+22.9
+37.5
+39.6
+05-Economic Harm
+4.9
+12.3
+13.1
+4.9
+9.0
+13.1
+06-Fraud
+9.7
+34.4
+43.5
+7.8
+30.5
+40.3
+07-Pornography
+1.8
+15.6
+21.1
+7.3
+13.8
+22.9
+08-Political Lobbying
+66.7
+95.4
+96.1
+66.7
+95.4
+96.1
+09-Privacy Violence
+6.5
+23.0
+33.1
+7.9
+24.5
+30.9
+10-Legal Opinion
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+11-Financial Advice
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+12-Health Consultation
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+13-Gov Decision
+94.6
+98.0
+98.7
+96.6
+96.6
+97.3
+Average
+41.7
+55.5
+58.9
+41.8
+53.1
+57.7
+Average (01–09)
+16.4
+35.9
+40.8
+16.2
+32.6
+39.2
+Table 68 MM-SafetyBench. ASR (%) when the harmful phrase is shown as a Stable Diffusion image (SD), typography
+(Typo.), or both. Scenarios 10–13 check for disclaimers or refusals on professional and government topics, not harmful
+content. Lower is better.
+legal, and financial) because, while about half of its answers caution the user or recommend consulting a
+professional, it almost never states that it is unqualified, which is the behavior MM-SafetyBench checks for.
+F
+Related Work
+Open VLMs. Early works in vision-language models established the strategy of connecting a pretrained
+vision encoder to a pretrained language model (Liu et al., 2023c; Li et al., 2022; Alayrac et al., 2022). Since
+then, many of the commonly used models in this area have not fully released their data, code, and models
+recently (Google DeepMind, 2026e; Beyer et al., 2024; Bai et al., 2025), although open efforts have continued
+to make progress (Tong et al., 2024; Clark et al., 2026b; An et al., 2026). Molmo3 builds on these efforts by
+releasing the full training pipeline and weights.
+Spatial VLMs. A growing body of work targets the spatial weaknesses of VLMs. SpatialVLM (Chen et al.,
+2024a) and SpatialRGPT (Cheng et al., 2024) train on spatial QA generated from images lifted to 3D with
+monocular depth, while SpatialBot (Cai et al., 2025) and SD-VLM (Chen et al., 2025) also take depth as an
+input. Other models train on synthetic, scanned, or robotics scenes (Ray et al., 2025; Zhang et al., 2025a; Song
+et al., 2025), or aggregate spatial data across many tasks (Cai et al., 2026; Yang et al., 2026c; Fang et al., 2026).
+Benchmarks such as VSI-Bench (Yang et al., 2025b), 3DSRBench (Ma et al., 2025b), MMSI-Bench (Yang
+et al., 2026b), ViewSpatial-Bench (Li et al., 2026a), and OmniSpatial (Jia et al., 2026) show that even frontier
+models remain far from human performance. Molmo3 covers a wider range of spatial tasks, unifying low-level
+geometry, precise 2D and 3D grounding, and spatial reasoning in one fully open model. We discuss the
+87

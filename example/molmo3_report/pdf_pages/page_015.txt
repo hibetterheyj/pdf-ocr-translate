@@ -1,0 +1,11 @@
+• We thank the Ai2 Robotics team for their advice and giving us access to their hardware, including
+Dieter Fox, Yejin Kim, Tobias Jülg, and Max Argus.
+• We thank the Ai2 Playground team for their help in building and supporting the excellent demo,
+including Byron Bischoff, Taylor Blanton, Jon Borchardt, Paul Laskowski, Caleb Ouellette and Michael
+Schmitz.
+• We thank the Ai2 Beaker team including Michal Guerquin, Luis Remis, Sarah Tattersall, Michael Wilson,
+and Caroline Wu for their support running and training the model.
+• We thank the Prolific team for their support and our annotators on Prolific for providing us with
+high-quality data.
+This material is based upon work supported by the National Science Foundation under Award No. 2413244.
+15

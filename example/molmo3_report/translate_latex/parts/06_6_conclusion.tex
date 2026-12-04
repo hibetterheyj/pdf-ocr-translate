@@ -1,0 +1,61 @@
+\subsection{6 结论}\label{conclusion}
+
+Molmo3 具备先进的 3D 与空间理解能力，在多个领域超越前沿模型，并且完全开源。未来工作中有意思的方向包括改进分割/指向（pointing）架构，以及增加一个强化学习后训练阶段。
+
+
+
+\subsection{作者贡献}\label{author-contributions}
+
+Chris Dongjoo Kim 领导了本项目及其 3D 数据工作，以及表面法线指向、多视角指向、DoPoints 和物体可供性（affordance）能力。他还领导了模型训练，并参与训练基础设施与流水线优化。此外，他担任技术导师，并为 Molmo3-SR、Molmo3-ER 和机器人应用做出贡献。
+
+Sangho Lee 与 Chris Dongjoo Kim 共同领导本项目，共同确定模型的能力与范围。他领导了深度与相机内参工作，并开发了有效性标志（validity flag），使模型能够对没有有效几何信息的点弃权。他还搭建了通用基准与 3D 基准上基线的评测框架，参与 DoPoints 数据的整理，并协助构建训练基础设施。
+
+Christopher Clark 领导模型架构，开发了分割与 3D 检测能力以及 2D 到 3D 数据增强方法，参与核心训练基础设施，并帮助优化整体训练流水线。他为项目整体方向提供建议并协助指导。
+
+Heeseung Yun 构建了 Molmo3-SR，即空间推理数据，涵盖从 3D 场景解析、问题生成到凝练的全过程，并搭建了其基准与消融实验。他还负责 DoPoints 的任务划分，并为 DoPoints 其余部分、物体可供性和具身推理做出贡献。
+
+Jaehyeon Son 领导具身推理能力的开发工作，确定其范围、选择基准并整理 Molmo3-ER。他还在基线评测框架的搭建中发挥关键作用，并为机器人应用做出贡献。
+
+Suhwan Choi 领导了视觉-语言-动作模型的受控骨干网络对比。他还参与 Molmo3-ER 的整理，并构建了 DoPoints 多项选择题。
+
+Yeonseok Jung 领导了 DoPoints 物体与任务数据的验证与细化，在 DoPoints 上评测基线模型，并为物体可供性的训练与评测数据做出贡献。
+
+Taira Anderson 管理本项目。
+
+Sangkyu Lee 领导真实世界机器人操作的应用，包括其架构、实现、训练与部署。他还协助整理 Molmo3-ER 的规划与故障检测数据集。Weikai Huang 搭建了初始的 3D 检测数据流水线与训练实验，并帮助开发了锚点 3D 框输出。
+
+Savya Khosla 开发了深度作为输入（depth-as-input）的能力，使模型能够在需要 3D 理解的任务中使用深度，而在不需要时忽略深度。他还为位置编码（3D RoPE 与 subpatch 的绝对位置嵌入）做出贡献。
+
+Yue Yang 提出了用于合成 OCR 的 code-to-image 流水线，并在项目早期讨论了新颖的指向能力。
+
+Vincent Shao 使用 MolmoSpaces 为多视角指向、深度估计和表面法线估计生成合成训练数据。
+
+Jaemin Cho 参与开发 3D 轨迹规划数据集与训练流水线。
+
+Rohun Tripathi 领导将 Molmo3 用作高层机器人任务规划器，包括其实现与训练，并参与关于基于 Molmo3 的低层操作模型的讨论。
+
+Jae Sung Park 参与使用 MolmoSpaces 构建多视角指向数据，并参与整个项目期间的研究讨论。
+
+Winson Han 设计并指导本报告的图表。
+
+Zsolt Kira、Gunhee Kim、Ranjay Krishna 和 Noah A. Smith 在研究方向上给予高层指导。
+
+\subsection{致谢}\label{acknowledgements}
+
+本工作离不开 Ai2 同事们的支持。
+
+• 感谢 David Albright、Kristin Cha、David Everhart、Stephen Kelman、Crystal Nam、Ronak Shah、Will Smith、Amarsh Vutukuri 和 Kyle Wiggers 为 Molmo3 公开发布所做的重要工作。
+
+• 感谢 Ai2 Open Ecosystem 团队的众多同事为我们的工作提供建议与反馈，包括 Iz Beltagy、Pradeep Dasigi、Allyson Ettinger、Malia Morgon、Martaan Step 和 Peter Sushko。
+
+
+
+• 感谢 Ai2 Robotics 团队的建议以及让我们使用其硬件，包括 Dieter Fox、Yejin Kim、Tobias Jülg 和 Max Argus。
+
+• 感谢 Ai2 Playground 团队帮助构建并支持出色的演示，包括 Byron Bischoff、Taylor Blanton、Jon Borchardt、Paul Laskowski、Caleb Ouellette 和 Michael Schmitz。
+
+• 感谢 Ai2 Beaker 团队，包括 Michal Guerquin、Luis Remis、Sarah Tattersall、Michael Wilson 和 Caroline Wu，感谢他们在模型运行与训练方面的支持。
+
+• 感谢 Prolific 团队的支持，以及 Prolific 上的标注员为我们提供高质量数据。
+
+本材料基于 National Science Foundation 资助的工作，Award No.~2413244。

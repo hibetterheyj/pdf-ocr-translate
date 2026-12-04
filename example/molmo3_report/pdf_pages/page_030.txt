@@ -1,0 +1,57 @@
+E.6
+Spatial Reasoning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+85
+E.7
+Safety . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+86
+F
+Related Work
+87
+G Limitations
+91
+H
+Qualitative Examples
+91
+A
+Data Details
+In this section we give low-level details about how the many datasets used in Molmo3 were constructed and
+our data augmentation strategies.
+A.1
+Point-Level Verification
+Molmo3 answers 3D questions about points: how far away a point is, which way its surface faces, and where
+it appears in other views. These labels only need to be right at those points, so each can be checked on its
+own. A proposer suggests a label for one pixel (a distance, a normal, or the pixel’s location in another view),
+and checks test it against privileged information the model never sees: the metric depth around the point,
+its depth in other calibrated views, or a second model’s prediction. Only labels that pass every check are
+kept; the one exception, web-photo normals whose two estimators disagree, stays in training without a normal
+loss. A dense depth map must either keep a sensor’s errors at long range, at depth edges and on glass, or
+discard whole regions; single points can be rejected one by one, so even a noisy sensor gives clean labels where
+it is reliable. This lets one method draw on more than 30 sources, including RGB-D scans (Song et al., 2015;
+Dai et al., 2017; Yeshwanth et al., 2023), driving LiDAR (Sun et al., 2020; Caesar et al., 2020; Wilson et al.,
+2021), egocentric SLAM (Grauman et al., 2024; Pan et al., 2023; Ma et al., 2024a), stereo video (Jin et al.,
+2025), robot data (Fang et al., 2024; World et al., 2025) and simulators (Kim et al., 2026; Roberts et al., 2021;
+Ramakrishnan et al., 2021), and a single image can carry a checked distance, normal and cross-view label.
+The checks reject 2–12% of depth readings, 43–59% of normals and cross-view labels, and 59–87% of text
+descriptions and absent objects.
+A.2
+DepthPoints
+DepthPoints labels metric distances at single points. Since each point is checked on its own, an unreliable
+point is removed without discarding the rest of the image. It trains three tasks: Point to Depth gives points in
+an image and asks for each point’s distance from the camera; Referring Depth gives a referring expression and
+asks the model to point to every instance it describes and give each one’s distance; and 3D Point Distance
+gives two points and asks for the distance between them in 3D, in meters. Point to Depth and 3D Point
+Distance use 179,990 and 178,986 images, 88,425 of which are MolmoSpaces renders. Referring Depth has
+340,491 referring expressions on 70,969 images.
+Sources. The 17 datasets with measured or rendered depth cover indoor scans, driving, egocentric and
+exocentric video, stereo video, robots and rendered scenes (Table 11). A separate pool of images with no-depth
+points teaches the model to refuse. Referring Depth uses all real datasets except FMB, whose low-resolution
+images show only pegs and a board, too few distinct objects for varied referring expressions, and none of the
+rendered ones.
+Point to Depth. Each training example samples 1–30 random pixels from an image. A pixel is used only if
+its depth is valid and, where the sensor provides a confidence map, the map trusts it, and the same rule
+applies to every pixel used in the other two tasks. The confidence map keeps 88% of the valid pixels, removing
+background seen through gaps in LiDAR, moving objects, and pixels at depth edges and holes. About a third
+of the examples from real sensors come from sources without such a map, such as SLAM and stereo, where
+valid depth alone is required. The label is the straight-line distance from the camera to the point, not the
+depth along the optical axis.
+30

@@ -1,0 +1,75 @@
+\subsection{3 模型}\label{model}
+
+Molmo3 基于 MolmoPoint (Clark et al., 2026a) 构建，增加了架构改进、原生分割支持、对深度图输入的支持，以及为所有定位输出返回置信度分数的能力。我们还新增了对几种新型定位输出的支持。
+
+概述。在 Molmo2 (Clark et al., 2026b) 的基础上，Molmo3 通过一个连接器模块 (Deitke et al., 2025; Liu et al., 2023c) 将预训练 LLM 与视觉 Transformer（ViT）(Dosovitskiy et al., 2021) 结合，该模块对 ViT 的 2 $\times$ 2 块 patch 特征进行池化。Molmo3 在同一帧或同一图像的图像 token 之间使用双向注意力，但在不同帧和不同图像之间不使用；我们发现，与 Molmo2 中使用的完全双向注意力相比，这能显著提升吞吐。
+
+指向（Pointing）。Molmo3 使用 MolmoPoint (Clark et al., 2026a) 中基于注意力的指向头，而不是生成文本坐标，因为它能提升性能、减少 token 数并提高学习效率。我们为输入图像或视频中的位置在三个粒度层级上构建 key 向量：patch，即 LLM 中一个视觉 token 所表示的图像区域；subpatch，即池化前由 ViT patch 特征表示的更细区域；以及 location，即每个 subpatch 内 4 $\times$ 4 的位置网格。指向通过发出特殊 token 来完成，这些 token 构建的 query 向量能够以由粗到细的方式通过点积注意力选择这些位置。与 MolmoPoint 不同，我们使用一个 SwiGLU (Shazeer, 2020) MLP 构建 subpatch 和 location 的 key，该 MLP 结合了 ViT 特征上 3 $\times$ 3 卷积的特征与视觉 token 的最终隐藏状态，这对分割尤其有改善。
+
+输入点。Molmo3 也接受以相同特殊 token 编码的输入点，因此我们用位置嵌入和更底层的 ViT patch 特征来丰富其嵌入。一个小的辅助点对点任务训练模型在多样图像以及具有异常宽高比或平铺重复图案的对抗构造图像上复现输入点，从而使其稳健地使用这些嵌入。详见附录 A.12。
+
+
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4a1003f9e36b63a75c5139845653765d1cbd01592fc206258846054dd4f9cc08.jpg}}
+\caption{Molmo3 中的分割。为图像位置构建 key，由特殊的掩码 token 的隐藏状态构建 query，并通过在 3 个粒度层级上对其做点积打分来构建掩码。}
+\label{fig:4}
+\end{figure}
+
+分割。我们通过扩展基于注意力的指向机制（图 4）加入原生分割。我们复用为指向构建的 key，并加入一个特殊的 \textless SEG\_MASK\textgreater{} token，它构造 patch、subpatch 和 location 的 query 向量。它们对 key 的分数求和为最终的逐位置分数，输出掩码使用标准的 focal 损失和 Dice 损失 (Lin et al., 2017; Milletari et al., 2016) 训练。这给出一个分辨率为 3.5 像素的软掩码，我们对其上采样并阈值化以得到最终输出掩码。
+
+为帮助将分割与模型的指向能力结合，我们训练模型先指向后生成掩码：先训练它在目标掩码内生成一个粗粒度点。为让掩码的 query 向量对准该点，我们修改 MolmoPoint 的 RoPE (Su et al., 2024) 嵌入，将该 query 向量旋转到所选粗粒度点的位置。粗粒度点还通过 stop-pointing-class (Clark et al., 2026a) 决定图像中所有相关区域何时已被覆盖，使该机制可在指向与分割之间共享。
+
+虽然高效且无需外部模型，但我们发现该方法有时会产生粗糙的掩码。作为解决方案，我们用轻量级的学习式扩散步骤细化掩码 logit，类似卷积空间传播 (Liu et al., 2017; Cheng et al., 2018)：在 ViT 特征上做 3 $\times$ 3 卷积，为每个位置的八个邻居预测一个带符号权重，两个步骤各自将某个位置的 logit 推向或推离其邻居的 logit，从而平滑掩码或在边界处锐化它。权重仅取决于图像，因此只计算一次并复用于每个掩码。
+
+深度作为输入。为支持在 RGB-D 数据（例如使用深度传感器的自我中心数据或机器人数据）上微调，我们加入一个可选的深度输入通道。深度被量化为 0.1 m 到 250 m 之间 255 个对数间隔的区间，另有一个二值辅助通道标记没有有效深度的像素。一个学习到的线性层将这些像素级特征映射到 ViT 的嵌入空间，并在池化前加到 ViT patch 特征上。
+
+为确保模型学会使用该通道，我们使用两种数据增强：(1) 以真值深度为输入的点到深度任务；(2) 以 RGB 和合成深度图同时为输入的描述任务，因为我们观察到，若不加此增强，模型会学会在有深度输入时忽略 RGB 输入。这训练模型在其图像嵌入中同时编码 RGB 和深度输入（附录 B.4）。
+
+深度、法线与方向。深度、表面法线和方向的支持方式是：先生成一个点，随后跟一个取值为 0 或 1 的有效性标志，指示该点是否具有有效的深度/法线/方向（例如天空中的点没有有效深度）。在标志之后，若不为 0，深度会附加以米为单位的度量深度，法线会附加单位法线的三个分量，方向则附加相机坐标系（x 向右、y 向下、z 指向场景内部）下的单位 3D 运动向量。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\caption{Molmo3 基准。Ang. acc. 是预测法线位于标签阈值（11.25◦、22.5◦ 或 30◦）以内的点所占比例。RefNormal-Eval 仅当一个点落在其掩码内且法线在 11.25◦ 以内时才计入该指代对象。RefMVP-Eval 以表达式给出参考点；若某行的参考点未被找到，则该行在其他每个视角中均判为失败。Loc. J（Localized J）改编自 Youden's J (Youden, 1950)：可见视角上的准确率加上隐藏视角上的弃答率，再减 1；主结果按源对其取平均。SUS（Step Understanding Score）将预测步骤与真值步骤匹配，并对点位放置 \(( S _ { s p a } )\) 和运动 \(( S _ { v e c } )\) 打分。LET-F1 按 LET-3D-AP (Hung et al., 2024) 匹配预测框与真值框。F1 指标在匹配真值与预测的定位输出后使用 precision 和 recall (Deitke et al., 2025)。}\label{tab:2}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{4}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+基准 & 任务 & 规模 & 指标 \\
+\hline
+Normal-Eval & 给定点处的表面法线 & 1.5k & Ang. acc. \\
+\hline
+MVP-Eval & 在 2--6 个其他视角中找到某点或说明其被隐藏；3D 额外给出距离 & 5.2k & Loc. J \\
+\hline
+RefMVP-Eval & 在 2--6 个其他视角中找到被描述的点或说明其被隐藏；3D 额外给出距离 & 1.1k & Loc. J \\
+\hline
+Depth-Eval & 给定点处的深度 & 4.8k & $\delta$1.25 \\
+\hline
+RefDepth-Eval & 指向指代对象并给出其深度 & 14.4k & F1 \\
+\hline
+RefNormal-Eval & 指向指代表面并给出其法线，或拒答 & 1.3k & Ang. acc. \\
+\hline
+Distance-Eval & 两点间的 3D 距离 & 1.4k & $\delta$1.25 \\
+\hline
+RefDet3D-Eval & 在 WildDet3D-Bench 上进行指代表达 3D 检测 & 1.4k & LET F1 \\
+\hline
+PixMoPoints2 & 带人工标注掩码的自由形式指向查询 & 1.2k & F1 \\
+\hline
+Aff-Eval & 带部件掩码的自由形式可供性基准 & 721 & F1 \\
+\hline
+DoPoints-Eval & 每一步都带点与运动的逐步指南 & 3.4k & SUS \\
+\hline
+\end{longtable}
+}
+
+3D 检测。为生成 3D 框，模型先生成一个 2D 锚点（可位于物体上任意位置），随后生成一个点，表示物体 3D 中心投影到图像平面上的位置。框的深度和尺寸随后以文本给出：中心深度的对数、以米为单位的框尺寸，以及以 6D 旋转表示 (Zhou et al., 2019) 给出的框朝向，并按 Huang et al.~(2026) 归一化。训练时，我们从物体的分割掩码（若有）中随机选取锚点，否则通过对框的 2D 中心点做轻微抖动来选取。
+
+相机内参。遵循先前工作 (Veicht et al., 2024; Tirado-Garín and Civera, 2025)，相机内参通过以文本生成以度为单位的垂直和水平视场角参数来预测。
+
+定位置信度分数。在生成点、掩码、法线、深度和 3D 框时，我们使用该点（或锚点）的 stop-pointing-class 概率 (Clark et al., 2026a) 作为广义的存在/不存在分数。推理时，我们根据该分数是否超过用户提供的阈值（默认设为 0.50），强制模型要么不产生任何定位输出，要么至少产生一个定位输出。这允许用户为存在/不存在检测设置自定义置信度阈值，从而支持诸如自定义模型要求表达式与图像中物体匹配的精确程度等用例；附录 D.7 展示了校准该阈值的效果。

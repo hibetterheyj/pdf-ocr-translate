@@ -1,0 +1,237 @@
+\subsection{D.8 分割}\label{d.8-segmentation}
+
+我们在 SACo/Gold 和 PixMoPoints-Eval2 上评测分割，方式与指向相同，包括以同样方式对 SACo/Gold 进行子采样，并通过在 RefCOCO 上的微调实验进行评测。
+
+我们在表 43 中给出更详细的结果。与指向一样，我们也包含 oracle 校准的结果；校准因存在/缺失分数更好而显著提升 cgF1，但在 SACo/Gold 上，由于对具有正真值标注的样本更多地拒答，降低了 pmF1 和 mIoU-pos。
+
+SACo/Gold IoU 阈值。除表 6 外，我们还展示 F1 分数如何随 IoU 阈值变化（见图 10）；官方 pmF1 指标在 0.5 到 0.95 的所有阈值上取平均。Molmo3 在最低阈值（低于 0.25）略占优势，表明定位能力相当，但随着阈值升高而落后，说明其掩码更常不完整。差距在极高阈值处增大，说明掩码往往不够平滑精确。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}lllllll@{}}
+\caption{分割结果。Oracle 校准用评测集上选取的单一阈值替换模型的存在阈值。加粗：最优开放权重 VLM，不含校准行。}\label{tab:43}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{7}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{3}{*}{模型} & \multicolumn{2}{l}{%
+PixMoPoints-Eval2} & \multicolumn{4}{l@{}}{%
+SACo/Gold} \\
+& mIoU & pmF1 & mIoU & cgF1 & pmF1 & mIoU-pos \\
+& API 模型 & & & & & \\
+Gemini 4 Argon & 69.5 & 51.9 & 90.6 & 53.1 & 63.4 & 78.8 \\
+Gemini 3.8 Flash & 61.4 & 36.4 & 82.2 & 32.4 & 45.8 & 71.0 \\
+专用模型 & & & & & & \\
+SAM 3 (Carion et al., 2026) & 53.5 & 44.8 & 92.2 & 55.2 & 66.7 & 72.6 \\
+开放权重分割 VLM & & & & & & \\
+Falcon-Perception (Lê Khåc et al., 2026) & 51.6 & 42.9 & 79.9 & 35.2 &
+60.8 & 73.6 \\
+SetCon 8B (Zhang et al., 2026b) & 40.9 & 18.5 & 72.0 & 19.6 & 38.3 &
+62.6 \\
+SenseNova-Vision 7B (Han et al., 2026) & 48.4 & & 52.9 & & & 67.1 \\
+Sa2VA-4B (Yuan et al., 2026a) & 37.5 & & 25.1 & & & 64.6 \\
+SELF1E-8B (Zhang et al., 2026a) & 31.6 & & 13.8 & & & 59.4 \\
+X-SAM (Wang et al., 2026a) & 20.7 & & 11.5 & & & 55.7 \\
+PaliGemma 2 3B (Beyer et al., 2024) & 19.3 & & 11.1 & & & 47.8 \\
+Molmo3 & & & & & & \\
+Molmo3-4B & 68.9 & 48.0 & 82.8 & 38.5 & 59.1 & 75.9 \\
+Molmo3-8B & 68.7 & 48.0 & 84.0 & 39.9 & 59.5 & 76.4 \\
+Molmo3 + Oracle 校准 & & & & & & \\
+Molmo3-4B（校准后） & 69.8 & 48.3 & 90.0 & 43.5 & 56.5 & 70.2 \\
+Molmo3-8B（校准后） & 68.6 & 48.1 & 90.1 & 45.0 & 58.0 & 71.9 \\
+\end{longtable}
+}
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2b9a8aed0c914fdaf48526d2d94f6f78bc3bb891c2774b77af844548542875ff.jpg}}
+\caption{F1 随 IoU 阈值的变化。Molmo3 仅在极低阈值处略占优势，并随阈值升高而落后。}
+\label{fig:10}
+\end{figure}
+
+RefCOCO 训练。我们从 stage-1 checkpoint 出发，在 RefCOCO、RefCOCO+（Kazemzadeh et al., 2014; Yu et al., 2016）、RefCOCOg（Mao et al., 2016）和 gRefCOCO（Liu et al., 2023b）训练划分上微调。之所以从 stage-1 checkpoint 出发，是因为 stage-2 训练配比中有许多来源使用 COCO 2014 图像，使去污染变得困难。这些任务的所有测试和验证图像都已从 stage-1 LVIS 训练数据中移除。我们训练 3,000 步，批大小 128，所有参数的学习率为 \(2 \times 1 0 ^ { - 5 }\)。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\caption{指代表达分割 cIoU。Avg. 为八个划分的未加权平均。加粗：最优；下划线：次优。}\label{tab:44}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{11}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& & \multicolumn{3}{l}{%
+RefCOCO} & \multicolumn{3}{l}{%
+RefCOCO+} & \multicolumn{3}{l@{}}{%
+RefCOCOg} \\
+\hline
+方法 & LLM & val & testA & testB & val & testA & testB & val & test &
+平均 \\
+\hline
+专用模型 & & & & & & & & & & \\
+\hline
+LAVT (Yang et al., 2022) & & 72.7 & 75.8 & 68.8 & 62.1 & 68.4 & 55.1 &
+61.2 & 62.1 & 65.8 \\
+\hline
+UNINEXT-H (Yan et al., 2023) & & 82.2 & 83.4 & 81.3 & 72.5 & 76.4 & 66.2
+& 74.7 & 76.4 & 76.6 \\
+\hline
+EVF-SAM (Zhang et al., 2024a) & & 82.4 & 84.2 & 80.2 & 76.5 & 80.0 &
+71.9 & 78.2 & 78.3 & 79.0 \\
+\hline
+基于 MLLM 的模型 & & & & & & & & & & \\
+\hline
+LISA (ft) (Lai et al., 2024) & Vicuna-7B & 74.9 & 79.1 & 72.3 & 65.1 &
+70.8 & 58.1 & 67.9 & 70.6 & 69.9 \\
+\hline
+GLaMM (Rasheed et al., 2024) & Vicuna-7B & 79.5 & 83.2 & 76.9 & 72.6 &
+78.7 & 64.6 & 74.2 & 74.9 & 75.6 \\
+\hline
+PSALM (Zhang et al., 2024b) & Phi-1.5 1.3B & 83.6 & 84.7 & 81.6 & 72.9 &
+75.5 & 70.1 & 73.8 & 74.4 & 77.1 \\
+\hline
+Sa2VA (Yuan et al., 2026a) & InternVL2-8B & 81.9 & & & 76.5 & & & 78.9 &
+& \\
+\hline
+HyperSeg (Wei et al., 2024) & Phi-2 2.7B & 84.8 & 85.7 & 83.4 & 79.0 &
+83.5 & 75.2 & 79.4 & 78.9 & 81.2 \\
+\hline
+X-SAM (Wang et al., 2026a) & Phi-3-mini 3.8B & 85.1 & 87.1 & 83.4 & 78.0
+& 81.0 & 74.4 & 83.4 & 85.0 & 82.2 \\
+\hline
+SAMTok (Zhou et al., 2026) & Qwen3-VL-4B & 80.2 & 83.4 & 76.6 & 80.7 &
+81.0 & 81.6 & 83.8 & 83.9 & 81.4 \\
+\hline
+SegCompass (Lu et al., 2026) & Vicuna-13B & 86.3 & 87.3 & 84.1 & 80.5 &
+84.6 & 76.9 & 84.0 & 81.3 & 83.1 \\
+\hline
+Molmo3-4B-FT & Qwen3-4B & 86.2 & 87.7 & 85.0 & 83.4 & 86.4 & 80.6 & 84.4
+& 84.5 & 84.8 \\
+\hline
+Molmo3-4B-FT-Decon. & Qwen3-4B & 84.7 & 85.8 & 82.9 & 81.1 & 84.5 & 77.5
+& 80.7 & 81.4 & 82.3 \\
+\hline
+\end{longtable}
+}
+
+RefCOCO 污染。RefCOCO 训练数据的训练集与评测之间存在重叠图像，原因是 RefCOCO 数据集基于 COCO 2014 训练图像的自定义划分构建，而这些划分可能重叠。根据我们查阅论文以及（在可得时）代码所能确定的最佳情况，得分最高的 VLM 并未对该数据去污染，导致训练/测试重叠和图像重叠。然而，由于许多现有模型不发布训练代码，我们无法完全确认这一点。因此我们同时报告去污染和未去污染训练的 Molmo3 结果。
+
+RefCOCO 结果。完整的 RefCOCO 结果见表 44 和表 45。在 RefCOCO 平均上，去污染时 Molmo3 与除 SegCompass 外的所有模型持平或更优；未去污染训练时，则以显著优势超过所有模型。SegCompass 未发布权重或训练代码，因此我们无法确认其训练设置。
+
+我们还重新评测了发布权重的高分模型，以计算其在「干净」（clean）划分——训练数据中未受污染的测试/验证图像——上的表现。结果见表 46。Molmo3-4B-FT-Decon. 在该划分上领先所有其他模型。所有模型都呈现在污染集上优于干净集的趋势，但这不能完全归因于偏差，因为两个划分并不相同：污染集通常包含更大的物体，往往带来更高的 IoU。不过，我们去污染的模型其干净/污染差距显著小于所有其他模型。
+
+在 gRefCOCO 上 Molmo3 表现突出，即使去污染，其 cIoU 和 gIoU 也优于所有其他模型。这很可能是因为 stage 1 的指向和分割数据为 gRefCOCO 中的缺失查询和多实例查询提供了很强的起点。在 N-acc 上，Molmo3 除 testB 外领先其他通用 VLM，但依划分不同落后于某些专用模型。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\caption{gRefCOCO 上的广义指代表达分割。‡LISA 结果来自 GSVA（Xia et al., 2024）。加粗：最优；下划线：次优。}\label{tab:45}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{11}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& & \multicolumn{3}{l}{%
+val} & \multicolumn{3}{l}{%
+testA} & \multicolumn{3}{l@{}}{%
+testB} \\
+\hline
+方法 & Backbone / LLM & cIoU & gIoU & N-acc & cIoU & gIoU & N-acc &
+cIoU & gIoU & N-acc \\
+\hline
+专用模型 & & & & & & & & & & \\
+\hline
+ReLA (Liu et al., 2023b) & Swin-B & 62.4 & 63.6 & 56.4 & 69.3 & 70.0 &
+59.0 & 59.9 & 61.0 & 58.4 \\
+\hline
+CoHD (Luo et al., 2024) & Swin-B & 65.2 & 68.4 & 63.7 & 71.9 & 72.7 &
+64.0 & 62.6 & 63.6 & 60.4 \\
+\hline
+InstAlign (Nguyen et al., 2026) & Swin-B & 68.9 & 74.3 & 79.7 & 73.2 &
+74.5 & 75.7 & 63.9 & 65.7 & 70.7 \\
+\hline
+DeRIS-L (Dai et al., 2025) & Swin-B + BEiT3-L & 72.0 & 77.7 & 82.2 &
+73.7 & 75.3 & 78.3 & 67.4 & 68.0 & 66.8 \\
+\hline
+基于 MLLM 的模型 & & & & & & & & & & \\
+\hline
+LISA (ft)‡ (Lai et al., 2024) & Vicuna-7B & 61.8 & 61.6 & 54.7 & 68.5 &
+66.3 & 50.0 & 60.6 & 58.8 & 51.9 \\
+\hline
+GSVA (ft) (Xia et al., 2024) & Llama2-13B & 66.4 & 70.0 & 66.0 & 72.8 &
+73.3 & 64.7 & 63.2 & 65.5 & 62.5 \\
+\hline
+SAM4MLLM (Chen et al., 2024b) & LLaVA-1.6 8B & 67.8 & 71.9 & 66.1 & 72.2
+& 74.2 & 63.9 & 63.4 & 65.3 & 60.0 \\
+\hline
+Text4Seg++ (Lan et al., 2025) & Qwen2-7B & 69.4 & 73.9 & & 72.2 & 73.5 &
+& 65.3 & 65.7 & \\
+\hline
+HiMTok (ft) (Wang et al., 2025f) & InternVL2.5-8B & 70.4 & 72.1 & & 74.9
+& 73.5 & & 72.0 & 71.7 & \\
+\hline
+UniRES++ (Liu et al., 2025a) & Vicuna-7B & 69.9 & 74.4 & 74.5 & 74.5 &
+76.0 & 70.9 & 66.6 & 69.8 & 70.4 \\
+\hline
+MLLMSeg (Wang et al., 2025c) & InternVL2.5-8B & 71.6 & 75.1 & 73.2 &
+76.9 & 77.0 & 72.4 & 68.5 & 69.7 & 65.5 \\
+\hline
+SAMTok (Zhou et al., 2026) & Qwen3-VL-4B & 71.0 & 74.7 & 68.8 & 75.8 &
+76.9 & 66.2 & 68.3 & 69.1 & 60.8 \\
+\hline
+SegCompass (Lu et al., 2026) & Vicuna-13B & 72.2 & 76.8 & & 77.3 & 77.7
+& & 72.4 & 71.9 & \\
+\hline
+Molmo3-4B-FT & Qwen3-4B & 76.0 & 82.4 & 80.4 & 80.0 & 80.8 & 74.7 & 74.3
+& 75.2 & 69.3 \\
+\hline
+Molmo3-4B-FT-Decon. & Qwen3-4B & 75.5 & 82.1 & 80.5 & 79.0 & 80.0 & 74.7
+& 72.7 & 74.0 & 69.3 \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\caption{开放权重模型上的 RefCOCO 重新评测。给出 RefCOCO 数据集上的平均 cIoU、仅在训练数据中存在重叠的图像（Overlap）上评测的平均值、不在训练数据中的图像（Clean）上的平均值，以及干净/重叠差距（Gap）。}\label{tab:46}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{5}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+方法 & 全部 & 重叠 & 干净 & 差距 \\
+\hline
+Falcon-Perception (Lê Khåc et al., 2026) & 64.3 & 65.8 & 61.9 & +3.9 \\
+\hline
+Sa2VA-4B (Yuan et al., 2026a) & 79.9 & 81.5 & 77.1 & +4.4 \\
+\hline
+SELF1E-2B (Zhang et al., 2026a) & 81.0 & 83.6 & 76.6 & +7.0 \\
+\hline
+SELF1E-8B (Zhang et al., 2026a) & 82.2 & 84.8 & 77.7 & +7.1 \\
+\hline
+SetCon-8B (Zhang et al., 2026b) & 80.6 & 81.8 & 78.6 & +3.2 \\
+\hline
+SAMTok (Zhou et al., 2026) & 80.5 & 82.1 & 77.6 & +4.5 \\
+\hline
+X-SAM (Wang et al., 2026a) & 81.8 & 83.7 & 78.4 & +5.3 \\
+\hline
+Molmo3-4B-FT & 84.8 & 86.8 & 81.3 & +5.5 \\
+\hline
+Molmo3-4B-FT-Decon. & 82.3 & 83.1 & 80.9 & +2.2 \\
+\hline
+\end{longtable}
+}

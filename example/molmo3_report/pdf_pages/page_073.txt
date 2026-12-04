@@ -1,0 +1,186 @@
+RefCOCO
+RefCOCO+
+RefCOCOg
+Method
+LLM
+val
+testA
+testB
+val
+testA
+testB
+val
+test
+Avg.
+Specialist models
+LAVT (Yang et al., 2022)
+–
+72.7
+75.8
+68.8
+62.1
+68.4
+55.1
+61.2
+62.1
+65.8
+UNINEXT-H (Yan et al., 2023)
+–
+82.2
+83.4
+81.3
+72.5
+76.4
+66.2
+74.7
+76.4
+76.6
+EVF-SAM (Zhang et al., 2024a)
+–
+82.4
+84.2
+80.2
+76.5
+80.0
+71.9
+78.2
+78.3
+79.0
+MLLM-based models
+LISA (ft) (Lai et al., 2024)
+Vicuna-7B
+74.9
+79.1
+72.3
+65.1
+70.8
+58.1
+67.9
+70.6
+69.9
+GLaMM (Rasheed et al., 2024)
+Vicuna-7B
+79.5
+83.2
+76.9
+72.6
+78.7
+64.6
+74.2
+74.9
+75.6
+PSALM (Zhang et al., 2024b)
+Phi-1.5 1.3B
+83.6
+84.7
+81.6
+72.9
+75.5
+70.1
+73.8
+74.4
+77.1
+Sa2VA (Yuan et al., 2026a)
+InternVL2-8B
+81.9
+–
+–
+76.5
+–
+–
+78.9
+–
+–
+HyperSeg (Wei et al., 2024)
+Phi-2 2.7B
+84.8
+85.7
+83.4
+79.0
+83.5
+75.2
+79.4
+78.9
+81.2
+X-SAM (Wang et al., 2026a)
+Phi-3-mini 3.8B
+85.1
+87.1
+83.4
+78.0
+81.0
+74.4
+83.4
+85.0
+82.2
+SAMTok (Zhou et al., 2026)
+Qwen3-VL-4B
+80.2
+83.4
+76.6
+80.7
+81.0
+81.6
+83.8
+83.9
+81.4
+SegCompass (Lu et al., 2026)
+Vicuna-13B
+86.3
+87.3
+84.1
+80.5
+84.6
+76.9
+84.0
+81.3
+83.1
+Molmo3-4B-FT
+Qwen3-4B
+86.2
+87.7
+85.0
+83.4
+86.4
+80.6
+84.4
+84.5
+84.8
+Molmo3-4B-FT-Decon.
+Qwen3-4B
+84.7
+85.8
+82.9
+81.1
+84.5
+77.5
+80.7
+81.4
+82.3
+Table 44 Referring expression segmentation cIoU. Avg. is the unweighted mean of the eight splits. Bold: best;
+underline: second best.
+use the COCO 2014 images which makes decontamination difficult. All test and validation images for these
+tasks were removed from the stage-1 LVIS training data. We train for 3,000 steps with a batch size of 128
+and a learning rate of 2 × 10−5 for all parameters.
+RefCOCO contamination. There are overlapping images between the train set and evals in the RefCOCO
+training data, caused by the fact that the RefCOCO datasets were built using custom splits of the COCO
+2014 train images that can overlap. As best as we can determine from inspecting papers and, when available,
+code, the top-scoring VLMs did not decontaminate that data, resulting in a train/test overlap and image
+overlap. However, we were not able to fully confirm this because many existing models do not release their
+training code. We therefore report results from Molmo3 trained both with and without decontamination.
+RefCOCO results. Full RefCOCO results are in Table 44 and Table 45. On RefCOCO average, Molmo3
+matches or outperforms all models besides SegCompass with decontamination and all models by a significant
+margin when the model is trained without it. SegCompass has not released weights or training code, so we
+cannot confirm the settings under which it was trained.
+We also re-evaluate the top-scoring models that release their weights to compute performance on the “clean”
+split – test/val images that are not contaminated in the training data. Results are in Table 46. Molmo3-4B-
+FT-Decon. is ahead of all other models on that split. All models show a trend of performing better on the
+contaminated set than on the clean set, although that cannot be entirely attributed to bias since the splits are
+not identical, with the contaminated set generally containing larger objects, which tends to result in higher
+IoUs. However, our decontaminated model has a significantly smaller clean/contaminated gap than all other
+models.
+On gRefCOCO Molmo3 excels, outperforming all other models on cIoU and gIoU even with decontamination.
+This is likely because the pointing and segmentation data in stage 1 provide a very strong starting point for
+the absent and multi-instance queries in gRefCOCO. On N-acc Molmo3 is ahead of other generalist VLMs
+except on testB, but behind some specialists depending on the split.
+73

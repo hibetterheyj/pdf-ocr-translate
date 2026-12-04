@@ -1,0 +1,372 @@
+\subsection{5 评测}\label{evaluation}
+
+我们在广泛的基准（benchmark）上评测 Molmo3。为提升覆盖度或评测新能力，我们的评测包含表 2 所示的 11 个新基准——它们通过改造已有 3D 评测图像和/或补充人工标注构建——以及机器人操作任务。这里给出顶层结果与平均值；细节、更多对比与细粒度结果见附录 D。补充消融实验、分割 agent 的评测与安全评测见附录 E。
+
+主要结果。表 3、表 4 与表 5 将 Molmo3 与强 API 模型（OpenAI, 2026b; Google DeepMind, 2026d,f; Anthropic, 2026b,a）、开放权重 Qwen (Bai et al., 2025; Qwen Team, 2026a,c) 与 Gemma (Team et al., 2026) 模型，以及全开放的 Nemo.Omni 30B-A3B (Deshmukh et al., 2026) 进行对比，并针对每个任务调优每个模型的 prompt 与 thinking 设置。
+
+在低层级任务（相机内参、深度、表面法线与多视角指向；表 3）上，Molmo3 优于其他所有 VLM（包括 API 模型），差距最大的是 3D 多视角指向，但在 CrossPoint 上略落后于 Gemini 4 Argon。它与 AnyCalib (Tirado-Garín and Civera, 2025)、Metric3D-v2 (Hu et al., 2024) 与 MoGe-2 (Wang et al., 2025e) 等专用模型互有胜负。
+
+在中层级定位任务（表 4）上，PixMo-Points2 上 Molmo3 领先除 Gemini 4 Argon 之外的所有 VLM，在 SACo/Gold 上落后于 Gemini 4 Argon、Gemini 3.8 Flash 与 Claude Fable 5.2。专用模型在其本行基准上仍然更强（Omni3D 上的 3D 检测器，部分缘于更好的置信度分数；SACo/Gold 上的 SAM 3，显著得益于更好的弃权（abstention）），但它们无法处理自由形式查询：Molmo3 在
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\caption{高层级任务结果：多种基线与 Molmo3 模型在可供性、DoPoints、具身推理与空间 QA 上的表现。符号约定同表 3。最佳专用模型：(a) Hy-Embodied-VLM (Wang et al., 2026c)，(b) Embodied-R1.5 (Yuan et al., 2026c)，(c) SPAR (Zhang et al., 2025a)，(d) SenseNova-SI (Cai et al., 2026)。基准：SPAR-Bench (Zhang et al., 2025a)、3DSRBench (Ma et al., 2025b)。}\label{tab:5}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{11}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& 可供性 & \multicolumn{3}{l}{%
+DoPoints} & \multicolumn{3}{l}{%
+具身} & \multicolumn{3}{l@{}}{%
+空间} \\
+\hline
+模型 & Affordance 3 bench. & DoPoints-Eval SUS & DoPoints-Eval Sspa & DoPoints-Eval Svec & General 12 bench. & Trajectory RMSE$\downarrow$ & Planning 4 bench. & SPAR-Bench Acc. & 3DSRBench Acc. & Average 7 bench. \\
+\hline
+\multicolumn{9}{@{}l}{%
+仅 API 调用} & & \\
+\hline
+GPT-6 Astra & 79.5 & 25.1 & 60.9 & 66.6 & 82.3 & 134.7 & 64.1 & 67.8 &
+77.3 & 65.9 \\
+\hline
+Gemini 4 Argon & 82.4 & 36.3 & 70.4 & 69.6 & 88.9 & 121.4 & 71.0 & 69.8
+& 85.8 & 70.6 \\
+\hline
+Gemini 3.8 Flash & 75.3 & 30.3 & 69.1 & 63.9 & 82.9 & 120.8 & 62.9 &
+63.7 & 77.7 & 65.3 \\
+\hline
+Claude Fable 5.2 & 77.6 & 32.7 & 71.5 & 66.8 & 82.9 & 126.5 & 63.2 &
+67.0 & 80.8 & 68.2 \\
+\hline
+Claude Opus 5.5 & 74.6 & 30.3 & 68.9 & 67.3 & 79.6 & 128.7 & 60.2 & 62.6
+& 76.7 & 64.0 \\
+\hline
+\multicolumn{9}{@{}l}{%
+仅开放权重} & & \\
+\hline
+Qwen3.8-27B & 64.4 & 21.0 & 52.4 & 63.3 & 73.9 & 220.4 & 55.8 & 60.3 &
+46.1 & 55.1 \\
+\hline
+Qwen3.5-9B & 55.4 & 13.4 & 49.6 & 50.2 & 67.2 & 202.6 & 50.7 & 50.9 &
+51.0 & 49.0 \\
+\hline
+Qwen3.5-4B & 55.4 & 11.6 & 44.2 & 50.5 & 64.3 & 210.2 & 50.7 & 47.3 &
+48.6 & 46.4 \\
+\hline
+Qwen3-VL-8B-Inst. & 34.6 & 14.0 & 43.5 & 55.8 & 64.1 & 181.2 & 54.7 &
+39.3 & 52.1 & 43.9 \\
+\hline
+Qwen3-VL-4B-Inst. & 48.9 & 10.3 & 46.6 & 44.6 & 61.5 & 210.0 & 49.1 &
+35.5 & 51.4 & 42.1 \\
+\hline
+Gemma 4 26B A4B & 64.0 & & & & 65.2 & 250.8 & 41.9 & 46.7 & 59.0 &
+44.9 \\
+\hline
+Gemma 4 12B & 50.5 & & & & 59.8 & 217.8 & 39.3 & 42.9 & 56.3 & 42.4 \\
+\hline
+\multicolumn{9}{@{}l}{%
+开放模型} & & \\
+\hline
+Nemo.Omni 30B-A3B & 63.3 & 11.6 & 46.9 & 45.2 & 63.4 & 193.5 & 47.0 &
+43.7 & 56.5 & 44.8 \\
+\hline
+\multicolumn{9}{@{}l}{%
+最佳专用模型} & & \\
+\hline
+模型 & & & & & (a) & (b) & (b) & (c) & (d) & (d) \\
+\hline
+得分 & & & & & 70.2 & 114.0 & 64.6 & 63.3 & 61.4 & 51.3 \\
+\hline
+\multicolumn{9}{@{}l}{%
+Molmo3 系列：开放权重、开放数据、开放代码} & & \\
+\hline
+Molmo3-4B & 87.3 & 39.4 & 75.9 & 76.1 & 75.1 & 124.8 & 63.0 & 79.4 &
+67.4 & 64.5 \\
+\hline
+Molmo3-8B & 87.3 & 39.8 & 76.0 & 75.9 & 75.8 & 124.1 & 61.2 & 79.3 &
+69.1 & 64.9 \\
+\hline
+\end{longtable}
+}
+
+Molmo3-RefDet3D-Eval 上大幅领先，SAM 3 在 PixMoPoints-Eval2 上则远远落后。Molmo3 在距离估计上也领先。
+
+在更高层级任务（表 5）上，Molmo3 在 Molmo3-DoPoints-Eval 上达到最优（state-of-the-art）；前沿模型能写出更好的步骤列表，但点与动作放置得不够准确。Molmo3 在可供性指向上也领先。它是具身推理与空间 QA 上最好的开放模型，轨迹预测与 API 模型持平，但在此项以及规划上落后于一个专用模型 (Yuan et al., 2026c)，在空间推理上落后于若干 API 模型。注意各单项基准之间差异显著。
+
+在分割方面，Molmo3 领先除 Gemini 4 Argon 之外的所有 VLM。我们在表 6 中将 Molmo3 与其他支持分割的 VLM 对比。评测使用 PixMoPoints-Eval2 与 SACo/Gold 的 ground-truth 掩码，报告 mean IoU（mIoU）与 pmF1 (Carion et al., 2026)。SACo/Gold 含大量弃权查询，我们还报告 cgF1 (Carion et al., 2026)——它大幅加权 present/non-present 正确率——以及在多数标注员至少有 1 个 ground truth 掩码的查询上的 mean IoU（mIoU-pos）。在 SACo/Gold 上，SAM 3 因高 IoU 阈值下匹配更好、拒绝更优而分数更高；但它不支持 PixMoPoints-Eval2 中更通用的查询。更好地校准置信度阈值（第 3 节）可将 Molmo3-8B 的 cgF1 提升到 45.0，显著缩小差距（附录 D.8）。我们还在 RefCOCO 数据集 (Kazemzadeh et al., 2014; Yu et al., 2016; Mao et al., 2016) 上评测：在训练数据上微调 Molmo3-4B，使其学会聚焦 COCO (Lin et al., 2014) 物体类别。Molmo3 在 RefCOCO 分割上取得 84.8 cIoU，在 gRefCOCO (Liu et al., 2023b) testB 上取得 75.2 gIoU，而 SegCompass (Lu et al., 2026) 分别为 83.1 与 71.9。该训练数据存在的数据污染问题在附录 D.8 讨论。
+
+在机器人操作任务上，Molmo3-4B 在仿真与真实世界中都展现出作为主干的竞争力。我们通过与 Qwen 系列 (Bai et al., 2025; Qwen Team, 2026a) 的受控对比以及真实世界部署，研究 Molmo3-4B 作为视觉-语言-动作策略主干的表现。受控对比中，仅把主干换成同尺寸的 Qwen3-VL 或 Qwen3.5，动作头与配方保持相同的 OFT (Kim et al., 2025)（表 7）。所有主干在 LIBERO (Liu et al., 2023a)、LIBERO-Plus (Fei et al., 2026) 与 RoboTwin 2.0 (Chen et al., 2026b) Easy 上接近，而 Molmo3-4B 在 RoboTwin 2.0 Hard（28.7\% vs.~16.3\%，对 Qwen3.5）与 RoboSPA-Spatial (Fan et al., 2026)（62.8\% vs.~58.0\%）上领先；RoboTwin 2.0 Hard 上的领先在使用 π0 风格动作专家 (Black et al., 2025a) 时同样成立（25.0\% vs.~21.8\%，附录 D.12）。真实世界部署方面，我们训练了 Molmo3Bot-Img，它基于 Molmo3-4B，并使用与 MolmoBot-Img (Deshpande et al., 2026) 相同数量的 DROID 平台 (Khazatsky et al., 2024) 数据。我们观察到 Molmo3Bot-Img 在 MolmoSpaces-Bench (Kim et al., 2026) 与真实世界 pick-and-place 任务（表 8 与表 9）上均超过 MolmoBot-Img，表明 Molmo3-4B 在真实世界部署中同样具有竞争力。训练与评测细节见附录 D.12。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}lllllll@{}}
+\caption{在 PixMoPoints-Eval2（通用指代表达）与 SACo/Gold（物体-属性与拒答查询）上的分割结果。粗体：最佳开放权重 VLM。}\label{tab:6}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{7}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{模型} & \multicolumn{2}{l}{%
+PixMoPoints-Eval2} & \multicolumn{4}{l@{}}{%
+SACo/Gold} \\
+& mIoU & pmF1 & mIoU & cgF1 & pmF1 & mIoU-pos \\
+API 模型 & & & & & & \\
+Gemini 4 Argon & 69.5 & 51.9 & 90.6 & 53.1 & 63.4 & 78.8 \\
+Gemini 3.8 Flash & 61.4 & 36.4 & 82.2 & 32.4 & 45.8 & 71.0 \\
+专用模型 & & & & & & \\
+SAM 3 & 53.5 & 44.8 & 92.2 & 55.2 & 66.7 & 72.6 \\
+开放权重分割 VLM & & & & & & \\
+Falcon-Perception (Lê Khc et al., 2026) & 51.6 & 42.9 & 79.9 & 35.2 &
+60.8 & 73.6 \\
+SetCon 8B (Zhang et al., 2026b) & 40.9 & 18.5 & 72.0 & 19.6 & 38.3 &
+62.6 \\
+SenseNova-Vision 7B (Han et al., 2026) & 48.4 & & 52.9 & & & 67.1 \\
+Sa2VA-4B (Yuan et al., 2026a) & 37.5 & & 25.1 & & & 64.6 \\
+SELF1E-8B (Zhang et al., 2026a) & 31.6 & & 13.8 & & & 59.4 \\
+X-SAM & 20.7 & & 11.5 & & & 55.7 \\
+本文模型 & & & & & & \\
+Molmo3-4B & 68.9 & 48.0 & 82.8 & 38.5 & 59.1 & 75.9 \\
+Molmo3-8B & 68.7 & 48.0 & 84.0 & 39.9 & 59.5 & 76.4 \\
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}llllll@{}}
+\caption{以各 VLM 作为策略主干的机器人操作成功率（\%）。粗体：最佳结果。}\label{tab:7}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{6}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{主干} & \multirow{2}{*}{LIBERO} &
+\multirow{2}{*}{LIBERO-Plus} & \multicolumn{2}{l}{%
+RoboTwin 2.0} & \multirow{2}{*}{RoboSPA- Spatial} \\
+& & & Easy & Hard & \\
+开放权重模型 & & & & & \\
+Qwen3-VL-4B-Instruct & 97.9 & 82.2 & 74.7 & 9.3 & 56.2 \\
+Qwen3.5-4B & 98.3 & 85.1 & 78.2 & 16.3 & 58.0 \\
+Molmo3-4B & 98.2 & 86.2 & 78.9 & 28.7 & 62.8 \\
+\end{longtable}
+}
+
+Molmo3 相比 Molmo2 在通用性能上没有退化。在 Molmo2 的图像 QA、视频 QA、视频跟踪与视频指向基准上，Molmo3 的平均表现几乎持平。这意味着 Molmo3 的新能力并非以牺牲通用能力为代价。我们确实观察到长视频基准有小幅下降，原因是缺少长上下文微调阶段，以及不允许跨帧双向注意力；这两项是为控制算力而移除的，可以很容易地重新引入 Molmo3 模型与训练配方。
+
+消融实验。表 10 对关键设计选择做消融。受算力约束，消融在 stage 1 的 4B 模型上进行，或在针对单一能力数据集微调后的 stage 1 4B 模型上进行。讨论见各表标题。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}llllllll@{}}
+\caption{MolmoSpaces-Bench 结果。报告使用 MolmoBot 报告中 Franka 评测设置在 1,000 个 episode 上的 oracle 成功率。粗体：最佳结果。}\label{tab:8}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{8}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{模型} & \multicolumn{4}{l}{%
+Pick} & \multicolumn{3}{l@{}}{%
+Pick \& Place} \\
+& MSProc & Classic Filament RandCam & & & Into & Next-To Color & \\
+π0.5 & 18.1 & 6.4 & 7.0 & 8.0 & 11.7 & 8.2 & 10.4 \\
+π0.5-Finetuned & 48.0 & 28.3 & 25.8 & 29.7 & 43.5 & 28.4 & 48.3 \\
+MolmoBot-Pi0 & 66.2 & 35.7 & 33.3 & 39.8 & 44.7 & 24.7 & 46.2 \\
+MolmoBot-Img & 92.2 & 63.5 & 61.4 & 62.1 & 63.0 & 21.0 & 67.8 \\
+Molmo3Bot-Img & 93.0 & 69.0 & 64.8 & 71.5 & 66.0 & 51.2 & 69.7 \\
+\end{longtable}
+}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/d99107bc7f07950a69c96851ab8cdd158ecb3a2f552338f51f1769088266e30e.jpg}}
+
+{\footnotesize
+\begin{longtable}[]{@{}ll@{}}
+\caption{真实世界 DROID 部署结果。4 个任务共享同一个零样本初始场景，统计 10 次试验中的成功次数。粗体：最佳结果。}\label{tab:9}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{2}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{任务} & 模型 \\
+& MolmoBot-Img Molmo3Bot-Img \\
+tape-in-brown-bowl & 9 / 10 10 / 10 \\
+copper-mug-on-tray & 5 / 10 7 / 10 \\
+apple-next-to-can & 4 / 10 7 / 10 \\
+lemon-in-white-bowl & 3 / 10 6 / 10 \\
+\end{longtable}
+}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  指向（stage 1）。审计（audit）并加入 hard negatives 改进了 PixMo-Points 数据集，而文本坐标损害了指向。
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& PixMo-Pts.2 F1 & SACo/Gold F1 & pmF1 \\
+\hline
+基线 & 86.5 & 85.5 & 86.8 \\
+\hline
+-audit & 84.6 & 80.0 & 82.1 \\
+\hline
+-hard neg. & 86.3 & 69.6 & 87.9 \\
+\hline
+文本坐标 & 83.7 & 84.7 & 85.0 \\
+\hline
+\end{longtable}
+}
+
+SACo/Gold
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  分割（stage 1）。Rough. 度量周长相对同面积圆盘周长的比值，comp. 统计连通分量数。移除 anchor 会使掩码被错误拆分或合并，而移除 conv 或 diffusion 会使掩码更粗糙、更破碎。
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& pmF1 rough. comp. & \\
+\hline
+GT & 1.49 & 1.56 \\
+\hline
+基线 & 59.1 1.53 & 2.96 \\
+\hline
+-anchor & 43.5 2.01 & 6.24 \\
+\hline
+-conv & 57.7 1.56 & 3.98 \\
+\hline
+-diffusion & 57.0 1.65 & 4.16 \\
+\hline
+\end{longtable}
+}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  3D 检测（微调）。2D-to-3D 增广使指代表达 3D 检测成为可能，anchor jitter 让它更有效。按深度顺序生成 box 对 Omni3D 无益，且损害 RefDet3D，可能是与其他任务所用的栅格顺序不匹配所致。Omni3D 是六个子集各 2k 样本上的平均
+  \(\mathrm { A P } _ { 3 D }\)，因此与表 47 不可比。
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Omni3D \textbackslash mathrm \{ A P \} \_ \{ 3 D \} & RefDet3D F1 \\
+\hline
+基线 40.4 & 67.7 \\
+\hline
+-2D-to-3D 40.7 & 48.0 \\
+\hline
+-anchor jitter 39.6 & 65.9 \\
+\hline
+depth order 39.3 & 65.7 \\
+\hline
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+\multicolumn{5}{@{}l@{}}{%
+NYUv2 iBims OASIS N.-Eval} \\
+\hline
+基线 & 66.5 & 85.6 & 28.8 & 73.7 \\
+\hline
+-sensor & 61.5 & 78.9 & 27.4 & 48.3 \\
+\hline
+-estimator & 58.3 & 79.4 & 13.3 & 71.5 \\
+\hline
+-rendered & 55.6 & 83.3 & 28.0 & 72.4 \\
+\hline
+未验证 & 55.5 & 83.7 & 28.4 & 66.6 \\
+\hline
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+\multicolumn{4}{@{}l@{}}{%
+2D 3D 3D real 3D sim} \\
+\hline
+基线 & 83.6 64.9 & 66.5 & 62.4 \\
+\hline
+-shuffling & 14.4 3.4 & 0.5 & 7.7 \\
+\hline
+-simulation & 80.0 29.7 & 58.4 & -13.3 \\
+\hline
+-2D 数据 & 53.0 & 54.4 & 50.9 \\
+\hline
+\end{longtable}
+}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  表面法线（stage 1）。所有数据源都重要，尤其是用于精度的传感器标签数据、用于野外场景的估计器数据，以及用于室内场景的渲染数据。将一半深度传感器标签替换为被我们点级检查拒绝的标签，会使 Normal-Eval 下降 7.1 分，并削减全部 NormPoints 数据的一半以上。
+
+  (e) 多视角指向（微调）。shuffling 让任意视角都可作为参考视角；模拟场景提供了大部分 3D 标签，缺少它们时即使在真实数据源上 3D 指标也会下降。去掉 2D 数据后，真实与模拟数据源的 3D 指标都下降 12 分，说明 2D 对应关系同样能教授 3D（2D 指标不可比；附录 E.5）。
+\item
+  DoPoints（微调）。人工放置的点与动作优于由 VLM（Gemini 3.8 Flash）放置的点与动作，提升主要来自动作，说明人在回路的数据流水线对该任务至关重要。
+\end{enumerate}
+
+{\footnotesize
+\begin{longtable}[]{@{}lllll@{}}
+\caption{消融实验。每行移除或改变一个组件；灰色底纹行是其所属子表的对照。各子表要么改动 stage-1 配方并与 stage-1 模型比较，要么在单一任务数据上微调 stage-1 checkpoint。}\label{tab:10}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{5}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multicolumn{2}{@{}l}{%
+} & SUS & S \_ \{ s p a \} & S \_ \{ v e c \} \\
+\multirow{2}{*}{Object} & 基线 & 37.9 & 71.6 77.5 & \\
+& VLM 点 & 31.3 & 68.0 & 67.4 \\
+\multirow{2}{*}{Task} & 基线 & 42.0 & 81.8 & 74.0 \\
+& VLM 点 & 28.4 & 80.9 & 50.5 \\
+\end{longtable}
+}

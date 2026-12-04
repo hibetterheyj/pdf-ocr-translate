@@ -1,0 +1,73 @@
+Pointing
+PixMoPoints2
+Point to the saddle
+<points coords=" pt 1 pt 2 pt 3 pt 4 stop
+">saddle</points>
+Point to the windows
+<points coords=" pt 1 pt 2 pt 3 pt 4 pt 5… stop
+">windows</points>
+Point to the blue fingernails
+<points coords=" pt 1 pt 2 pt 3 pt 4 stop ">blue
+fingernails</points>
+Segmentation
+PixMo-Seg
+I'd like a mask of each field of grass, please.
+<seg coords=" pt mask pt mask stop ">field of
+grass</seg>
+Segment the search bar in the image.
+<seg coords=" pt mask stop ">search bar</seg>
+Cut out every door in the image.
+<seg coords=" pt mask pt mask pt mask stop
+">door</seg>
+3D Detection
+Omni3D
+Find the 3D boxes for table.
+<box3d coords=" pt ctr 1.277 0.64 0.75 1.51
+0.91 0.20 -0.36 0.04 0.83 0.56 pt ctr 0.441
+0.71 0.74 1.16 -0.41 0.52 -0.75 0.04 0.83
+0.56 stop ">table</box3d>
+Find the 3D boxes for motorcycle.
+<box3d coords=" pt ctr 3.570 0.67 1.19 2.01
+0.01 0.01 -1.00 -0.04 1.00 0.01 stop
+">motorcycle</box3d>
+Find the 3D boxes for chair.
+<box3d coords=" pt ctr 0.989 0.54 0.55 0.60
+0.61 0.48 -0.63 0.04 0.78 0.63 stop
+">chair</box3d>
+Referring
+3D/Geometry
+RefDepth,
+RefNormal, RefMVP,
+RefDet3D-Eval
+Do you see any the rectangular sign indicating
+parking regulations? Point to them and give
+their surface normals.
+<pointsn coords=" pt 1 2 0.6908 -0.0888
+-0.7176 stop "/>
+RefNormal-Eval
+Can you find asphalt road surface in the
+foreground and estimate the distance from the
+camera?
+<points3d coords=" pt 1 1 4.91 stop ">asphalt
+road surface in the foreground</points3d>
+RefDepth-Eval
+Find the 3D boxes for left monitor.
+<box3d coords=" pt ctr 1.044 0.06 0.61 0.85
+-1.00 0.01 -0.01 0.01 1.00 0.01 stop ">left
+monitor</box3d>
+RefDet3D-Eval
+3D Point
+Distance
+Distance-Eval
+Measure the distance between ⊙ and ⊙.
+0.71 m
+GT: 0.685 m
+How far is it from ⊙ to ⊙?
+2.7 m
+GT: 2.65 m
+Estimate the 3D distance between ⊙ and ⊙.
+10.1 m
+GT: 13.9 m
+Figure 12 Qualitative examples: mid-level grounding. Masks and 3D boxes are drawn in color. In the outputs,
+mask and ctr mark mask and box-center tokens.
+93

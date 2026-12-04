@@ -1,0 +1,51 @@
+C.3
+Stage 1
+Stage 1 is image-only, with one image per example tiled into up to 8 crops (16 for synthetic GUI pointing); a
+sequence holds up to 22 image slots. Examples are packed into 4,096-token sequences, 3.12 per sequence on
+average with under 1% padding. Both sizes train for 32,322 steps at a global batch of 128 sequences, which
+draws 12.9M examples over 51 groups. By draws, the mixture is captions (27.7%; five epochs of PixMo-Cap
+with transcripts), camera intrinsics (21.0%; six sources, four epochs), pointing (13.1%; about 3.4 epochs over
+PixMo-Points, PixMo-Count, CoSyn-Point, COCO and synthetic GUI pointing), surface normals (11.7%),
+point-to-depth (8.2%, of which 3.1% has a depth map as input), OCR (7.7%; text-rich captions and olmOCR),
+text-only data (7.6%; one epoch of filtered Tulu), point-to-point (2.7%) and captions with a depth map as
+input (0.2%). A further 10% of PixMo-Points answers are added, alongside the originals, as pseudo 3D-point
+and pseudo surface-normal copies; their added 3D values are random and receive no loss, while the 2D point
+is still supervised. The 4B model trains on 32 B300 GPUs and the 8B model on 64.
+C.4
+Stage 2
+Stage 2 initializes from the final stage-1 checkpoint, with weights only and a new optimizer state and schedule.
+Its mixture (Table 1) has three parts. The first is Molmo2’s SFT mixture without its image-pointing group
+(34.9% of draws), kept at Molmo2’s group proportions and at the 14.1M draws those groups received in
+Molmo2-4B’s SFT run. The second replays stage 1 (20.5%; the image pointing, OCR, depth, normals and
+camera rows of Table 1): the stage-1 pointing data at its full stage-1 count, point-to-point and OCR, and
+camera intrinsics, depth, surface normals and MolmoSpaces pinned as fixed fractions. The third is data new
+in stage 2 (44.6%; the embodied, multi-view, 3D boxes, spatial QA and affordance rows), where the affordance
+row also holds DoPoints. An extra 10% of pointing and tracking answers are added as pseudo 3D-box copies,
+and of PixMo-Points and PixMo multi-point answers as pseudo 3D-point and surface-normal copies, with the
+same masking as in stage 1.
+Sequences are 16,384 tokens, padded to full length and filled by a dynamic packer (Clark et al., 2026b); the
+step count assumes 5.97 examples per sequence. A sequence holds up to 8 images or up to 128 video frames
+sampled at no more than 2 fps, pooled 3×3; 3D detection posed as video and spatial QA use at most 32
+frames. Images use up to 8 crops, and pointing data uses a 24-crop high-resolution mode 30% of the time.
+Attention is bidirectional within each image. Both sizes train on 64 B300 GPUs.
+C.5
+Hyperparameters
+Table 28 lists the settings of both stages. The two sizes share every setting except the starting LLM, the
+stage-1 GPU count and the 8B model’s activation checkpointing of every other LLM block, which it needs to
+fit in memory.
+C.6
+Training Time
+Table 29 gives the training time of Molmo3-4B and Molmo3-8B. In stage 2, a high proportion of the computation
+comes from the ViT because, for videos, 9 patches in the ViT are processed for each visual token in the LLM,
+so the larger LLM adds only 19% to the stage-2 time. We use the final checkpoint of each stage, with no
+selection on evaluation results.
+D
+Evaluation Details
+This section gives the protocol, baselines and full results for each benchmark in Section 5.
+D.1
+Depth Estimation
+Tasks and benchmarks. We evaluate depth on three benchmarks, Molmo3-Depth-Eval, Molmo3-RefDepth-Eval
+and Molmo3-Distance-Eval, whose results are in Tables 30, 31 and 32. Molmo3-Depth-Eval tests Point to
+Depth (Section A.2) with 10 points per image. It covers 17 datasets in five domains: indoor and outdoor
+scenes (Silberman et al., 2012; Song et al., 2015; Yeshwanth et al., 2023; Koch et al., 2018; Schops et al.,
+53

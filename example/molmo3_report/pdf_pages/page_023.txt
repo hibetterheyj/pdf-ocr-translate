@@ -1,0 +1,50 @@
+L. Ma, Y. Ye, F. Hong, V. Guzov, Y. Jiang, R. Postyeni, L. Pesqueira, A. Gamino, V. Baiyya, H. J. Kim, et al.
+Nymeria: A Massive Collection of Multimodal Egocentric Daily Motion in the Wild. In ECCV, 2024a.
+T. Ma, Z. Wang, J. Zhou, M. Wang, and J. Liang. GLOVER: Generalizable Open-Vocabulary Affordance Reasoning
+for Task-Oriented Grasping. arXiv preprint arXiv:2411.12286, 2024b.
+T. Ma, J. Zheng, Z. Wang, Z. Gao, J. Zhou, and J. Liang. GLOVER++: Unleashing the Potential of Affordance
+Learning from Human Behaviors for Robotic Manipulation. In CoRL, 2025a.
+W. Ma, H. Chen, G. Zhang, Y.-C. Chou, J. Chen, C. De Melo, and A. Yuille. 3DSRBench: A Comprehensive 3D
+Spatial Reasoning Benchmark. In ICCV, 2025b.
+W. Ma, Y.-C. Chou, Q. Liu, X. Wang, C. de Melo, J. Xie, and A. Yuille. SpatialReasoner: Towards Explicit and
+Generalizable 3D Spatial Reasoning. In NeurIPS, 2025c.
+W. Ma, W. Ren, Y. Jia, Z. Li, P. Nie, G. Zhang, and W. Chen. VideoEval-Pro: Robust and Realistic Long Video
+Understanding Evaluation. arXiv preprint arXiv:2505.14640, 2025d.
+A. Majumdar, A. Ajay, X. Zhang, P. Putta, S. Yenamandra, M. Henaff, S. Silwal, P. Mcvay, O. Maksymets, S. Arnaud,
+et al. OpenEQA: Embodied Question Answering in the Era of Foundation Models. In CVPR, 2024.
+Y. Man, S. Wang, et al. LocateAnything3D: Vision-Language 3D Detection with Chain-of-Sight. In CVPR, 2026.
+K. Mangalam, R. Akshulakov, and J. Malik. EgoSchema: A Diagnostic Benchmark for Very Long-form Video Language
+Understanding. In NeurIPS Datasets and Benchmarks Track, 2023.
+J. Mao, J. Huang, A. Toshev, O. Camburu, A. L. Yuille, and K. Murphy.
+Generation and Comprehension of
+Unambiguous Object Descriptions. In CVPR, 2016.
+A. Masry, J. Q. Tan, S. Joty, E. Hoque, et al. ChartQA: A Benchmark for Question Answering about Charts with
+Visual and Logical Reasoning. In Findings of ACL, 2022.
+M. Mathew, D. Karatzas, and C. Jawahar. DocVQA: A Dataset for VQA on Document Images. In WACV, 2021.
+M. Mathew, V. Bagal, R. Tito, D. Karatzas, E. Valveny, and C. Jawahar. InfographicVQA. In WACV, 2022.
+F. Meng, J. Wang, C. Li, Q. Lu, H. Tian, T. Yang, J. Liao, X. Zhu, J. Dai, Y. Qiao, P. Luo, K. Zhang, and W. Shao.
+MMIU: Multimodal Multi-image Understanding for Evaluating Large Vision-Language Models. In ICLR, 2025.
+G. A. Miller. WordNet: A LexicalDatabase for English. Communications of the ACM, 1995.
+F. Milletari, N. Navab, and S.-A. Ahmadi. V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image
+Segmentation. In 3DV, 2016.
+K. Mo, L. Guibas, M. Mukadam, A. Gupta, and S. Tulsiani. Where2Act: From Pixels to Actions for Articulated 3D
+Objects. In ICCV, 2021.
+A. Myers, C. L. Teo, C. Fermüller, and Y. Aloimonos. Affordance Detection of Tool Parts from Geometric Features.
+In ICRA, 2015.
+A. Nguyen, D. Kanoulas, D. G. Caldwell, and N. G. Tsagarakis. Object-Based Affordances Detection with Convolutional
+Neural Networks and Dense Conditional Random Fields. In IROS, 2017.
+E.-R. Nguyen, H. Le, D. Samaras, and M. S. Ryoo. Phrase-Instance Alignment for Generalized Referring Segmentation.
+In CVPR Workshops (PVUW), 2026.
+A. O’Neill, A. Rehman, A. Maddukuri, A. Gupta, A. Padalkar, A. Lee, A. Pooley, A. Gupta, A. Mandlekar, A. Jain,
+et al. Open X-Embodiment: Robotic Learning Datasets and RT-X Models. In ICRA, 2024.
+OpenAI.
+GPT-5.1 Instant and GPT-5.1 Thinking System Card Addendum.
+https://openai.com/index/
+gpt-5-system-card-addendum-gpt-5-1/, 2025.
+OpenAI. Introducing GPT-5.4 mini and nano. https://openai.com/index/introducing-gpt-5-4-mini-and-nano/,
+2026a.
+OpenAI. GPT-6 Astra System Card. https://deploymentsafety.openai.com/gpt-6-astra, 2026b.
+OpenAI. Introducing GPT-6 Sol and Luna. https://openai.com/index/introducing-gpt-6-sol-and-luna/, 2026c.
+S. Palan and C. Schitter. Prolific.ac—A Subject Pool for Online Experiments. Journal of Behavioral and Experimental
+Finance, 2018.
+23

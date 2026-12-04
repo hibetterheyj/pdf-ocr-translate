@@ -1,0 +1,90 @@
+point acc.
+Real
+Tiled
+Blank
+Molmo3
+100.0 100.0 100.0
+−p2p
+92.5
+85.0
+87.5
+−abs. pos.
+100.0
+55.0
+60.0
+−abs. pos. −p2p
+95.0
+57.5
+60.0
+(a) Point-to-point. Removing point-to-point data or ab-
+solute position embeddings reduces how robustly the model
+understands input points. We report accuracy at returning
+a random input point on real images and on adversarial
+tiled (a 14×14 patch from a real image, repeated) and
+blank (all gray) images.
+cap F1
+RGB +depth
+Molmo3
+51.6
+51.0
+−depth caps
+51.9
+46.5
+(b) Depth. Caption + depth data is needed to
+avoid a depth input bias. Cap F1 is measured
+following Deitke et al. (2025) on a held out cap-
+tioning eval set.
+Table 56 Additional stage-1 ablations. All experiments use the stage-1 Molmo3-4B as the baseline.
+mIoU
+mIoU-pos
+pF1
+pmF1
+SAM 3
+53.5
+49.1
+50.2
+44.8
+Molmo3-4B
+68.9
+67.4
+74.5
+48.0
+Molmo3-8B
+68.7
+67.2
+73.9
+48.0
+SAM 3 agent
+66.8
+68.4
+69.9
+55.5
+Table 57 The PixMo-Points-V2 segmentation agent on PixMoPoints-Eval2. mIoU-pos and pF1 show mean IoU
+and F1 with an IoU threshold of 0.5 on the 1,066 queries with at least one ground-truth mask.
+E
+Additional Experiments
+We include additional stage-1 ablations on the point-to-point data and the caption-with-depth input in
+Table 56, see the captions for discussion. Several more detailed studies and experiments are below.
+E.1
+Segmentation Agent
+We evaluate the SAM 3 agent used for data generation (Appendix A.10) on the 1,215 queries of PixMoPoints-
+Eval2, with the same settings and no access to the ground-truth points, and score its masks like those of any
+other model (Table 57). Compared to Molmo3, the strong pmF1 scores suggest that it is better at producing
+fine-grained masks. However, it is worse at localization, as indicated by a lower F1 score when using an IoU
+threshold of 0.5, and poor refusal performance which harms its overall mIoU.
+E.2
+Depth-as-Input
+Table 58 compares stage-1 models trained with and without depth as input. Without depth at test time, the
+depth-trained model matches or slightly exceeds the RGB-only model in every domain (e.g., 86.1 vs. 83.9
+δ1.25 on Robot), so learning to use depth costs nothing when it is unavailable. Given depth, it improves on
+every domain of both benchmarks, most where the input depth is dense: +16.7 δ1.25 on Indoor & Outdoor
+and +19.5 on Ego & Exo. On Driving, where LiDAR depth is very sparse, the gain shrinks to +3.5 on
+Molmo3-Depth-Eval and +0.5 on Molmo3-RefDepth-Eval.
+E.3
+Surface Normal Pointing
+Setup. Each run is a 4B stage-1 model trained for the same number of steps as the final stage-1 model, with
+one part of the NormPoints data changed and the rest of the mixture kept; because of limited compute, each
+run has one seed. All runs are evaluated on RGB input only. We report accuracy within 22.5◦and 11.25◦on
+Molmo3-Normal-Eval, on all points and on the answerable points, and the standard paired ∆: the change in
+the mean accuracy over NYUv2 (test), iBims-1 and OASIS (val).
+82

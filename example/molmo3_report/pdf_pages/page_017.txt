@@ -1,0 +1,49 @@
+E. Brown, A. Ray, R. Krishna, R. Girshick, R. Fergus, and S. Xie. SIMS-V: Simulated Instruction-Tuning for Spatial
+Video Understanding. arXiv preprint arXiv:2511.04668, 2025.
+H. Caesar, V. Bankiti, A. H. Lang, S. Vora, V. E. Liong, Q. Xu, A. Krishnan, Y. Pan, G. Baldan, and O. Beijbom.
+nuScenes: A Multimodal Dataset for Autonomous Driving. In CVPR, 2020.
+W. Cai, I. Ponomarenko, J. Yuan, X. Li, W. Yang, H. Dong, and B. Zhao. SpatialBot: Precise Spatial Understanding
+with Vision Language Models. In ICRA, 2025.
+Z. Cai, R. Wang, C. Gu, F. Pu, J. Xu, Y. Wang, W. Yin, Z. Yang, C. Wei, Q. Sun, et al. Scaling Spatial Intelligence
+with Multimodal Foundation Models. In CVPR, 2026.
+N. Carion, L. Gustafson, Y.-T. Hu, S. Debnath, R. Hu, D. Suris Coll-Vinent, C. Ryali, K. V. Alwala, H. Khedr,
+A. Huang, et al. SAM 3: Segment Anything with Concepts. In ICLR, 2026.
+A. Chang, A. Dai, T. Funkhouser, M. Halber, M. Niessner, M. Savva, S. Song, A. Zeng, and Y. Zhang. Matterport3D:
+Learning from RGB-D Data in Indoor Environments. In 3DV, 2017.
+B. Chen, Z. Xu, S. Kirmani, B. Ichter, D. Sadigh, L. Guibas, and F. Xia. SpatialVLM: Endowing Vision-Language
+Models with Spatial Reasoning Capabilities. In CVPR, 2024a.
+D. Chen, T. Kasarla, Y. Bang, M. Shukor, W. Chung, J. Yu, A. Bolourchi, T. Moutakanni, and P. Fung. Action100M:
+A Large-scale Video Action Dataset. In CVPR Workshops (EgoVis), 2026a.
+P. Chen, Y. Lou, S. Cao, J. Guo, L. Fan, Y. Wu, L. Yang, L. Ma, and J. Ye. SD-VLM: Spatial Measuring and
+Understanding with Depth-Encoded Vision-Language Models. In NeurIPS, 2025.
+T. Chen, Z. Chen, B. Chen, Z. Cai, Y. Liu, Z. Li, Q. Liang, X. Lin, Y. Ge, Z. Gu, et al. RoboTwin 2.0: A Scalable
+Data Generator and Benchmark with Strong Domain Randomization for Robust Bimanual Robotic Manipulation.
+In ICML, 2026b.
+W. Chen, Z. Fu, D. Yang, and J. Deng. Single-Image Depth Perception in the Wild. In NeurIPS, 2016.
+W. Chen, S. Qian, D. Fan, N. Kojima, M. Hamilton, and J. Deng. OASIS: A Large-Scale Dataset for Single Image 3D
+in the Wild. In CVPR, 2020.
+Y. Chen, Y. Ge, Y. Ge, M. Ding, B. Li, R. Wang, R. Xu, Y. Shan, and X. Liu. EgoPlan-Bench: Benchmarking
+Multimodal Large Language Models for Human-Level Planning. IJCV, 2026c.
+Y.-C. Chen, W.-H. Li, C. Sun, Y.-C. F. Wang, and C.-S. Chen. SAM4MLLM: Enhance Multi-Modal Large Language
+Model for Referring Expression Segmentation. In ECCV, 2024b.
+A.-C. Cheng, H. Yin, Y. Fu, Q. Guo, R. Yang, J. Kautz, X. Wang, and S. Liu. SpatialRGPT: Grounded Spatial
+Reasoning in Vision-Language Models. In NeurIPS, 2024.
+A.-C. Cheng, Y. Fu, Y. Ji, L. Zhu, G. Zhan, Z. Zhang, Z. Yang, S. Han, Y. Lu, P. Molchanov, V. N. Murali, J. Kautz,
+X. Wang, H. Yin, and S. Liu. Grounded 3D-Aware Spatial Vision-Language Modeling. In CVPR, 2026.
+L. Cheng, J. Duan, Y. R. Wang, H. Fang, B. Li, Y. Huang, E. Wang, A. Eftekhar, J. Lee, W. Yuan, et al. PointArena:
+Probing Multimodal Grounding Through Language-Guided Pointing. arXiv preprint arXiv:2505.09990, 2025.
+X. Cheng, P. Wang, and R. Yang. Depth Estimation via Affinity Learned with Convolutional Spatial Propagation
+Network. In ECCV, 2018.
+C. Clark, Y. Yang, J. S. Park, Z. Ma, J. Zhang, R. Tripathi, M. Salehi, S. Lee, T. Anderson, W. Han, et al. MolmoPoint:
+Better Pointing for VLMs with Grounding Tokens. In ECCV, 2026a.
+C. Clark, J. Zhang, Z. Ma, J. S. Park, M. Salehi, R. Tripathi, S. Lee, Z. Ren, C. D. Kim, Y. Yang, et al. Molmo2:
+Open Weights and Data for Vision-Language Models with Video Understanding and Grounding. In CVPR, 2026b.
+G. Comanici, E. Bieber, M. Schaekermann, I. Pasupat, N. Sachdeva, I. Dhillon, M. Blistein, O. Ram, D. Zhang,
+E. Rosen, et al. Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and
+Next Generation Agentic Capabilities. arXiv preprint arXiv:2507.06261, 2025.
+A. Dai, A. X. Chang, M. Savva, M. Halber, T. Funkhouser, and M. Nießner.
+ScanNet: Richly-annotated 3D
+Reconstructions of Indoor Scenes. In CVPR, 2017.
+M. Dai, W. Cheng, J.-j. Liu, S. Yang, W. Cai, Y. Sun, and W. Yang. DeRIS: Decoupling Perception and Cognition for
+Enhanced Referring Image Segmentation through Loopback Synergy. In ICCV, 2025.
+17

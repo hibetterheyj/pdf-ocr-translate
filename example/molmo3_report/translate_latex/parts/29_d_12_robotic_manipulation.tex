@@ -1,0 +1,112 @@
+\subsection{D.12 机器人操作}\label{d.12-robotic-manipulation}
+
+我们在两种设定下研究 Molmo3-4B 作为机器人策略骨干：模拟环境中的受控骨干对比（只有 VLM 变化），以及真实世界部署——策略骨干从 Molmo3-4B 出发，同时使用与 MolmoBot-Img（Deshpande et al., 2026）相同的数据训练。
+
+骨干对比。我们将每个 VLM 用作视觉-语言-动作策略的骨干，动作头与训练配方相同，因此只有骨干变化。我们报告两种动作头：OFT（Kim et al., 2025），并行回归动作块；以及 \(\pi _ { 0 }\) 风格动作专家（Black et al., 2025a），一个 flow-matching transformer，其第 i 层关注 LLM 第 i 层的键与值。我们将 Molmo3-4B 与 Qwen3-VL-4B-Instruct 和 Qwen3.5-4B 比较（OFT 见表 7，\(\pi _ { 0 }\) 头见表 50）。LIBERO（Liu et al., 2023a）有四个任务套件；LIBERO-Plus（Fei et al., 2026）对相同任务施加 10,030 种扰动，例如相机、光照与布局的变化，并用在 LIBERO 上训练的策略评测。RoboTwin 2.0（Chen et al., 2026b）有 50 个双臂任务，在干净（Easy）与随机化（Hard）设定下评测。RoboSPA-Spatial 是 RoboSPA（Fan et al., 2026）中空间推理的那一半：五个难度等级的 24 个抓取任务，在留出指令上评测。
+
+骨干协议。策略训练 40k 步，batch size 128，单一种子（对 RoboSPA-Spatial，一个策略覆盖全部 120 个变体，OFT 训练 11.1k 步，\(\pi _ { 0 }\) 头训练 22.2k 步）；LIBERO 策略使用 agent-view 模糊增强。动作头使用学习率 \(1 0 ^ { - 3 }\)。骨干在 OFT 下使用 \(1 0 ^ { - 5 }\)；对 \(\pi _ { 0 }\) 头，我们用 \(1 0 ^ { - 5 }\) 与 \(3 \times 1 0 ^ { - 5 }\) 训练每个骨干，并报告较优的 run。LIBERO 与 LIBERO-Plus 共用一个 run，RoboTwin 2.0 Easy 与 Hard 亦然。我们对每个 LIBERO 套件运行 500 个 episode，每个 LIBERO-Plus 变体运行一个，RoboTwin 2.0 与 RoboSPA-Spatial 上每个任务或变体运行 100 个。所有骨干在相同种子上评测；场景初始化失败的 episode（RoboTwin 2.0 上约 0.3\%，RoboSPA-Spatial 上约 2\%，各骨干完全相同）按官方评测的做法跳过。
+
+骨干结果。在 LIBERO 上，三个骨干彼此相差在 0.4 点以内，接近饱和。随着评测偏离训练分布，差距扩大：Molmo3-4B 在 LIBERO-Plus 上领先 1.1 点，在 RoboTwin 2.0 Easy 上领先 0.7 点，但在 RoboTwin 2.0 Hard 上领先 12.4 点（28.7\% 对 Qwen3.5 的 16.3\%），在需要解析指令中空间关系的 RoboSPA-Spatial 上领先 4.8 点。使用 \(\pi _ { 0 }\) 头（表 50）时，该模式在最难的设定上依然成立：Molmo3-4B 在 RoboTwin 2.0 Hard 上领先 3.2 点（25.0\% 对 Qwen3-VL 的 21.8\%），在 LIBERO-Plus 上领先 0.2 点，在 RoboSPA-Spatial 上持平（63.6\% 对 Qwen3.5 的 63.3\%），在 LIBERO 上落后 Qwen3.5 0.3 点，在 RoboTwin 2.0 Easy 上落后 1.3 点。这与深度结果一致：Molmo3 相对其他 VLM 的领先在机器人与模拟场景上最大（D.1 节）。
+
+真实世界部署。我们使用与 MolmoBot-Img（Deshpande et al., 2026）相同数量的 DROID 平台（Khazatsky et al., 2024）数据，并在 MolmoSpaces-Bench（Kim et al., 2026）以及 DROID 平台上的真实世界部署中评估性能。相应地，我们保持实验的训练成本与 MolmoBot-Img 相同，并沿用其训练超参数以便比较：配比比例、单帧观测、200k 训练步、1024 全局 batch size 与余弦 LR 调度器。我们遵循 Knowledge Insulation（Driess et al., 2025），用 Molmo3-4B 训练一个联合的基于注意力的 flow-matching 动作专家，同时保持与 MolmoBot-Img 相似的参数量。我们对状态与动作命令使用绝对关节位置表示，基于 FR3 关节限位与夹爪闭合位置按维度归一化到 {[}−1, 1{]}。我们修改 FAST（Pertsch et al., 2025）：截断尾部连续的零 DCT 系数，以 tokenization 视野 4、尺度 64、基于 4M 状态与动作块训练，并将似然仅限制在受约束的支撑集上（Lee et al., 2026a）。我们对 16 个未来动作视野与 8 个过去状态视野做 tokenize，并提供给 VLM 骨干；动作专家不对动作 token 执行注意力。我们将得到的策略称为 Molmo3Bot-Img。
+
+真实世界结果。我们在 MolmoSpaces-Bench 与真实世界 DROID 环境中的 4 个任务上评估 Molmo3Bot-Img。在 MolmoSpaces-Bench 中使用同步推理，每 8 步重规划一次，并在连续 16 步无状态变化时用 8 步翻转夹爪位置，以避免在初始位姿处空转。我们在不收集微调数据的零样本初始场景中评估真实世界 DROID 部署，并使用 RTC（Black et al., 2025b）以异步推理部署；为便于比较，我们对 MolmoBot-Img 做同样处理。我们确认 Molmo3-4B 超过 MolmoBot-Img，在有足够数据时可以作为真实世界机器人操作策略的有竞争力骨干，这与 MolmoSpaces-Bench 上 Molmo3Bot-Img 超过 MolmoBot-Img、\(\pi _ { 0 . 5 }\)（Intelligence et al., 2025）及其变体的趋势一致。
+
+\subsection{D.13 通用问答}\label{d.13-general-qa}
+
+我们用 Molmo2（Clark et al., 2026b）的基准在单图、多图与视频上评测通用问答，并使用其论文报告的数字将 Molmo3 与 Molmo2 和 MolmoPoint（Clark et al., 2026a）比较。
+
+图像基准。表 51 显示 Molmo3 在单图问答上与 Molmo2 相当或略高：单图均值为 Molmo3-4B 81.8、Molmo3-8B 82.8，而 Molmo2-4B 与 Molmo2-8B 为 80.4 与 81.7，MolmoPoint-8B 为 82.2。增益最大的是多图问答，均值在 4B 上从 57.8 升至 62.6，在 8B 上从 56.4 升至 63.6，主要来自 BLINK（+8.1 与 +12.7）和 MMIU（+5.3 与 +6.4）。在这些基准内部，Molmo3 在要求跨图对应、相对深度与相机运动的子任务上表现最好：Molmo3-4B 在 BLINK 的视觉对应上达到 87.8，在相对深度上达到 93.5；MMIU 的 3D 空间任务（例如选择某个视角的相机位姿或相机移动的方向）构成了其 MMIU 增益的大部分。我们将这些增益归因于训练相同技能的 stage-2 数据：Molmo3-MultiViewPoints 与 Molmo3-DepthPoints，以及 Molmo3-SR 和 Molmo3-ER 中询问视角间相机运动、跨视角对应与相对深度的空间与具身问答。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\caption{Molmo2、MolmoPoint 与 Molmo3 模型在图像理解、多图理解与计数基准上的图像基准结果。Molmo2 与 MolmoPoint 的数字来自其论文（Clark et al., 2026b,a）。最佳结果以粗体标出，次佳结果以下划线标出。}\label{tab:51}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{18}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& tstq (avi AI2D & (sr et 16) ChtOA test & 2022) DΛA tt a. & InrA (Mtte
+2021) t a. test & Va n t al. 20022) TxVVVOA t al. & VV.0 2019\%) & tes
+-yal ReaA et 17) & (x24) MMMU & Va ye l al. nT) Miasta tesntnnini 20224)
+& CouoA e a. et 4) (Beyer & (tttkke Pixunt & 20025) MMuirrnch et (Wanng
+& a1 et & {[}{]} t BINK Val (n & Im av. & vò Awurin & 均值 \\
+\hline
+Molmo2 & & & & & & & & & & & & & 2025a\%) & & & & \\
+\hline
+Molmo2-4B & 95.6 & 86.1 & 87.8 & 78.6 & 85.0 & 86.6 & 75.4 & 50.9 & 56.7
+& 93.9 & 88.1 & 60.5 & 55.5 & 57.5 & 80.4 & 57.8 & 75.6 \\
+\hline
+Molmo2-8B & 95.8 & 86.0 & 93.2 & 80.1 & 85.7 & 87.0 & 77.6 & 53.0 & 58.9
+& 93.7 & 88.5 & 63.7 & 54.2 & 51.3 & 81.7 & 56.4 & 76.3 \\
+\hline
+Molmo2-O-7B & 93.7 & 84.9 & 90.4 & 77.9 & 84.7 & 86.6 & 73.6 & 45.8 &
+54.2 & 95.1 & 88.9 & 58.4 & 51.7 & 50.5 & 79.7 & 53.5 & 74.1 \\
+\hline
+MolmoPoint & & & & & & & & & & & & & & & & & \\
+\hline
+MolmoPoint-8B & 96.4 & 86.8 & 93.8 & 83.0 & 86.0 & 87.2 & 77.4 & 53.7 &
+59.4 & 92.9 & 87.6 & 62.5 & 54.6 & 50.8 & 82.2 & 56.0 & 76.6 \\
+\hline
+Molmo3 & & & & & & & & & & & & & & & & & \\
+\hline
+Molmo3-4B & 95.9 & 87.1 & 95.0 & 85.3 & 84.9 & 86.6 & 73.6 & 50.6 & 57.4
+& 91.4 & 91.9 & 61.5 & 60.8 & 65.6 & 81.8 & 62.6 & 77.7 \\
+\hline
+Molmo3-8B & 97.2 & 88.0 & 94.9 & 84.5 & 85.6 & 87.0 & 74.5 & 55.1 & 62.3
+& 91.6 & 90.4 & 66.3 & 60.6 & 64.0 & 82.8 & 63.6 & 78.7 \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\caption{Molmo2、MolmoPoint 与 Molmo3 模型在各视频理解基准上的视频基准结果。Molmo2 与 MolmoPoint 的数字来自其论文（Clark et al., 2026b,a）。最佳结果以粗体标出，次佳结果以下划线标出。∗：Perception Test val，因为测试服务器已不再运行。}\label{tab:52}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{17}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& Xiaao N-X-OA test & atean Peren ercest 2021) test & 20023) MMVch e a."
+& e est (t t (l MMonch Vaan ns & emppas M 2025) test & 202446) Vie-MME
+et al. & Vi-de-snb et test 20025) & Tonnch tª 2025) test & t$\theta$ nM) MVU
+2027) Va & noz) 20256) M Vnch a" test & et Vid-Pro a) 2025g\%) test & tª
+(Ia) 20255d) test & aan Eocma 220023) & Shot t oavvg. & n v. &
+均值 \\
+\hline
+Molmo2 & & & & & & & & & & & & & a. test & & & \\
+\hline
+Molmo2-4B & 85.5 & 81.3 & 75.1 & 61.6 & 72.8 & 69.6 & 75.7 & 68.0 & &
+63.0 & 53.9 & 59.9 & 61.2 & 75.3 & 64.5 & 69.0 \\
+\hline
+Molmo2-8B & 86.2 & 82.1 & 75.9 & 62.2 & 73.4 & 69.9 & 75.8 & & 67.5 &
+60.2 & 52.8 & 60.4 & 62.0 & 76.0 & 64.1 & 69.0 \\
+\hline
+Molmo2-O-7B & 84.3 & 79.6 & 74.8 & 60.6 & 73.0 & 64.9 & 69.2 & 63.7 & &
+55.2 & 49.6 & 55.1 & 56.8 & 74.5 & 59.2 & 65.6 \\
+\hline
+MolmoPoint & & & & & & & & & & & & & & & & \\
+\hline
+MolmoPoint-8B & 86.3 & 82.3* & 75.2 & 61.4 & 74.4 & 69.6 & 76.9 & & 67.3
+& 62.4 & 52.5 & 58.0 & 63.0 & 75.9 & 64.2 & 69.1 \\
+\hline
+& & & & & & & & & & & & & & & & \\
+\hline
+Molmo3 & & 81.4* & 75.4 & 62.1 & 71.1 & 68.1 & 73.1 & 67.1 & & 62.0 &
+48.5 & 54.0 & 61.5 & 75.2 & 62.0 & 67.5 \\
+\hline
+Molmo3-4B Molmo3-8B & 85.9 86.0 & 81.9* & 75.4 & 62.0 & 73.2 & 68.7 &
+75.4 & 67.6 & & 60.4 & 48.1 & 53.8 & 63.2 & 75.7 & 62.5 & 68.0 \\
+\hline
+\end{longtable}
+}
+
+视频基准。表 52 显示 Molmo3 在短视频问答上与 Molmo2 和 MolmoPoint 相当：短问答均值为 Molmo3-4B 75.2、Molmo3-8B 75.7，而 Molmo2-4B 与 Molmo2-8B 为 75.3 与 76.0，MolmoPoint-8B 为 75.9。长视频问答是例外：Molmo3-4B 与 Molmo3-8B 平均为 62.0 与 62.5，比 Molmo2-4B 与 Molmo2-8B 的 64.5 与 64.1 低 2.5 与 1.6 点。这一差距主要来自 LVBench 与 VideoEval-Pro，而在 EgoSchema 上 Molmo3 相当或更好，为 61.5 与 63.2，对 61.2 与 62.0。我们将差距归因于相对 Molmo2 配方的两处改动。Molmo3 没有长上下文训练阶段（为控制计算量而略去），且其视觉 token 仅在帧内双向注意力，不跨帧，这提升了吞吐量（第 3 节），并与 vLLM（Kwon et al., 2023）所支持的方式一致。

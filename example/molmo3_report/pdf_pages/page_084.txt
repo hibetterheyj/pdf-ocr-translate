@@ -1,0 +1,120 @@
+Object SUS
+Task SUS
+Sspa
+Svec
+Arrow
+(∆)
+(∆)
+obj / task
+obj / task
+error
+Control
+37.9
+42.0
+71.6 / 81.8
+77.5 / 74.0
+13.9
+◦
+No motion
+19.7 (−18.2)
+35.2 (−6.8)
+71.9 / 81.8
+41.8 / 62.9
+–
+Angle
+38.0 (+0.2)
+42.8 (+0.9)
+71.5 / 81.5
+78.1 / 75.7
+13.4
+◦
+Direction words
+38.1 (+0.3)
+43.1 (+1.1)
+71.9 / 81.9
+78.4 / 75.8
+17.1
+◦
+Table 61 DoPoints ablations: motion encoding. Mean of two seeds; in parentheses, the SUS change from the control.
+Sspa: placement; Svec: motion; arrow error on held-out renders (Section E.4).
+Object SUS
+Task SUS
+Sspa
+Svec
+Arrow
+(∆)
+(∆)
+obj / task
+obj / task
+error
+Control
+37.9
+42.0
+71.6 / 81.8
+77.5 / 74.0
+13.9
+◦
+50% of object renders
+36.1 (−1.8)
+41.7 (−0.3)
+70.2 / 81.4
+77.0 / 74.3
+14.2
+◦
+25% of object renders
+34.4 (−3.4)
+41.1 (−0.9)
+68.5 / 81.8
+76.1 / 72.8
+20.0
+◦
+10% of object renders
+32.0 (−5.9)
+41.2 (−0.8)
+67.7 / 81.4
+74.9 / 73.4
+25.4
+◦
+50% of task frames
+37.2 (−0.6)
+40.3 (−1.7)
+71.0 / 80.7
+77.8 / 73.2
+13.8
+◦
+25% of task frames
+37.4 (−0.5)
+37.4 (−4.5)
+71.2 / 78.0
+77.1 / 73.2
+14.4
+◦
+Table 62 DoPoints ablations: data amount. Columns as in Table 61; smaller sets are up-weighted to the same
+number of steps.
+so the mixture is not saturated.
+E.4
+DoPoints
+Setup. We run the DoPoints ablations as fine-tunes of the 4B stage-1 checkpoint on DoPoints data alone, not
+inside stage 2, because a stage-2 run per ablation is too costly. Each run trains for 520 steps on the object
+renders, holding out 25 object types, and on the task frames, and we report the mean of two seeds. SUS is
+judged by Gemini 3.8 Flash. The control scores 37.9 object SUS and 42.0 task SUS; Molmo3-4B, trained
+with DoPoints inside stage 2, is 0.8 and 0.3 lower. We also report a judge-free arrow error on 1,189 held-out
+renders of the 25 left-out object types: each predicted point is matched to a ground-truth point within 10% of
+the image side, and where both carry an arrow we take the angle between the two directions, reporting the
+median over all such pairs (about 900 per run).
+The comparison of human and VLM-placed labels is in Table 10f.
+Motion encoding. Without motion (Table 61), object SUS falls from 37.9 to 19.7 and task Svec to 62.9, the
+score a model reaches by predicting holds, while placement is unchanged (71.9 vs. 71.6 on objects), so learning
+motion costs no placement. Encoding motion as an angle or as one of eight direction words changes object
+SUS by at most 0.3, within seed noise, and raises task SUS by 0.9 to 1.1; we keep vectors because they fill
+the same 3D slot as surface normals, which keeps motion in the same output format as the model’s other
+geometric answers, and because the word format coarsens arrows (17.1◦vs. 13.9◦).
+Data amount. Object SUS falls by about 2 points each time the renders are halved (Table 62), and the arrow
+error grows from 13.9◦to 25.4◦at 10%. Keeping a quarter of the task frames costs 4.5 task SUS, through
+step coverage and placement (Sspa 81.8 to 78.0) rather than motion. Neither part is saturated; because every
+run trains for the same number of steps, fewer examples also means more repetition of each.
+Task-data processing and joint training. Without the guide rewrite, no score moves beyond seed noise
+(Table 63), so the rewrite does not inflate the scores. Training one part alone, with as many of its examples as
+in the control, matches joint training (37.6 vs. 37.9 on objects, 42.0 vs. 42.0 on tasks), so training the two
+together costs neither.
+84

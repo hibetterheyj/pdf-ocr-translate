@@ -1,0 +1,72 @@
+\subsection{B.2 指向（pointing）}\label{b.2-pointing}
+
+Molmo3 通过为图像位置生成 key，再用 query 向量选择这些 key 来完成指向。
+
+图像 key。key 向量按三种粒度级别为图像或帧的位置构建。patch key 由每个视觉 token 的隐藏状态经线性层构建，每个覆盖 28 × 28 的 patch。patch 向量上施加 RoPE，使用的图像位置 id 按视觉 token 在 token 序列中出现的顺序编号。
+
+subpatch key 与位置 key 的构建方式是：先为每个 subpatch 构造隐藏状态，再用一个线性层从该隐藏状态同时得到 subpatch 向量和 16 个位置向量。隐藏状态由两部分相加而成：对应图像 token 隐藏状态经线性层的输出（该输出会被该 patch 池化出的所有 subpatch 复用），以及在 ViT patch 特征上做的 3 × 3 卷积。最终向量经 SwiGLU 激活、再经一个线性层，并将输出拆分为该 subpatch 的 17 个独立向量。subpatch 覆盖 14 × 14 像素，位置对应 3.5 × 3.5 像素区域。
+
+指向。指向通过依次生成三个特殊 token 完成：\textless PATCH\textgreater{}、\textless SUBPATCH\textgreater{}、\textless LOCATION\textgreater{}。每个 token 的隐藏状态经线性层映射为 query 向量。对于 patch query，向量会旋转到前一个 \textless PATCH\textgreater{} token 所预测的图像位置 id（若是第一个则旋转到 0），使 query 对准此前预测的 token。
+
+为预测一个点，三个特殊 token 按顺序生成，以由粗到细的方式选择一个点。\textless PATCH\textgreater{} token 的 query 与所有 patch key 做点积打分，选出得分最高的 patch。\textless SUBPATCH\textgreater{} token 的 query 与所选 patch 内所有 subpatch 的 key 打分，选出得分最高者；位置 query 同理。这些头训练时先对其各位置得分做 softmax，再用真值目标位置计算交叉熵损失。该损失在归一化或 token 加权之前直接加到对应 token 的交叉熵损失上。
+
+patch 打分在 patch 选择中加入了不再取点的选项，其得分硬编码为 0。若选中该选项，模型会被阻止生成 \textless SUBPATCH\textgreater{} token，从而不再添加点（见 B.7 节）。
+
+嵌入特殊 token。我们以不同方式嵌入三个特殊 token（\textless PATCH\textgreater{}、\textless SUBPATCH\textgreater{}、\textless LOCATION\textgreater{}）：
+
+• 对于 \textless PATCH\textgreater{}，用其对应视觉 token 的图像嵌入来嵌入。
+
+• 对于 \textless SUBPATCH\textgreater{}，先将 ViT 特征经线性层投影得到压缩表示，再经另一个线性层投影得到尺寸正确的嵌入。压缩表示不损害性能，并降低内存开销。
+
+• 对于 \textless LOCATION\textgreater{}，用一组针对每个位置学习到的嵌入来嵌入其位置。
+
+\subsection{B.3 分割}\label{b.3-segmentation}
+
+分割建立在指向架构之上，复用 key，但新增一个特殊 token 来生成分割专用的 query 向量。
+
+锚点。分割首先生成一个锚 \textless PATCH\textgreater{} token，训练它预测一个被 mask 完全覆盖的 patch。若不存在这样的 patch（即 mask 很小），则训练它预测被 mask 覆盖比例最大的 patch 之一。训练时，我们随机选择一个有效的真值 patch 放入输入序列。我们使用一个特殊的区域损失，通过 OR 损失训练 \textless PATCH\textgreater{} token 选择任意有效 patch：
+
+\[
+\mathcal { L } _ { \mathrm { r e g i o n } } = - \log \sum _ { p \in \mathcal { R } } \frac { \exp ( s _ { p } ) } { \exp ( s _ { \mathcal { O } } ) + \sum _ { q \in \mathcal { P } } \exp ( s _ { q } ) } ,\tag{1}
+\]
+
+其中 \(s _ { p }\) 是 token 对 patch
+\(p\) 的得分，\(s _ { \mathcal { O } } = 0\) 是停止指向类别的得分，
+\(\mathcal { P }\) 是样本中的 patch 集合，而
+\(\mathcal { R } \subseteq \mathcal { P }\) 是目标 mask 的有效锚 patch 集合。
+
+该损失是分配给 R 的总概率的负对数。当概率质量落在 \(\mathcal { R } _ {:}\) 中任意位置、而非某个任意选定的 patch 上时，损失最小。
+
+该 token 带旋转嵌入，并能像指向用的 token 一样返回停止指向类别。分割 token 的 patch query 用锚 patch 的位置作为其 RoPE 位置 id，但该位置不用于后续 token。
+
+分割 mask。接着生成一个 \textless SEG\_MASK\textgreater{} token。该 token 通过自己的一套线性层构建 patch、subpatch 和位置 query 向量。它们分别与所有对应的 key 向量打分，在三个粒度级别上产生 3 个 mask，求和得到最终 mask。这使模型相对于预处理后的输入图像具有 3.5 像素的分辨率。由于模型支持任意分辨率图像，可通过放大输入图像来提高输出分辨率。
+
+我们不嵌入 \textless SEG\_MASK\textgreater{} token。我们试验过使用 mask 内 token 的均值嵌入等方法，但发现并不能提升性能，原因可能是锚 patch 的嵌入已足以标记 mask 的位置。
+
+分割扩散。求和后的得分给每个位置一个自己的 logit，因此该头无法表达联合决策，例如仅当邻居被包含时才包含某位置。我们通过对 mask logit 做轻量级的学习式扩散来加入这种耦合，类似卷积空间传播（Liu et al., 2017; Cheng et al., 2018）。在 ViT 特征上的 \(3 \times 3\) 卷积为每个位置预测其八个邻居 \(j \in \mathcal { N } ( i )\) 各自的权重 \(w _ { i j }\)，以 tanh \(. ( \cdot ) / 8\) 为界，使其幅度之和至多为 1。每一步按下式更新每个位置的 logit \(m _ { i }\)：
+
+\[
+m _ { i } \leftarrow m _ { i } + \sum _ { j \in \mathcal { N } ( i ) } w _ { i j } ( m _ { j } - m _ { i } ) .\tag{2}
+\]
+
+正权重把位置拉向邻居、平滑 mask，负权重则将其推开、在物体边界处锐化 mask。我们应用两步，损失在扩散后的 logit 上计算，因此权重完全由 mask 监督端到端学习。权重只依赖图像、不依赖 query，因此每张图像只计算一次，供所有 mask 复用；推理时与图像 key 一起缓存。该卷积为零初始化，因此扩散最初是精确的空操作，加入它不会在训练开始时改变模型。
+
+分割损失。这会得到 N 个位置得分，N 为位置数。为得到这些得分的真值，我们用带抗锯齿的双线性缩放将真值二值 mask 缩放为同尺寸的软 mask，并用 focal（Lin et al., 2017）与 Dice（Milletari et al., 2016）损失来监督位置得分。
+
+\subsection{B.4 深度输入}\label{b.4-depth-input}
+
+Molmo3 可选地接受与输入图像对齐的度量深度图，\(\mathrm { e . g . }\)，来自机器人或 VR 头显上的 RGB-D 传感器。深度无效或缺失的像素，如天空、反射表面、稀疏 LiDAR 扫描之外的像素，是允许的，并会被显式标记。
+
+编码。深度被量化成每像素一个 8 位编码。有效深度截断到 {[}0.1, 250{]} m，并映射到 255 个对数间隔的分箱，
+
+\[
+c = 1 + { \mathrm { r o u n d } } \left( 2 5 4 \cdot { \frac { \log d - \log 0 . 1 } { \log 2 5 0 - \log 0 . 1 } } \right) ,\tag{3}
+\]
+
+
+
+编码 0 保留给无效像素。该深度编码用最近邻插值缩放，以匹配预处理器所做的任何图像缩放。使用最近邻是为了避免编码在深度不连续处或与无效像素之间被平均。
+
+嵌入。这为每个 ViT patch 得到 196 个值；我们将其嵌入为 (1) 重新缩放到 {[}−1, 1{]} 的深度编码，无效像素置 0，(2) 标记哪些像素具有有效深度的二值 mask，合计得到一个 392 维向量。一个线性层将该向量投影到 ViT 特征的维度，结果与位置嵌入一起加到这些特征上，然后再做池化和连接器。该投影为零初始化，因此加入深度输入不会在训练开始时改变模型，无深度的图像也恰好走纯 RGB 路径。由于 ViT 未经过支持深度的预训练，我们在 ViT 之后注入深度，使模型更容易利用它。将深度注入 ViT 特征而不是视觉 token 是有用的，因为指向时生成的 token 直接来自 ViT 特征（见 B.2 节）；因此这能让深度信息进入该 token 的嵌入。
+
+训练。这通过以深度图为输入的数据学习（见 A.11 节）。我们在两个训练阶段都加入这些数据。

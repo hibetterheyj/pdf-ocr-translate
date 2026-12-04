@@ -1,0 +1,98 @@
+Object SUS
+Task SUS
+Sspa
+Svec
+Arrow
+(∆)
+(∆)
+obj / task
+obj / task
+error
+Control
+37.9
+42.0
+71.6 / 81.8
+77.5 / 74.0
+13.9
+◦
+Guide rewrite off
+38.1 (+0.3)
+41.9 (−0.1)
+72.1 / 81.9
+77.4 / 73.5
+15.4
+◦
+Objects only
+37.6 (−0.3)
+–
+71.3 / –
+77.6 / –
+14.4
+◦
+Tasks only
+–
+42.0 (−0.0)
+– / 81.5
+– / 73.4
+–
+Table 63 DoPoints ablations: guide rewrite and joint training. Columns as in Table 61; single-part runs see as
+many examples of their part as the control.
+2D
+3D
+3D real
+3D sim
+Control
+83.6
+64.9
+66.5
+62.4
+−2D data
+−20.8
+†
+53.0
+∗
+54.4
+∗
+50.9
+∗
+−expressions
+84.4
+67.0
+70.4
+∗
+61.9
+Table 64 Multi-view pointing ablations. Localized J averaged over sources. Real: DL3DV, OakInk2, Argoverse 2;
+sim: Kubric, ManiSkill3. ∗: 95% interval excludes zero. †: without 2D training data the model answers in the 3D
+format, which cannot be parsed as 2D, so this measures format rather than 2D localization (2D AJ 68.2 vs. 85.6); this
+row uses the 2,907 2D rows without the RH20T wrist views.
+E.5
+Multi-View Pointing
+Setup. Each run fine-tunes the 4B stage-1 checkpoint on MVP data alone for 5,200 steps at a global batch of
+128 sequences, with attention within each view as in the final model, and removes or changes one part of the
+final MVP data; each run has one seed. We score the runs on 2D and 3D Molmo3-MVP-Eval and report
+Localized J (Section D.3) averaged over sources, with 95% paired bootstrap intervals; 3D leaves out Waymo,
+which has no hidden views, and real and simulated sources are also averaged separately. Localized J can fall
+below zero when a model points into hidden views.
+The view-shuffling and simulation ablations are in Table 10e, along with a summary of the 2D-data run below;
+here we report the remaining runs.
+2D data. Without the 2D legs and CrossPoint, 3D Localized J falls from 64.9 to 53.0 (Table 64), by a similar
+amount on real (66.5 to 54.4) and simulated (62.4 to 50.9) sources, so the 2D data, which outnumbers the 3D
+data 3.4 to 1, also teaches 3D correspondence.
+Expression queries. Without the expression queries, Molmo3-RefMVP-Eval joint Localized J falls from 61.5
+to 25.0 (−36.6 [−42.4, −27.4]), and the reference is found in 70.5% of rows instead of 88.6%; even when it
+is found, cross-view Localized J falls by 5.0 points ([−9.0, −1.1]). The expression queries also have a cost:
+without them, 3D Localized J on real sources is 3.9 points higher, while 2D, 3D overall and the simulated
+sources do not change significantly.
+E.6
+Spatial Reasoning
+Setup. To isolate the data choices of Molmo3-SR, we train the stage-1 checkpoint on spatial data alone,
+without the rest of the stage-2 mixture, for the same 1,000 steps in every run, and change one factor at a time
+(Table 65). Without condensation, the same number of QA pairs is drawn uniformly from the uncondensed
+pool; without grouping, each QA pair takes its own training row instead of sharing one with the other questions
+on the same visual input; and each capability ablation removes that capability’s questions from every source,
+including SPAR-7M and MSMU.
+Spatial data alone already carries most of the spatial skill. After 1,000 steps, the run on the full Molmo3-SR
+matches Molmo3-4B on 3DSRBench and is within 2.6 points on ViewSpatial and VSI-Bench, and its seven-
+benchmark average of 58.3 is above that of every open-weight model in Table 48. It trails Molmo3-4B most on
+SITE (34.2 vs. 54.6), which also tests the general image and video understanding that the rest of the stage-2
+85

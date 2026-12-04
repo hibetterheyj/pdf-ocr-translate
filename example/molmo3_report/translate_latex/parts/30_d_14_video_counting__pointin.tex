@@ -1,0 +1,187 @@
+\subsection{D.14 视频计数、指向与跟踪}\label{d.14-video-counting-pointing-and-tracking}
+
+我们在 Molmo2 与 MolmoPoint 的基准上评测视频计数、指向与跟踪，并用两篇论文报告的数字将 Molmo3 与 Molmo2、MolmoPoint 比较。
+
+计数与指向。表 53 显示 Molmo3 追平或超过 Molmo2 与 MolmoPoint。在 Molmo2-VC 上，Molmo3-4B 的准确率为 37.3，Molmo3-8B 为 36.8，而 Molmo2-4B 和 Molmo2-8B 分别为 34.3 和 35.5，MolmoPoint-8B 为 35.6。在 Molmo2-VP 上，两个规模模型的 F1 都高于 Molmo2 与 MolmoPoint：Molmo3-4B 为 41.2，Molmo3-8B 为 42.3，而 Molmo2-4B 为 39.9。两个规模模型在 BURST-VC 上都取得最佳准确率 62.1。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|@{}}
+\caption{BURST-VC 以及 Molmo2-VC、Molmo2-VP 基准上的视频计数与指向结果（Clark et al., 2026b）。Close accuracy 认为一次预测计数正确，当且仅当 \(| p r e d - g t | \le 1 + \left\lfloor 0 . 0 5 \times g t \right\rfloor\)，其中 gt 为真实计数。Molmo2 与 MolmoPoint 的数字来自各自论文（Clark et al., 2026b,a）。最优结果加粗，次优结果加下划线。}\label{tab:53}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{8}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& \multicolumn{2}{l}{%
+BURST-VC (Athar et al., 2023)} & \multicolumn{2}{l}{%
+Molmo2-VC} & \multicolumn{3}{l@{}}{%
+Molmo2-VP} \\
+\hline
+模型 & 准确率 & 接近准确率 & 准确率 & 接近准确率 & F1 & Recall &
+Precision \\
+\hline
+\multicolumn{8}{@{}l@{}}{%
+Molmo2} \\
+\hline
+Molmo2-4B & 61.5 & 76.1 & 34.3 & 56.1 & 39.9 & 42.7 & 39.4 \\
+\hline
+Molmo2-8B & 60.8 & 75.0 & 35.5 & 53.3 & 38.4 & 39.3 & 38.7 \\
+\hline
+\multicolumn{8}{@{}l@{}}{%
+MolmoPoint} \\
+\hline
+MolmoPoint-8B & 61.6 & 76.9 & 35.6 & 54.6 & 36.2 & 35.7 & 37.8 \\
+\hline
+\multicolumn{8}{@{}l@{}}{%
+Molmo3} \\
+\hline
+Molmo3-4B & 62.1 & 76.6 & 37.3 & 59.7 & 41.2 & 40.6 & 42.7 \\
+\hline
+Molmo3-8B & 62.1 & 77.8 & 36.8 & 56.3 & 42.3 & 41.6 & 43.7 \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}lllllllll@{}}
+\caption{学术基准上的视频跟踪结果。F1 衡量预测点是否落在物体掩码内，HOTA（Luiten et al., 2021）还计入跨帧物体身份的一致性。Molmo2 与 MolmoPoint 的数字来自各自论文（Clark et al., 2026b,a）。最优结果加粗，次优结果加下划线。}\label{tab:54}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{9}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{模型} & \multicolumn{2}{l}{%
+MeViS (Ding et al., 2023) valid-u} & \multicolumn{2}{l}{%
+Ref-YT-VOS (Seo et al., 2020) valid} & \multicolumn{2}{l}{%
+Ref-Davis (Khoreva et al., 2018) valid} & \multicolumn{2}{l@{}}{%
+ReasonVOS (Bai et al., 2024) test} \\
+& F1 & HOTA & F1 & HOTA & F1 & HOTA & F1 & HOTA \\
+\multicolumn{9}{@{}l@{}}{%
+Molmo2} \\
+Molmo2-4B & 75.5 & 72.4 & 80.4 & 78.8 & 83.1 & 81.1 & 66.5 & 64.0 \\
+Molmo2-8B & 75.9 & 72.6 & 78.7 & 77.3 & 81.3 & 78.7 & 70.8 & 68.6 \\
+MolmoPoint & & & & & & & & \\
+\multicolumn{9}{@{}l@{}}{%
+MolmoPoint-8B} \\
+Molmo3 & & & & & & & & \\
+\multicolumn{9}{@{}l@{}}{%
+Molmo3-4B} \\
+Molmo3-8B & 79.1 81.4 & 76.6 & 80.7 & 79.2 & 84.3 & 81.9 & 71.3 &
+69.6 \\
+& & 78.7 & 80.9 & 79.5 & 83.0 & 80.8 & 71.2 & 69.5 \\
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\caption{按视频领域划分的 Molmo2-Track（Clark et al., 2026b）视频跟踪结果。总体在所有样本上计算。Molmo2 与 MolmoPoint 的数字来自各自论文（Clark et al., 2026b,a）。最优结果加粗，次优结果加下划线。}\label{tab:55}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{13}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& \multicolumn{2}{l}{%
+动物} & \multicolumn{2}{l}{%
+人物} & \multicolumn{2}{l}{%
+体育} & \multicolumn{2}{l}{%
+舞蹈} & \multicolumn{2}{l}{%
+其他} & \multicolumn{2}{l@{}}{%
+总体} \\
+\hline
+模型 & F1 & HOTA & F1 & HOTA & F1 & HOTA & F1 & HOTA & F1 & HOTA & F1 &
+HOTA \\
+\hline
+Molmo2 & & & & & & & & & & & & \\
+\hline
+Molmo2-4B & 83.0 & 83.7 & 48.3 & 47.7 & 53.1 & 54.3 & 64.4 & 64.4 & 35.1
+& 31.3 & 57.5 & 57.6 \\
+\hline
+Molmo2-8B & 82.0 & 83.0 & 47.9 & 48.0 & 53.3 & 54.8 & 63.9 & 63.5 & 31.5
+& 29.7 & 57.1 & 57.5 \\
+\hline
+MolmoPoint & & & & & & & & & & & & \\
+\hline
+MolmoPoint-8B & 84.4 & 85.8 & 51.2 & 50.9 & 56.9 & 57.7 & 65.6 & 64.2 &
+45.7 & 43.1 & 60.2 & 60.0 \\
+\hline
+Molmo3 & & & & & & & & & & & & \\
+\hline
+Molmo3-4B & 85.3 & 86.3 & 53.8 & 53.7 & 57.4 & 58.6 & 65.5 & 64.3 & 47.0
+& 45.0 & 61.3 & 61.3 \\
+\hline
+Molmo3-8B & 87.2 & 88.0 & 53.7 & 53.7 & 57.0 & 58.7 & 66.0 & 64.6 & 48.1
+& 46.0 & 61.5 & 61.6 \\
+\hline
+\end{longtable}
+}
+
+跟踪。Molmo3 在每个跟踪基准上都优于同规模的 Molmo2。在学术基准（表 54）上，Molmo3-8B 以 78.7 HOTA 领先 MeViS，Molmo3-4B 在 ReasonVOS 上以 69.6 领先，而 MolmoPoint-8B 为 73.8、Molmo2-8B 为 68.6；在 Ref-YT-VOS 和 Ref-Davis 上，Molmo3 与 MolmoPoint-8B 的差距在 1.4 分以内。在 Molmo2-Track（表 55）上，Molmo3-8B 总体达到 61.6 HOTA，而 Molmo2-8B 为 57.5、MolmoPoint-8B 为 60.0，并在每个领域都领先。
+
+
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|@{}}
+\caption{额外的 stage-1 消融实验。所有实验均以 stage-1 Molmo3-4B 为基线。}\label{tab:56}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+\multicolumn{4}{@{}l}{%
+点准确率} & \multicolumn{2}{l@{}}{%
+cap F1} \\
+\hline
+& 真实 平铺 & 空白 & & & RGB\^{}+depth \\
+\hline
+Molmo3 & 100.0 & 100.0 100.0 & Molmo3 & 51.6 & 51.0 \\
+\hline
+-p2p & 92.5 & 85.0 87.5 & -depth caps 51.9 & & 46.5 \\
+\hline
+-abs. pos. & 100.0 & 55.0 60.0 & & & \\
+\hline
+-abs. pos. -p2p & 95.0 & 57.5 60.0 & & & \\
+\hline
+\end{longtable}
+}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\item
+  点对点。移除点对点数据或绝对位置嵌入会降低模型理解输入点的稳健性。我们报告模型在真实图像以及对抗性平铺图像（将真实图像中的 14$\times$14 patch 重复拼接）和空白图像（全灰）上返回随机输入点的准确率。
+\item
+  深度。需要 caption + depth 数据以避免深度输入偏置。Cap F1 按 Deitke et al.~(2025) 在留出的描述评测集上测量。
+\end{enumerate}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\caption{PixMo-Points-V2 分割 agent 在 PixMoPoints-Eval2 上的结果。mIoU-pos 和 pF1 给出在 1,066 条至少有一个真实掩码的查询上的平均 IoU，以及 IoU 阈值 0.5 下的 F1。}\label{tab:57}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{4}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& mIoU & mIoU-pos & \\
+\hline
+SAM 3 & 53.5 & & 44.8 \\
+\hline
+Molmo3-4B & 68.9 & 67.4 & \\
+\hline
+Molmo3-8B & 68.7 & 67.2 & 48.0 \\
+\hline
+SAM 3 agent & 66.8 & 68.4 & 55.5 \\
+\hline
+\end{longtable}
+}

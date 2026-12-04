@@ -1,0 +1,47 @@
+attention layer, where the mean of the patches serves as the query. For video frames, a 3×3 patch window is
+used instead to make the sequence length of long videos manageable. The pooled features are projected to
+LLM hidden state dimension using an MLP.
+B.2
+Pointing
+Molmo3 points by generating keys for image locations and then selecting them using query vectors.
+Image keys. Key vectors are built for image or frame locations at three levels of granularity. Patch keys are
+built using a linear layer from the hidden state of each visual token; each one covers a 28 × 28 patch. RoPE is
+applied to the patch vectors using the image position id, which numbers the visual tokens in the order in
+which they appear in the token sequence.
+Subpatch keys and Location keys are built by constructing a hidden state for each subpatch, and then using
+a linear layer to obtain both the subpatch vector and the 16 location vectors from that hidden state. To
+build the hidden state, we sum the output of a linear layer from the corresponding image token’s hidden state
+(which will be re-used for all subpatches that were pooled for that patch) and a 3 × 3 convolution over the
+ViT patch features. The final vectors are produced by applying a SwiGLU activation, another linear layer,
+and splitting the output into the 17 individual vectors for the subpatch. Subpatches cover 14 × 14 pixels, and
+locations correspond to 3.5 × 3.5 pixel areas.
+Pointing. Pointing is done by generating a sequence of three special tokens: <PATCH>, <SUBPATCH>, <LOCATION>.
+Each token’s hidden state is mapped to a query vector using a linear layer. For patch queries, the vector is
+rotated to the image position id the previous <PATCH> token predicted, or 0 if it’s the first one, which orients
+the query on the previously predicted token.
+To predict a point, the special tokens are generated in a sequence to select a point in coarse-to-fine manner.
+The <PATCH> token query is scored against all patch keys through a dot-product, and the highest-scoring
+patch is selected. The <SUBPATCH> token query is scored against all subpatch keys for subpatches within the
+selected patch, and the highest scoring one is selected, as is the case for the location query. These heads
+are trained by applying a softmax to their per-location scores and then using cross-entropy loss with their
+ground truth target locations. The loss is added directly to the corresponding token’s cross-entropy loss before
+normalization or token weighting.
+The patch scoring adds a no-more-points option to patch selection with a hard-coded score of 0. If that option
+is selected, the model is prevented from generating a <SUBPATCH> token so no more points are added (see
+Section B.7).
+Embedding special tokens. We embed the three special tokens (<PATCH>, <SUBPATCH>, <LOCATION>) in
+different ways:
+• For <PATCH>, we embed it using the image embedding for the visual token it corresponds to.
+• For <SUBPATCH>, we project the ViT features through a linear layer to obtain a compressed representation,
+which is then projected by another linear layer to get an embedding of the correct size. The compressed
+representation does not harm performance and reduces the memory overhead.
+• For <LOCATION>, we embed its location using a set of learned embeddings for each location.
+B.3
+Segmentation
+Segmentation builds upon the pointing architecture, reusing the keys but adding a new special token to
+generate segmentation-specific query vectors.
+Anchor point. Segmentation starts by generating an anchor <PATCH> token which is trained to predict a patch
+that is fully covered by the mask. If there is no such patch (i.e., for a very small mask), it is trained to predict
+one of the patches that is maximally covered by the mask. During training, we select a valid ground truth
+patch at random to use in the input sequence. We use a special region-loss that trains the <PATCH> token to
+48

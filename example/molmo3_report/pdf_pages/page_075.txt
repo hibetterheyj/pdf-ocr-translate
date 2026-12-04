@@ -1,0 +1,191 @@
+Omni3D AP3D
+Model
+Overall
+KITTI
+nuScenes
+SUN RGB-D
+Hypersim
+ARKitScenes
+Objectron
+Molmo3-RefDet3D-Eval F1
+API models
+Claude Fable 5.2
+16.3
+15.1
+13.3
+18.5
+9.3
+31.6
+26.6
+22.6
+GPT-6 Astra
+13.4
+18.0
+13.8
+16.2
+7.8
+25.9
+16.8
+19.0
+Gemini 4 Argon
+12.8
+3.5
+2.9
+22.0
+7.0
+34.3
+20.1
+9.8
+Claude Opus 5.5
+11.5
+12.9
+11.7
+13.9
+7.3
+19.6
+16.1
+21.3
+Gemini Robotics ER 2
+10.1
+0.3
+1.4
+21.3
+7.9
+28.2
+9.2
+29.3
+Specialist models
+WildDet3D
+34.3
+38.3
+34.2
+36.2
+15.5
+64.0
+58.5
+28.7
+LocateAnything3D
+38.9
+-
+-
+-
+-
+-
+-
+-
+Open VLMs
+Qwen3.5-4B
+26.1
+18.9
+18.6
+24.8
+9.6
+51.5
+56.8
+3.7
+Qwen3-VL-4B-Instruct
+25.8
+17.1
+19.1
+24.1
+10.3
+50.5
+56.8
+13.0
+Qwen3-VL-8B-Instruct
+24.7
+17.6
+19.2
+20.8
+10.1
+49.0
+55.0
+5.4
+Qwen3.5-9B
+23.8
+17.3
+15.1
+21.3
+9.8
+47.5
+55.0
+7.0
+Qwen3.5-27B
+23.2
+17.6
+18.7
+19.5
+9.3
+44.8
+53.3
+5.3
+Qwen3.8-27B
+20.8
+13.8
+14.3
+18.3
+7.9
+43.2
+49.2
+5.3
+VST-7B-RL (Yang et al., 2025c)
+11.5
+0.0
+0.0
+29.5
+9.9
+28.4
+10.1
+5.0
+Molmo3-4B
+32.0
+34.1
+27.6
+34.5
+11.3
+54.9
+65.5
+63.6
+Molmo3-8B
+32.1
+34.1
+29.0
+34.8
+9.9
+56.1
+64.4
+61.7
+Table 47 Results on 3D detection. Omni3D per-subset columns are AP3D on each subset’s Omni3D-50 categories;
+Overall pools matches across all six subsets before averaging over categories.
+per-box detection scores.
+Camera intrinsics. Molmo3 is not given camera intrinsics on either benchmark and must infer the camera
+geometry from the image, although we don’t see a significant change if the camera intrinsics are provided.
+For each baseline we use whichever setting scored higher on a small Omni3D sample: GPT-6 Astra, Claude
+Opus 5.5, Claude Fable 5.2 (given Claude Opus 5.5’s setting), Gemini 4 Argon, Gemini Robotics ER 2, and
+Qwen3-VL-8B receive the ground-truth intrinsics (fx, fy, cx, cy) in the prompt; VST receives the ground-truth
+field of view; WildDet3D takes the intrinsics matrix as a model input; and the remaining Qwen models receive
+no intrinsics, since adding them lowered AP3D.
+Baseline prompting. We prompt external VLMs with a standard 3D detection prompt that asks for one box
+per instance as a JSON object giving its center, size, and rotation in camera coordinates; VST uses its own
+prompt format. Open models decode greedily with up to 8,192 output tokens. Thinking is disabled for the
+Qwen3.5 and Qwen3.8 models, and we use the Instruct versions of Qwen3-VL, since thinking lowered AP3D in
+every case we tried. Gemini models use a low thinking level, as higher levels scored worse, and GPT-6 Astra
+and the Claude models use their API defaults: medium effort for Claude Opus 5.5, which gained little at
+high effort on the sample, and high effort for Claude Fable 5.2, which scored much lower at medium. Models
+sometimes ignore the requested output convention (e.g., the Gemini models answer in a z-up frame with angles
+in degrees regardless of the prompt), so we parse each model’s actual convention, verified against ground truth
+on examples where its boxes are accurate. When a response is truncated by a repetition loop, we keep the
+boxes that were completed before the cutoff. Prompts and parsers were selected on a small Omni3D sample,
+never on Molmo3-RefDet3D-Eval.
+Molmo3-RefDet3D-Eval. Since there are no existing in-the-wild referring expression 3D detection benchmarks,
+we also build Molmo3-RefDet3D-Eval, a dataset of referring expressions and 3D boxes on photographic images.
+We build Molmo3-RefDet3D-Eval by manually filtering and semi-automatically generating referring expressions
+from WildDet3D-Bench (Huang et al., 2026), which contains in-the-wild images and object annotations.
+Expressions were audited by Gemini 3.8 Flash and either re-written or removed if an author confirmed the
+expression was ambiguous or unclear. The final dataset contains 1,427 queries on 603 images.
+Molmo3-RefDet3D-Eval metric. Molmo3-RefDet3D-Eval has many far-away objects (the mean distance is
+16.6 m), which we find makes AP3D an overly strict metric since even small relative distance errors result in a
+score of zero for far-away objects. Instead, we use a longitudinal-error-tolerant metric by adapting the metric
+LET-3D-AP (Hung et al., 2024) which is better suited to this setting: a prediction is moved along its viewing
+ray to best align with the ground truth box, and the pair matches if its range is within a factor of 4/3 of the
+75

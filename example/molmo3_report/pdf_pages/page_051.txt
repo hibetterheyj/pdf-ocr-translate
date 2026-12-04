@@ -1,0 +1,114 @@
+Points
+<points coords=" <PATCH><SUBPATCH><LOCATION>
+point
+1
+id
+<PATCH><SUBPATCH><LOCATION> 2 <PATCH>
+stop
+">mug</points>
+Video tracks
+<tracks coords=" <PATCH><SUBPATCH><LOCATION>
+point in frame 1
+1
+id
+<PATCH><SUBPATCH><LOCATION>
+same object in frame 2
+1
+id
+<PATCH>
+stop
+">person</tracks>
+Segmentation
+<seg coords=" <PATCH>
+anchor
+<SEG_MASK>
+mask 1
+<PATCH>
+anchor
+<SEG_MASK>
+mask 2
+<PATCH>
+stop
+">cat</seg>
+Depth
+<points3d coords=" <PATCH><SUBPATCH><LOCATION> 1 1 2.35
+flag, depth (m)
+<PATCH><SUBPATCH><LOCATION> 2 0
+none
+<PATCH>
+stop
+">mug</points3d>
+Surface normals
+<pointsn coords=" <PATCH><SUBPATCH><LOCATION> 1 1 0.3120 -0.5240 0.7926
+flag, unit normal (nx, ny, nz)
+<PATCH>
+stop
+">table</pointsn>
+Direction
+<dopoints coords=" <PATCH><SUBPATCH><LOCATION> 1 1 -0.99 0.17 0.00
+flag, unit motion (dx, dy, dz)
+<PATCH>
+stop
+">drawer</dopoints>
+3D boxes
+<box3d coords=" <PATCH><SUBPATCH><LOCATION>
+2D anchor point
+<CENTER><SUBPATCH><LOCATION>
+projected 3D center
+1.105
+log z
+0.45 0.52 0.90
+W H L (m)
+0.99 0.00 -0.14 0.00 1.00 0.00
+6D rotation
+<PATCH>
+stop
+">chair</box3d>
+Camera intrinsics <camera hfov= 69.16
+degrees
+vfov= 52.34
+degrees
+/>
+text Tag & label
+<PATCH><SUBPATCH><LOCATION> Point / anchor
+<SEG_MASK> Mask
+<CENTER> 3D center
+<PATCH> Stop
+1 Id
+1 Flag
+0.00 Value
+Figure 8 Grounding output format. Every grounding output is an XML-like tag whose coords attribute holds a list
+of elements and whose body holds the label. The elements use special tokens to encode image locations and a stop flag
+to signal the end of a list.
+token if the stop-pointing class is selected. For the first grounding element, we force the model to select, or to
+avoid, the stop-pointing class depending on whether the stop-pointing class’s probability is over or under a
+threshold, by default 0.50. This allows customizing the threshold to change the model’s tendency towards
+trying to produce a grounding or to return no groundings.
+For inference, we build a vLLM (Kwon et al., 2023) implementation that supports the segmentation and
+pointing heads by extensively modifying vLLM to handle the image keys and the image features used in
+embedding special tokens. Our implementation uses CPU offloading to store the image location keys, visual
+features, and diffusion affinity matrix in CPU RAM, which is inexpensive since these elements are accessed
+very sparsely and only when generating grounding output. This removes the GPU memory overhead caused
+by the pointing and segmentation heads.
+C
+Training Details
+This section expands Section 4: the initialization, how the mixture is sized and weighted, the two training
+stages, the hyperparameters of both model sizes, and the compute they used.
+C.1
+Initialization
+Molmo3-4B starts from Qwen3-4B-Instruct-2507 (36 layers, width 2,560, output layer tied to the input
+embedding) and Molmo3-8B from the post-trained Qwen3-8B, not the base model (36 layers, width 4,096,
+untied output layer) (Yang et al., 2025a). Both use the SigLIP 2 so400m encoder (Tschannen et al., 2025)
+at 378 pixels with 14-pixel patches, and the connector reads its features from the third- and ninth-to-last
+layers. The connector (2×2 attention pooling followed by an MLP), the pointing and segmentation heads, the
+depth-input projection and 128 added vocabulary rows are newly initialized. In both stages every parameter
+is trained except the 151,936 original vocabulary rows of the input embedding. Because the 4B model ties its
+output layer to these embeddings, its output weights for the original vocabulary also stay fixed, while the 8B
+model’s separate output layer is trained.
+C.2
+Mixture and Example Weighting
+Group sizes. Every group in the stage-2 mixture is specified by how many examples should be drawn from
+it. A group is either fixed, with an absolute count ng, or pinned to a fraction fg of the final mixture. Fixed
+groups are the Molmo2 SFT data (14,115,840 draws), the stage-1 pointing replay (1,697,692), point-to-point
+(175,000) and OCR (500,000), plus groups set by passes over their data, such as 12 epochs of DoPoints, 3
+51

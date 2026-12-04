@@ -1,0 +1,117 @@
+Source
+Scenes
+Geometry
+2D
+3D
+uCO3D (Liu et al., 2025b)
+object-centric video
+estimated from video
+13,996
+–
+DL3DV (Ling et al., 2024)
+indoor and outdoor
+estimated from video
+5,368
+3,204
+ADT (Pan et al., 2023)
+egocentric indoor
+digital-twin scene model
+9,207
+708
+Nymeria (Ma et al., 2024a)
+egocentric
+Aria headset SLAM
+642
+–
+AEA (Lv et al., 2024)
+egocentric
+Aria headset SLAM
+421
+229
+RH20T (Fang et al., 2024)
+robot manipulation
+RGB-D, calibrated cameras
+4,920
+–
+HO-Cap (Wang et al., 2025d)
+hand–object
+motion capture
+3,722
+3,722
+OakInk2 (Zhan et al., 2024)
+hand–object
+motion capture
+662
+365
+nuScenes (Caesar et al., 2020)
+driving
+LiDAR
+2,430
+1,270
+Argoverse 2 (Wilson et al., 2021) driving
+LiDAR
+1,666
+705
+Waymo (Sun et al., 2020)
+driving
+LiDAR
+1,312
+236
+Kubric (Greff et al., 2022)
+simulated objects
+exact
+4,432
+2,181
+ManiSkill3 (Tao et al., 2025)
+simulated robot
+exact
+384
+1,654
+Coordinate legs
+49,162 14,274
+MolmoSpaces (Kim et al., 2026)
+simulated rooms
+exact
+64,451 64,451
+Table 16 MultiViewPoints sources.
+Check
+Rule
+Geometry
+the 3D point and cameras can be trusted: well-tracked points, synchronized calibrated
+cameras, static points; moving objects and glass excluded in driving scenes
+Visibility
+out of frame comes from the projection; visible and occluded come from the depth measured
+at the projected pixel
+Margin
+visible only if the measured depth matches the point’s; occluded only if a surface lies clearly
+in front; views in between, or too close to the image border, are dropped
+Reviewers
+two VLM reviewers judge, blind, the views geometry cannot settle, and both must accept
+Depth-model vote
+on RH20T and DL3DV, MoGe-2 (Wang et al., 2025e) and Metric3D v2 (Hu et al., 2024)
+must not both place a surface in front of a visible label
+Reference
+a row whose reference view fails any check is dropped whole
+Table 17 Checks on MultiViewPoints labels.
+RH20T and 97% on DL3DV.
+Answer format. Every view, the reference included, gets one answer slot; the views come in a fresh order, and
+the prompt names the reference view. A 2D answer is a point or not_visible; a 3D answer is a point with
+its range from that view’s camera, or occluded or out_of_frame. The two formats differ because they ask
+different questions. In pixels an occluded point and an out-of-frame point look the same, since the target is
+absent, and telling them apart needs to know where the point would project and how far away it is, which a
+2D query does not ask; the 2D answer therefore pools both into not_visible. A 3D answer places the point
+relative to every camera whether or not it is seen, so it keeps the distinction. The range is the straight-line
+distance from the camera to the point, not depth along the optical axis, and the prompts say so. DL3DV has
+no metric scale, so its 3D rows train only the visibility decision using its relative scale. The same rule holds in
+training and evaluation; 30.45% of the 1,158,081 views in the final mixture are not visible.
+Balancing and grouping. Verified rows are sampled per source toward a target mix of visible, occluded and
+out-of-frame labels, so no source or label class dominates what the model learns about abstention. Up to 8
+query points that share a set of views go into one example, so the model sees several correspondences for one
+encoding of the images. Grouping alone would skew the labels, raising the visible share from 60.9% to 64.0%
+and lowering the DL3DV 3D occluded share from 39.3% to 6.9%; sampling toward the target mix corrects
+this. In the 24 coordinate legs, every example that contains a not-visible view is repeated once (64,829 of
+96,823 examples), which gives not-visible views about 1.09 times the weight of visible ones.
+Expression queries. About 12% of draws re-ask a verified query with a referring expression in place of the
+reference coordinate, on the same views and with the same per-view answers, so only the query changes. Gemini
+4 Argon (Google DeepMind, 2026f) writes expressions for 54,829 candidate queries; GPT-6 Astra (OpenAI,
+35

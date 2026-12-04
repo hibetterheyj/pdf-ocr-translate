@@ -1,0 +1,76 @@
+Domain
+Datasets
+Rows
+Indoor scans
+SUN RGB-D (Song et al., 2015), ScanNet (Dai et al., 2017),
+ScanNet++ (Yeshwanth et al., 2023), NYUv2 (Silberman et al., 2012),
+ARKitScenes (Baruch et al., 2021) (RGB-D); DIODE (Vasiljevic et al.,
+2019) (laser)
+447,384
+Driving
+DDAD (Guizilini et al., 2020), Waymo (Sun et al., 2020),
+CARD (Elazab et al., 2026), Argoverse 2 (Wilson et al., 2021),
+nuScenes (Caesar et al., 2020) (LiDAR)
+170,041
+Egocentric
+Ego-Exo4D (Grauman et al., 2024), Aria Everyday Activities (Lv et al.,
+2024), Nymeria (Ma et al., 2024a) (SLAM)
+98,994
+Stereo video
+Stereo4D (Jin et al., 2025)
+115,728
+Robot
+AgiBot (World et al., 2025), RH20T (Fang et al., 2024)
+40,064
+Rendered
+Aria Synthetic Environments (Avetisyan et al., 2024), MatrixCity (Li
+et al., 2023b), Hypersim (Roberts et al., 2021), MolmoSpaces (Kim
+et al., 2026)
+154,818
+Web photos
+PixMo-Points (Deitke et al., 2025) (no depth)
+19,554
+No surface
+refusal targets
+11,820
+Total
+1,058,403
+Table 13 NormPoints sources. Rows: training rows per domain before sampling.
+Check
+Rule
+Flat
+the points around the pixel lie close to the fitted plane
+Stable
+the normal barely changes when the fit radius grows
+Well-posed
+enough points over a large enough patch, not too slanted, not on a depth edge, not seen
+almost edge-on
+Source agreement
+stereo and sparse-SLAM labels must agree with MoGe-2 (Wang et al., 2025e)
+Attainability
+a VLM classifies the surface, and the no-surface rule below decides
+Glass, mirror, water
+removed, because the sensor measures what lies behind or is reflected
+Table 14 Checks on depth-derived NormPoints labels.
+plane-fit checks pass 57.2% of 833,857 proposed points on 13 sources, from 21.7% on Ego-Exo4D to 95.1%
+on MatrixCity; stability and extent alone reject 31–43%. The source-agreement check removes a further
+26,449 depth rows (5.3%). On laser-scanned scenes, labels that pass lie within 0.79◦of the laser normal at the
+median, and labels that fail lie 13.2◦away, so the checks remove wrong labels rather than surplus ones.
+Low-confidence labels. Every point carries a flag: confident, low confidence, or no surface (refuse). A fit
+that passes only just (a fallback to the larger radius, a steep slant, or a depth jump nearby) is flagged low
+confidence. A low-confidence point is written with conf="low" after its normal, so the model still answers
+with a normal but marks it as less certain. The depth-derived, description and referring-expression legs train
+these normals with the full loss, because they are still measurements; on web photos, a low-confidence label
+gets no normal loss. On Molmo3-Normal-Eval (answerable points), 3.0% of Molmo3-4B’s answers and 2.6% of
+Molmo3-8B’s are flagged. Flagged answers have a higher median error (7.5◦vs. 6.0◦for Molmo3-4B, 6.6◦
+vs. 6.0◦for Molmo3-8B) and fall within 22.5◦less often (86.0% vs. 92.9%, and 91.9% vs. 93.4%), so the flag
+marks less certain answers.
+Web photos. Web photos (Deitke et al., 2025) add everyday scenes that the depth sources lack, but they have
+no depth. At each point a person clicked, we read two monocular estimators, MoGe-2 (Wang et al., 2025e)
+and Metric3D v2 (Hu et al., 2024), and average their normals. A label is trusted only if the two estimators
+agree, MoGe-2’s normal is stable in a small window around the point, and the point’s label text names no
+hard surface such as hair or foliage; 51% of 4,764,247 answered points pass. The others stay in training with a
+low-confidence flag but no normal loss. Training on them as confident labels instead does not change accuracy
+measurably (+0.05 [−1.24, +1.44] on Molmo3-Normal-Eval within 22.5◦), so we keep this check as a labeling
+choice and claim no accuracy benefit from it.
+33

@@ -1,0 +1,108 @@
+\subsection{A.6 相机内参}\label{a.6-camera-intrinsics}
+
+模型以水平和垂直视场角作答。从全景图和 3D 场景（Chang et al., 2017; Ramakrishnan et al., 2021; Wang et al., 2020; Gardner et al., 2017; Tirado-Garín and Civera, 2025）中，我们用随机采样的虚拟相机（视场角 11--127◦，宽高比 0.56--2.32，俯仰和滚转至多 ±45◦）渲染透视视图，因此标签由构造方式直接确定，而非估计得到。网络照片（Tung et al., 2024）的内参取自 structure-from-motion（Schonberger and Frahm, 2016）；强镜头畸变的照片被丢弃，其余照片做去畸变处理。构建时的自动检查拒收黑像素超过 1\% 的视图，并且除非渲染标签与渲染时实际使用的相机一致、且视场角与来源、场景、宽高比、倾斜和清晰度不相关，否则构建失败。训练时，一半网络照片被中心裁剪到从照片分布中抽取的视场角，标签由裁剪后的图像重新计算。随后所有来源的图像被缩放到随机的长边 384--1,792 像素，视场角保持不变，因此图像内容和尺寸都不会泄露答案。
+
+\subsection{A.7 物体可供性}\label{a.7-object-affordance}
+
+Molmo3-ObjectAffordance 教模型回答关于如何使用物体的自由形式问题，例如「要倒出时你会抓住这个的哪里？」，方式是指向为该动作提供可供性的部件。它有两个部分：Aff-HOVA 和 Aff-ReasonAff。两部分中，每个目标点都来自已有标注；只有问题文本由 LLM 撰写，并由另一个模型家族的模型检查。模型只看到图像和问题本身。
+
+来源。Aff-HOVA 由 HOVA-500K（Ma et al., 2025a）构建，其来自 3DOI（Qian and Fouhey, 2023）、Ego4D（Grauman et al., 2022）、EPIC-KITCHENS-100（Damen et al., 2022）和 HANDAL（Guo et al., 2023）的记录给出物体名词、动作动词和接触点。它规模大但词汇封闭，因此我们为其记录撰写自由形式问题。Aff-ReasonAff 由 ReasonAff（Wang et al., 2026b）
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\caption{Molmo3-ObjectAffordance 来源（训练问题）。}\label{tab:21}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{5}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+集合 & 来源标签 & 问题 & 图像 & 点 \\
+\hline
+Aff-HOVA & 物体名词、动作动词、接触点 & 169,720 & 62,433 &
+192,549 \\
+\hline
+Aff-ReasonAff & 自由形式问题、部件掩码 & 4,185 & 624 & 5,630 \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\caption{线索移除阶梯。}\label{tab:22}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{3}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+层级 & 问题陈述的内容 & 示例 \\
+\hline
+T0 & 模板：物体和可供性动词，不指明部件 & 刀上用来切割东西的部位 \\
+\hline
+T1 & ReasonAff 风格的物体和动作；可以点名部件 & 你会抓住马克杯的哪里来举起它？ \\
+\hline
+T2 & 物体和功能，不含部件名或动词 & 马克杯的哪个部位能让手指不碰到热表面？ \\
+\hline
+T3 & 仅目标，不点名物体 & 要倒出时你会抓住它的哪里？ \\
+\hline
+T4 & 点名物体，功能由另一个物体定义 & 墙上的钩子会穿过马克杯的哪里？ \\
+\hline
+\end{longtable}
+}
+
+的训练划分构建，该划分有自由形式问题和部件掩码，但只有 1,800 个问题；我们在线索移除阶梯上补充问题，并把掩码转成点（表 21）。
+
+筛选。合并共享同一图像和同一物体的 HOVA-500K 记录后剩 487,899 条；去除 HANDAL 官方测试物体和来自 EPIC-KITCHENS 测试视频的 3DOI 图像后剩 465,882 条。按帧限制记录数（主要缩减）后剩 90,805 条，坐标检查后剩 90,198 条，每条平均被问约两次。对于 Aff-ReasonAff，1,226 张训练图像中有 533 张与 ReasonAff 测试图像或 Molmo3-Aff-Eval 图像重复，最先被移除。
+
+点放置。Aff-HOVA 把每条记录的接触样本缩减为其 medoid；视来源不同，样本在 87--100\% 的记录中形成单一簇，因此一个点通常就能概括接触。Aff-ReasonAff 在部件掩码的每一块内放置一个点，取最靠内部的像素，因为掩码质心在 23.1\% 的行上落在掩码之外。
+
+问题。问题遵循线索移除阶梯（表 22）。T0 是模板化对照，点名物体和可供性动词但不点名部件，T1 沿用 ReasonAff 的风格；此后每一级陈述更少的线索：T2 去掉部件名和动词，T3 去掉物体名，T4 去掉任何对功能的直接描述，改为通过场景中的另一个物体来定义功能。较难的层级在构建上使「把词与标签匹配」——生成式基准中的一种已知捷径（Gururangan et al., 2018; Geirhos et al., 2020）——不够用。Gemini 3.6 Flash 撰写 Aff-HOVA 问题（T0 用模板），Gemini 3.1 Pro 撰写 Aff-ReasonAff 问题，与 ReasonAff 自带的问题并列。撰写者看到物体名词、动词、部件名和物体类别；训练中的模型都看不到。每个层级有一份问题不得包含的词表，由机器检查；违反的问题退回撰写者，最终没有违规问题被放出。我们还限制每个层级内问题开头的重复频率，并把一半 Aff-HOVA 问题缩短为裸名词短语，如「手柄」。
+
+检查。GPT-5.1（OpenAI, 2025）接收每个问题，并作为判官（Zheng et al., 2023）必须在图像上的候选部件中选出其目标，未通过的问题被丢弃。视层级不同，它通过 53.8--61.2\% 的 Aff-HOVA 问题和 75.6--85.5\% 的 Aff-ReasonAff 问题；T4 的 HANDAL 问题整组失败并被丢弃。全部 5,630 个 Aff-ReasonAff 训练点，以及来自 HANDAL（HOVA-500K 中唯一带掩码的来源）的每个 Aff-HOVA 点，都位于其来源掩码内。忽略问题的猜测——即依据语言先验作答的视觉类比（Agrawal et al., 2018）——很少命中目标：图像中心命中 9.8\% 的 Aff-HOVA 目标和 21.5\% 的 Aff-ReasonAff 目标。我们把每张评测图像与两个可供性训练集中的每张图像做了比较；去除上述 533 个重复后，ReasonAff 测试集和 Molmo3-Aff-Eval 与它们没有共享图像。由于 Aff-ReasonAff 来自 ReasonAff 训练划分并沿用其标注约定，ReasonAff 对 Molmo3 是分布内基准；而掩码来自 Aff-Grasp（Li et al., 2025a）的 Molmo3-Aff-Eval 则不是。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\caption{Molmo3-SR 中的能力。输入：单图（S）、图像集（M）或视频（V）。占比：我们合成或整理的问题对所占比例，不含 SPAR-7M 和 MSMU。}\label{tab:23}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{4}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+能力 & 输入 & 占比 & 示例 \\
+\hline
+朝向与对齐 & S M V & 19.5\% & 沙发和电视朝向相反方向吗？ \\
+\hline
+比较测量 & S M V & 18.8\% & 列出的哪个物体沿其最长边最大？ \\
+\hline
+空间关系与定位 & S M V & 18.5\% & 如果从洗碗布到砧板的线指向西，椅子在哪个方向？ \\
+\hline
+数值测量 & S M V & 17.3\% & 如果扶手椅被重新缩放使其最短边为 2 m，其最长边会有多长？ \\
+\hline
+透视与视角变换 & S M V & 10.3\% & 马桶的背面朝向图像 1 的相机。它的哪一侧朝向图像 2 的相机？ \\
+\hline
+计数与存在 & S M V & 6.0\% & 能看到多少把不同的椅子，每把只计一次？ \\
+\hline
+导航与路径规划 & M V & 4.1\% & 从第 13 帧的视点出发，你向哪个方向移动才能到达盘子？ \\
+\hline
+时序排序 & M V & 3.8\% & 哪个候选图像应放在序列中缺失的位置？ \\
+\hline
+运动推理 & M & 1.5\% & 从图像 1 的相机位姿到图像 2 的相机位姿，最短旋转是哪个转向或倾斜？ \\
+\hline
+符号与抽象推理 & S & 0.1\% & 沿绿点出发的标记路线走。你最先到达哪个编号的地点？ \\
+\hline
+\end{longtable}
+}
+
+配比与格式。Stage 2 抽取 619,488 个 Aff-HOVA 和 103,248 个 Aff-ReasonAff 示例，约为其训练问题的 3.65 和 24.7 遍。合计占 stage 2 抽取的 1.79\%，属于与 DoPoints 共享的 3.2\% Affordance 组（表 1）；Aff-ReasonAff 占可供性抽取的 14.3\%。答案使用与 Molmo3 中所有其他 2D 指向相同的 point token，涉及多个部件的问题返回多个点。

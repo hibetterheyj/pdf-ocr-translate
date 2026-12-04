@@ -1,0 +1,48 @@
+M. J. Kim, C. Finn, and P. Liang. Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success. In
+RSS, 2025.
+Y. Kim, W. Pumacay, O. Rayyan, M. Argus, W. Han, E. VanderBilt, J. Salvador, A. Deshpande, R. Hendrix, S. Jauhri,
+et al. MolmoSpaces: A Large-Scale Open Ecosystem for Robot Navigation and Manipulation. arXiv preprint
+arXiv:2602.11337, 2026.
+T. Koch, L. Liebel, F. Fraundorfer, and M. Körner. Evaluation of CNN-based Single-Image Depth Estimation Methods.
+In ECCV Workshops, 2018.
+L. Kong, R. Li, R. Wang, S. Xu, C. Yao, J. Xiang, and J. Yang. MoGe-3: Fine-Detail Monocular Geometry Estimation
+with Self-Guided Sparse Volumetric Refinement. In NeurIPS, 2026.
+A. Ku, P. Anderson, R. Patel, E. Ie, and J. Baldridge. Room-Across-Room: Multilingual Vision-and-Language
+Navigation with Dense Spatiotemporal Grounding. In EMNLP, 2020.
+H. W. Kuhn. The Hungarian Method for the Assignment Problem. Naval Research Logistics Quarterly, 1955.
+A. Kuznetsova, H. Rom, N. Alldrin, J. Uijlings, I. Krasin, J. Pont-Tuset, S. Kamali, S. Popov, M. Malloci, A. Kolesnikov,
+T. Duerig, and V. Ferrari. The Open Images Dataset V4: Unified Image Classification, Object Detection, and Visual
+Relationship Detection at Scale. IJCV, 2020.
+W. Kwon, Z. Li, S. Zhuang, Y. Sheng, L. Zheng, C. H. Yu, J. E. Gonzalez, H. Zhang, and I. Stoica. Efficient Memory
+Management for Large Language Model Serving with PagedAttention. In SOSP, 2023.
+Ľ. Ladický, B. Zeisl, and M. Pollefeys. Discriminatively Trained Dense Surface Normal Estimation. In ECCV, 2014.
+X. Lai, Z. Tian, Y. Chen, Y. Li, Y. Yuan, S. Liu, and J. Jia. LISA: Reasoning Segmentation via Large Language
+Model. In CVPR, 2024.
+M. Lan, C. Chen, J. Xu, Z. Li, Y. Ke, X. Jiang, Y. Yu, Y. Zhao, and S. Bai. Text4Seg++: Advancing Image
+Segmentation via Generative Language Modeling. arXiv preprint arXiv:2509.06321, 2025.
+J. Lazarow, D. Griffiths, G. Kohavi, F. Crespo, and A. Dehghan. Cubify Anything: Scaling Indoor 3D Object Detection.
+In CVPR, 2025.
+P. H. Lê Kh´ăc, Y. Dahou, S. Narayan, A. Singh, W. R. Para, N. Dung Huynh, S. Chaybouti, and H. Hacid. Falcon
+Perception: Natively Multimodal Autoregressive Perception Architecture. In ECCV, 2026.
+S. Lee, S. Park, T. You, A. Caciularu, I. Szpektor, H. Lim, and Y. Yu. Real-Time Execution with Autoregressive
+Policies. In CoRL, 2026a.
+Y. Lee, K. Kim, K. Park, I. Jung, S. Jang, S. Lee, Y.-J. Lee, and S. J. Hwang. HoliSafe: Holistic Safety Benchmarking
+and Modeling for Vision-Language Model. In Findings of CVPR, 2026b.
+V. Leroy, Y. Cabon, and J. Revaud. Grounding Image Matching in 3D with MASt3R. In ECCV, 2024.
+D. Li, H. Li, Z. Wang, Y. Yan, H. Zhang, S. Chen, G. Hou, S. Jiang, W. Zhang, Y. Shen, et al. ViewSpatial-Bench:
+Evaluating Multi-perspective Spatial Localization in Vision-Language Models. In ECCV, 2026a.
+G. Li, V. Jampani, D. Sun, and L. Sevilla-Lara. LOCATE: Localize and Transfer Object Parts for Weakly Supervised
+Affordance Grounding. In CVPR, 2023a.
+G. Li, N. Tsagkas, J. Song, R. Mon-Williams, S. Vijayakumar, K. Shao, and L. Sevilla-Lara. Learning Precise
+Affordances from Egocentric Videos for Robotic Manipulation. In ICCV, 2025a.
+J. Li, D. Li, C. Xiong, and S. Hoi. BLIP: Bootstrapping Language-Image Pre-training for Unified Vision-Language
+Understanding and Generation. In ICML, 2022.
+K. Li, Y. Wang, Y. He, Y. Li, Y. Wang, Y. Liu, Z. Wang, J. Xu, G. Chen, P. Luo, et al. MVBench: A Comprehensive
+Multi-modal Video Understanding Benchmark. In CVPR, 2024.
+K. Li, B. Hou, M. Zhu, T. Zhang, Z. Cheng, Z. Wang, S. Leng, X. Li, X. Lin, B. Yao, et al. RynnBrain 1.1: Towards
+More Capable and Generalizable Embodied Foundation Model. arXiv preprint arXiv:2607.17977, 2026b.
+R. Li, Y. Dong, T. Hu, A. Liang, Y. Liu, D. Lu, L. Pan, L. Kong, J. Liang, and Z. Liu. 3EED: Ground Everything
+Everywhere in 3D. In NeurIPS Datasets and Benchmarks Track, 2025b.
+Y. Li, L. Jiang, L. Xu, Y. Xiangli, Z. Wang, D. Lin, and B. Dai. MatrixCity: A Large-scale City Dataset for City-scale
+Neural Rendering and Beyond. In ICCV, 2023b.
+21

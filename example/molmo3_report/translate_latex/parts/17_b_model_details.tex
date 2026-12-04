@@ -1,0 +1,134 @@
+\subsection{B 模型细节}\label{b-model-details}
+
+本节介绍 Molmo3 的模型细节。完整的超参数列表见表 26。
+
+\subsection{B.1 模型概览}\label{b.1-model-overview}
+
+Molmo3 的基本结构与 Molmo2 和 MolmoPoint 相同，这里作简要回顾。
+
+架构。我们沿用常见设计：将预训练 LLM 与视觉 Transformer（ViT）（Dosovitskiy et al., 2021）通过连接器模块组合（Deitke et al., 2025; Liu et al., 2023c）。视觉输入被切分或缩放为固定尺寸的裁剪块，由 ViT 编码为 patch 级特征。patch 级特征随后被池化、经连接器投影，并作为视觉 token 与文本输入一起送入 LLM。我们用列 token 指示视觉 token 从何处开始新的一行，以及图像/帧起始与结束 token。对于视频，我们在帧 token 之间以纯文本加入每帧时间戳和字幕（如有）。Molmo3 在同一图像（包括所有裁剪块与全局裁剪）以及同一帧的 token 之间使用双向注意力，但不在图像与帧之间使用。
+
+裁剪。遵循 Molmo2（Clark et al., 2026b），Molmo3 最多用 K 个重叠裁剪块平铺图像，从而支持更高分辨率的处理（Deitke et al., 2025）。训练时大多数图像取 \(K = 8\)，但 MolmoPoint-GUISyn 因需要高分辨率处理，提高到 K = 16（stage 1）或 \(K = 2 4\)（stage 2）。推理时取 \(K = 2 4\)。图像过大无法平铺时会降采样。图像还使用一个包含整幅图像的全局裁剪，以提供低分辨率概览。同样遵循 Molmo2，我们以 \(S = 2\) fps 采样帧作为单个裁剪块，必要时降采样。帧数上限设为 \(F = 1 2 8\)。若视频长度超过 \(F / S\)，则均匀采样 F 帧。
+
+视觉语言连接器。连接器使用 ViT 倒数第三层与倒数第九层的特征（Deitke et al., 2025）。对于图像，用多头注意力层将 2×2 的 patch 窗口池化为单个向量，以各 patch 的均值作为 query。对于视频帧，改用 3×3 的 patch 窗口，以控制长视频的序列长度。池化特征经 MLP 投影到 LLM 隐藏状态维度。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\caption{Molmo3-4B 与 Molmo3-8B 的模型超参数。}\label{tab:26}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{3}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& 4B & 8B \\
+\hline
+\multicolumn{3}{@{}l@{}}{%
+图像编码器} \\
+\hline
+参数量 & 380M & \\
+\hline
+维度 & 1152 & \\
+\hline
+MLP 维度 & & 4304 \\
+\hline
+激活函数 & & GELU \\
+\hline
+头数 / KV 头数 & & 16 / 16 \\
+\hline
+层数 & & 27 \\
+\hline
+裁剪尺寸 & & 378×378 \\
+\hline
+patch 尺寸 & & 14 \\
+\hline
+Dropout & & 0.0 \\
+\hline
+\multicolumn{3}{@{}l@{}}{%
+视觉语言连接器} \\
+\hline
+参数量 & 55M & 87M \\
+\hline
+ViT 层 & 倒数第 3、倒数第 9 & \\
+\hline
+图像 / 视频池化 & & 2×2/3×3 \\
+\hline
+池化维度 & & 2304 \\
+\hline
+池化头数 & & 16 \\
+\hline
+池化位置编码 & & 9 \\
+\hline
+MLP 维度 & 9728 & 12288 \\
+\hline
+激活函数 & SwiGLU & \\
+\hline
+\multicolumn{3}{@{}l@{}}{%
+LLM} \\
+\hline
+参数量 & 4.0B & 8.2B \\
+\hline
+词表 & 151936 + 128 & \\
+\hline
+维度 & 2560 & 4096 \\
+\hline
+MLP 维度 & 9728 & 12288 \\
+\hline
+激活函数 & & SwiGLU \\
+\hline
+头数 / KV 头数 & & 32/8 \\
+\hline
+头维度 & & 128 \\
+\hline
+层数 & & 36 \\
+\hline
+RoPE θ & 5M & 1M \\
+\hline
+绑定嵌入 & 是 & 否 \\
+\hline
+\multicolumn{3}{@{}l@{}}{%
+指向 / 分割头} \\
+\hline
+参数量 & 23M & 31M \\
+\hline
+& 512 & \\
+\hline
+patch key/query 维度 subpatch key/query 维度 & & 512 \\
+\hline
+Patch RoPE & 1D,θ=50k & \\
+\hline
+位置网格 & & 4×4 \\
+\hline
+位置 key/query 维度 & & 32 \\
+\hline
+subpatch 隐藏维度 & & 512 \\
+\hline
+key MLP 隐藏维度 & & 1024 \\
+\hline
+key MLP 激活函数 & & SwiGLU \\
+\hline
+& & \\
+\hline
+key 卷积核 mask 扩散步数 & & 3×3 \\
+\hline
+& & 2 \\
+\hline
+\multicolumn{3}{@{}l@{}}{%
+位置与深度输入} \\
+\hline
+patch 位置编码 & 3D (t, h, w) 正弦 & \\
+\hline
+正弦维度 & 每轴 512 & \\
+\hline
+深度分箱 & 255, log, 0.1--250 m & \\
+\hline
+深度通道 & 深度 + 有效标志 & \\
+\hline
+深度投影 & & 2·14$^2$ → 2304 \\
+\hline
+\end{longtable}
+}

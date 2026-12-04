@@ -1,0 +1,5 @@
+Figure 5 DoPoints collection tools. Top: objects. Bottom: tasks. The worker sees the image, the goal and the
+drafted steps, and places each step’s mark: a dot for a point, a dot and an arrow for a point and direction, a circled
+cross for a press-in and a dotted circle for a pull-out. The task tool is a fork of the object tool that shades the selected
+step’s box as a hint. Toolbar and footer are cropped.
+37

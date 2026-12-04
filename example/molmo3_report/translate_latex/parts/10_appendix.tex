@@ -1,0 +1,96 @@
+\subsection{Appendix}\label{appendix}
+\subsection{A Data Details}\label{a-data-details}
+
+本节给出 Molmo3 所用众多数据集是如何构建的底层细节，以及我们的数据增强策略。
+
+\subsection{A.1 Point-Level Verification}\label{a.1-point-level-verification}
+
+Molmo3 回答关于点的 3D 问题：点有多远，其表面朝向哪边，以及它在其他视角中出现在哪里。这些标签只需在那些点上正确，因此每个标签都可以单独校验。提议器为一个像素给出标签（一个距离、一个法线，或该像素在另一视角中的位置），校验则用模型永远看不到的特权信息来检验它：点周围的度量深度、它在其他已标定视角中的深度，或第二个模型的预测。只有通过全部校验的标签才会保留；唯一的例外是两种估计器不一致的 Web 照片法线，它留在训练中但不施加法线损失。稠密深度图要么必须保留传感器在远距离、深度边缘和玻璃上的误差，要么整片区域丢弃；单点可以逐个剔除，因此即使传感器有噪声，也能在其可靠的区域给出干净标签。这使得同一方法可以利用 30 多个来源，包括 RGB-D 扫描（Song et al., 2015; Dai et al., 2017; Yeshwanth et al., 2023）、驾驶 LiDAR（Sun et al., 2020; Caesar et al., 2020; Wilson et al., 2021）、自我中心 SLAM（Grauman et al., 2024; Pan et al., 2023; Ma et al., 2024a）、立体视频（Jin et al., 2025）、机器人数据（Fang et al., 2024; World et al., 2025）和模拟器（Kim et al., 2026; Roberts et al., 2021; Ramakrishnan et al., 2021），并且单张图像可以携带校验过的距离、法线和跨视角标签。这些校验剔除 2--12\% 的深度读数、43--59\% 的法线与跨视角标签，以及 59--87\% 的文本描述和缺失物体。
+
+\subsection{A.2 DepthPoints}\label{a.2-depthpoints}
+
+DepthPoints 在单个点上标注度量距离。由于每个点单独校验，不可靠的点会被移除，而不必丢弃图像其余部分。它训练三个任务：Point to Depth 给定图像中的点，要求给出每个点到相机的距离；Referring Depth 给定一个指代表达，要求模型指向它描述的每个实例并给出各自的距离；3D Point Distance 给定两个点，要求给出它们在 3D 中的距离，以米计。Point to Depth 和 3D Point Distance 分别使用 179,990 和 178,986 张图像，其中 88,425 张是 MolmoSpaces 渲染图。Referring Depth 在 70,969 张图像上有 340,491 个指代表达。
+
+来源。17 个具有实测或渲染深度的数据集覆盖室内扫描、驾驶、自我中心与外中心视频、立体视频、机器人和渲染场景（表 11）。另有一个带无深度点的图像池，教模型拒答。Referring Depth 使用除 FMB 之外的所有真实数据集——FMB 的低分辨率图像只有桩子和板子，可区分物体太少，难以生成多样的指代表达——并且不使用任何渲染数据集。
+
+Point to Depth。每个训练样本从图像中采样 1--30 个随机像素。只有当像素深度有效、且传感器提供置信图时该图信任它，像素才会被使用；同一条规则适用于另外两个任务中使用的每个像素。置信图保留 88\% 的有效像素，剔除透过 LiDAR 间隙看到的背景、运动物体，以及深度边缘和空洞处的像素。来自真实传感器的样本中约三分之一来自没有此类置信图的来源，例如 SLAM 和立体，这些来源只要求深度有效。标签是相机到该点的直线距离，而不是沿光轴的深度。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\caption{DepthPoints 来源。Images：各领域的 Point to Depth 图像数。Expr.：Referring Depth 表达数；FMB 没有。3D Point Distance 使用相同图像，但不含无深度池。}\label{tab:11}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{4}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+领域 & 数据集 & 图像 & 表达 \\
+\hline
+室内扫描 & SUN RGB-D (Song et al., 2015), NYUv2 (Silberman et al., 2012) (RGB-D); DIODE (Vasiljevic et al., 2019) (laser) & 14,273 & 75,842 \\
+\hline
+驾驶 & Waymo (Sun et al., 2020), nuScenes (Caesar et al., 2020), Argoverse 2 (Wilson et al., 2021), DDAD (Guizilini et al., 2020) (LiDAR) & 20,596 & 97,756 \\
+\hline
+自我中心/外中心 & Ego-Exo4D (Grauman et al., 2024), Aria Everyday Activities (Lv et al., 2024), Nymeria (Ma et al., 2024a) (SLAM); Aria Digital Twin (Pan et al., 2023) & 25,544 & 116,560 \\
+\hline
+立体视频 & Stereo4D (Jin et al., 2025) & 6,752 & 28,704 \\
+\hline
+机器人 & AgiBot (World et al., 2025), RH20T (Fang et al., 2024), FMB (Luo et al., 2025) & 3,600 & 14,894 \\
+\hline
+渲染 & HM3D (Ramakrishnan et al., 2021), MolmoSpaces (Kim et al., 2026) & 108,221 & \\
+\hline
+无深度 & 天空与非摄影图像 & 1,004 & 6,735 \\
+\hline
+总计 & & 179,990 & 340,491 \\
+\hline
+\end{longtable}
+}
+
+Referring Depth。表达由视觉语言模型 Qwen3.6-35B-A3B（Qwen Team, 2026b）和 SAM 3（Carion et al., 2026）撰写并定位。Qwen 先为每张图像写一段稠密描述，描述每个可见物体及其部件、表面、属性和位置，然后以两种方式撰写表达。基于描述的表达仅依据描述文本撰写，每张图像至多四个。Qwen 为每个表达标注指代类型——整个物体、物体的一部分，或诸如地板之类的区域——以及它覆盖一个实例还是多个实例。基于框的表达从图像中找到的物体出发。Qwen 从描述中挑选二到四个物体名称并找出每个名称的所有实例，在图像上用带编号的框标出。看着带框的图像，Qwen 为每个名称至多写两个表达，例如 ``the chair on the left with a jacket draped over it''，并至多写两个把不同名称的物体合在一起指代的表达，例如 ``the desk and the monitor on it''。每个表达保留其所指物体的框。在 LiDAR 深度稀疏的来源上，关于物体部件的表达会被丢弃，因为深度很少覆盖到它们。
+
+随后由 SAM 3 agent 把每个表达转成掩码：Qwen 向 SAM 3 发送短语，并保留匹配的掩码。对于基于框的表达，SAM 3 还会收到这些框，只有当掩码数与框数相同、且每个掩码大部分位于其框内时，该表达才保留。每个掩码随后给出一个点。到达这一步的表达中，8.5\% 因掩码深度跨越两个表面被丢弃，7.5\% 因掩码内有效深度像素太少被丢弃。在剩余掩码中，点取深度接近掩码中位数且位于掩码最内部的像素，因此它落在物体上而不是边界上。若一个表达的任何掩码失败，整个表达都会被丢弃，因为部分点集会构成错误答案。近重复表达会被移除，每张图像至多保留八个。最后，Gemini 3.5 Flash（Google DeepMind, 2026b）查看标出点的图像，必须确认它们恰好是指代对象；它会拒绝所判定表达中的 12.1\%。
+
+缺失物体。Referring Depth 还包含 1,978 个针对图像中不存在物体的表达，占总数的 0.6\%，以便模型学会回答没有匹配项。多数候选来自 Gemini 3.5 Flash：它查看图像，提出符合场景但并不存在的物体或人，或此类物体的一部分。其余候选把一个存在的物体替换为相似物体，例如在放 DVD 的地方换成书；它们由 WordNet（Miller, 1995）关系和句嵌入相似度（Reimers and Gurevych, 2019）选出，再由 Gemini 3.5 Flash 移除不符合场景的项。随后 Gemini 3.5 Flash 在不看图像的情况下阅读每个候选，移除暗示缺失的短语（如 ``the missing lamp''）以及并非具体物体的名称（如文字或 logo）。只有当四个投票者一致认为其缺失时，候选才保留：Gemini 3.5 Flash、GPT-5.4 mini（OpenAI, 2026a）、SAM 3，以及一个词法检查——它拒绝在 WordNet 或嵌入相似度下与现有物体匹配的名称。视来源不同，
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|@{}}
+\caption{DepthPoints 训练配比（每次运行的抽取数）。深度作为输入：同时把深度图作为输入的 Point to Depth 与 Referring Depth 样本。}\label{tab:12}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{2}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+任务 & Stage 1 Stage 2 \\
+\hline
+Point to Depth & 482,890 1,076,493 \\
+\hline
+Point to Depth, MolmoSpaces & 135,000 176,474 \\
+\hline
+Referring Depth & 44,859 100,002 \\
+\hline
+3D Point Distance & -- 690,681 \\
+\hline
+3D Point Distance, MolmoSpaces & -- 88,425 \\
+\hline
+深度作为输入 & 401,089 894,133 \\
+\hline
+总计 & 1,063,838 3,026,208 \\
+\hline
+\end{longtable}
+}
+
+13--41\% 的候选保留下来。
+
+无深度点。天空上或非摄影图像上的点没有深度，模型以有效性标志 0 拒答它们（第 3 节）。该池包含来自 17 个数据集中 8 个的 354 张天空图像（只有天空区域没有深度），以及 650 张非摄影图像（没有任何像素有深度）。
+
+3D Point Distance。3D Point Distance 在 stage 2 训练中加入，使用与 Point to Depth 相同的图像。每对点从物体掩码中抽取；当图像没有可用掩码时，则从深度有效的随机像素中抽取。只有当两点在图像上至少相距 5\%、在 3D 中至少相距 2 cm、且间距至少为二者合成深度噪声的 10 倍时，该对点才保留，以保证噪声无法主导答案。总体有 87\% 的抽取点对通过。通过率在 SLAM 和立体来源上最低，在 Ego-Exo4D 的自我中心视角上降到 47\%，其失败大多来自噪声检验。
+
+配比。表 12 给出每个训练阶段中各任务的抽取数。Point to Depth 和 Referring Depth 还会以真值深度图作为输入出现（A.11 节）。

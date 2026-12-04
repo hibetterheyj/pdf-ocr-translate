@@ -1,0 +1,71 @@
+Model
+ETH3D
+ScanNet++
+iBims-1
+δ1.25
+Scale-aligned δ1.25
+δ1.25
+Scale-aligned δ1.25
+δ1.25
+Scale-aligned δ1.25
+Molmo3-4B
+59.5
+91.6 (+32.1)
+86.4
+95.0 (+8.6)
+88.8
+94.2 (+5.4)
+Molmo3-8B
+52.9
+88.8 (+35.9)
+88.2
+95.4 (+7.2)
+83.9
+93.9 (+10.0)
+Table 33 Depth-Eval on held-out datasets (×100), from the image alone. Scale-aligned: each image’s predicted
+distances are rescaled by its median ratio of ground-truth to predicted distance (Section D.1); in parentheses, the gain
+over δ1.25.
+D.2
+Surface Normal Pointing
+Task. We evaluate surface-normal pointing on a new point benchmark, Molmo3-Normal-Eval, on three
+standard benchmarks (Table 34), and on a new referring benchmark, Molmo3-RefNormal-Eval (Table 35).
+Each query is an image and a pixel; the model returns the unit normal of the surface at that pixel in the
+camera frame, or refuses if the pixel has no surface orientation, such as sky, smoke or drawn content. Standard
+benchmarks query only pixels that have a ground-truth normal, so they never test refusal, and they cover few
+domains beyond indoor scans and web photos.
+Molmo3-Normal-Eval. The benchmark has 1,503 query points on 1,253 frames from 14 sources, covering indoor
+scans, driving, egocentric video, robot cameras, stereo video and rendered scenes; 76 of the points lie on no
+surface. It combines a stratified sample of ordinary points with a hard set balanced over 14 difficulty classes,
+such as surfaces seen almost edge-on, glass, mirrors, sharp edges, hair and dark materials, with plain surfaces
+as controls. Frames come only from official validation and test splits; where a source has none, we hold out
+whole videos, locations or robot shards. Three of the sources, ETH3D (Schops et al., 2017), Aria Digital
+Twin (Pan et al., 2023) and FMB (Luo et al., 2025), are not used in NormPoints training at all. Labels
+come from the same plane fits and checks as NormPoints (Section A.3), and Hypersim points use its exact
+rendered normals; accepted labels agree with laser scans to within 0.79◦at the median. Two human reviewers
+reviewed a stratified random sample of 400 answered labels across the 14 sources: 393 were correct (0.9%
+wrong after weighting by source size, 95% CI 0–2.1%), and every no-surface label was confirmed. The human
+reviewers then judged every label that MoGe-2 and Metric3D v2 strongly disagree with, shown the models’
+answers anonymously and in random order, and removed 141 labels as wrong or ambiguous; 318 duplicate
+rows were also removed. Because its labels pass the same checks as the training data, Molmo3-Normal-Eval
+covers surfaces where depth gives a reliable normal; the standard benchmarks, whose labels come from other
+procedures, test the model independently of these checks.
+Standardbenchmarks. We use the NYUv2 test set (Silberman et al., 2012; Ladický et al., 2014), iBims-1 (Koch
+et al., 2018) and the OASIS validation set (Chen et al., 2020). A VLM answers one point per query, so we
+score sampled points rather than dense normal maps. On NYUv2 and OASIS we draw up to 10 points per
+image, 6,540 points on 654 NYUv2 images and 19,802 on 1,999 OASIS images. On iBims-1, each of the 100
+images has exactly 20 points (2,000 points), so all three benchmarks share one sampling rule, at 10 points
+per image on NYUv2 and OASIS and 20 on iBims-1. Each image draws its points evenly from six strata,
+three surface orientations (frontal, side and horizontal) crossed with interior and near-edge pixels. Balanced
+sampling keeps large walls and floors from dominating the score, as they would under pixel-uniform sampling,
+and gives oblique surfaces and pixels near edges the same weight.
+Molmo3-RefNormal-Eval. The benchmark tests whether a model can find the surface a phrase refers to and
+report which way it faces. Given an image and a referring expression (Kazemzadeh et al., 2014; Yu et al.,
+2016) such as “the top drawer of the gray filing cabinet”, the model points at every referent and gives its
+normal, refuses a referent with no surface, and gives no point when the expression names nothing in the
+image. It has 1,261 expressions on 1,097 images from the validation and test splits of SUN RGB-D (Song
+et al., 2015), ScanNet++ (Yeshwanth et al., 2023), DIODE (Vasiljevic et al., 2019), NYUv2 and ETH3D,
+with 1,200 answered referents (595 object parts, 303 whole objects and 302 regions such as “the wall behind
+the TV”), 90 no-surface targets and 66 absent targets. A VLM writes the expressions from dense captions
+and detected objects, SAM 3 (Carion et al., 2026) segments each referent, and the label is one plane fitted
+to the depth inside the mask; a referent is kept only if the mask is a single flat, well-supported surface. We
+58

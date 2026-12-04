@@ -1,0 +1,48 @@
+PixMo-Cap that take both an RGB and a synthetic depth map as input. Without (2), we find that the model
+can learn to poorly encode the RGB value with depth as input because it learns that the RGB values are not
+needed for training data that takes depth as input, see Table 56b. We use synthetic depth maps from MoGe-2
+for the captions.
+A.12
+Point-to-Point
+We build point-to-point data that gives a set of points in the prompt and requires the model to output the
+same points. This task is not completely trivial since it requires using the attention-based pointing head
+to select the input points, which means the model needs to be able to re-identify the input point’s location
+keys. We find that adding this data ensures that the model can robustly parse input points on out-of-domain
+images.
+Points. Each training example pairs one image with 16 independent queries. Each query samples k ∈
+{1, . . . , 60} points with p(k) ∝(k + 1)−1.2, which favors small sets while still covering dense ones, and draws
+each point uniformly across the image. The target repeats the query points, in order, as point outputs.
+Images. Source images are 75% natural photos from PixMo-Cap and PixMo-Points and 25% text-rich images
+(olmOCR pages, documents, tables, charts, diagrams and graphics). Each image is used in one of three ways
+with equal probability:
+• Original: the image unchanged.
+• Resized: the image is squashed or cropped to a different aspect ratio.
+• Tiled: an N × N-patch square (14N px) is cut from the image and repeated over the canvas, with
+N ∈{1, . . . , 27} and p(N) ∝28 −N, creating repetitive visual patterns in the input that force the
+model to use the positional embeddings, not the RGB images, for point identification.
+For the resized and tiled images, we randomly choose an image size uniformly from the sizes that would result
+in ≤8 crops.
+B
+Model Details
+In this section, we describe the Molmo3 model details. A full list of hyperparameters can be found in Table 26.
+B.1
+Model Overview
+Molmo3 has the same basic structure as Molmo2 and MolmoPoint, which we review here.
+Architecture. We follow the common design of combining a pre-trained LLM and a vision transformer
+(ViT) (Dosovitskiy et al., 2021) via a connector module (Deitke et al., 2025; Liu et al., 2023c). Visual
+inputs are split or resized into fixed-size crops, which are encoded into patch-level features by the ViT. The
+patch-level features are then pooled, projected by the connector, and passed as visual tokens, along with any
+text inputs, to the LLM. We use column tokens to indicate where visual tokens start a new row, as well as
+image/frame start and end tokens. For videos, we add per-frame timestamps and subtitles, if available, in
+plain text between the frame tokens. Molmo3 uses bidirectional attention between tokens from the same
+image (including all crops and the global crop), and same frame, but not between images and frames.
+Cropping. Following Molmo2 (Clark et al., 2026b), Molmo3 uses up to K overlapping crops to tile the image,
+allowing for higher-resolution processing (Deitke et al., 2025). We use K = 8 during training for most images,
+but increase to K = 16 (stage 1) or K = 24 (stage 2) for MolmoPoint-GUISyn since it requires high-res
+processing. We use K = 24 during inference. Images are downscaled if they are too large to be tiled. Images
+also use one global crop that contains the entire image to provide a low-resolution overview. Also following
+Molmo2, we sample frames at S = 2 fps as single crops, downscaling if needed. We set a maximum of F = 128
+frames. If the video length is longer than F/S, we uniformly sample F frames.
+Vision-language connector. The connector uses features from the third-to-last and ninth-from-last ViT
+layers (Deitke et al., 2025). For images, 2×2 patch windows are pooled into a single vector using a multi-headed
+46

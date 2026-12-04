@@ -1,0 +1,46 @@
+target views of the looser set are graded against geometry lifted from the model’s own reference point, which
+never rewards a wrong reference, because a missed reference already fails the whole row. Its rows are scored
+in stored view order, with the reference first. We report each number pooled over views and averaged over
+sources; the per-source Localized J leaves out 3D Waymo, which has no not-visible views. Molmo3 and every
+VLM baseline, including Gemini Robotics ER 2 (Google DeepMind, 2026g), receive the query coordinates
+and the views in the same seeded shuffled order per row, with the reference image named. We also compare
+with specialists: dense matchers and trackers queried at the reference point (RoMa (Edstedt et al., 2024),
+CoTracker3 (Karaev et al., 2024) and the VGGT tracker (Wang et al., 2025b), with and without a gate
+that abstains when its visibility confidence is low), and point maps from VGGT and MapAnything (Keetha
+et al., 2026) lifted to the target views. On CrossPoint, the API models answer its JSON-prompt variant, and
+Molmo3 answers the same 1,000 items with point tokens.
+Results. Among vision-language models, Molmo3 leads every column of both versions of Molmo3-MVP-Eval.
+In 2D, Molmo3-4B reaches AJ 79.1 and Localized J 80.1 (Molmo3-8B: 78.2 and 79.3), against 70.7 AJ for
+Gemini 4 Argon and 69.7 Localized J for GPT-6 Astra, the strongest API models. On localization alone it
+also leads the vision-language models, by about 4–5 points within 2% of the diagonal (76.3–77.5% vs. 72.6%
+for Gemini 4 Argon) and by about 7 within 5% (94.0–94.3% vs. 87.5% for GPT-6 Astra). The ungated VGGT
+tracker scores highest on PCK (91.7% and 98.2%) despite a Localized J of −3.6, because it answers every view
+and PCK never charges an answer on a hidden one. Lifting VGGT’s point maps to the target views is close
+to Molmo3 pooled over views (78.4 AJ and 78.5 Localized J, vs. 78.2–79.1 and 79.3–80.1) but behind when
+averaged per source (76.2 vs. 84.4–85.2 AJ). The gap is much larger in 3D, where a visible view also needs the
+right distance: Molmo3-8B reaches Localized J 66.9, against 26.9 for GPT-6 Astra, 22.2 for Gemini 4 Argon
+and 24.8 for lifted MapAnything, and AJ 65.8 against at most 41.6 for any baseline. Averaged per source,
+the best API model’s 3D Localized J falls to 12.3, while Molmo3 stays at 65.7–66.6. The 3D lead is partly
+absolute distance: when a model’s distances in each row are rescaled by one fitted factor, so that correct
+relative distances in the wrong units still count, Molmo3-8B keeps a lead of 16.6 Localized J over GPT-6 Astra
+per row and 27.8 per source, against 40.0 with absolute distance. Gemini Robotics ER 2, a model built for
+embodied reasoning, scores below 0 Localized J in both benchmarks (−5.6 and −36.2). Claude Fable 5.2 trails
+GPT-6 Astra and Gemini 4 Argon in 2D (Localized J 50.7 vs. 61.7–69.7) and has a negative 3D Localized J
+(−5.0). Open-weight VLMs largely fail: none exceeds AJ 21.1 in 2D or 12.1 in 3D, and only Qwen3.8-27B
+with thinking keeps a positive 2D Localized J (1.6). On CrossPoint, Gemini 4 Argon leads (92.4%) ahead
+of Claude Fable 5.2 (88.8%), and Molmo3-8B (87.9%) is level with GPT-6 Astra, although the API models
+answer a different prompt format. The sub-tasks show where: Molmo3 is close to Argon on correspondence
+pointing (90.1–90.7% vs. 92.2%, ahead of every other API model) and correspondence judgment (94.9–97.4%
+vs. 98.7%), but trails on visibility (Molmo3-8B 83.2%, Molmo3-4B 60.9%, vs. 84.5–93.6% for the API models)
+and fine-grained grounding (77.6–81.4% vs. 81.4–85.1%); weighted by question count, visibility explains about
+half of Molmo3-8B’s 4.5-point gap to Gemini 4 Argon and correspondence pointing about a fifth. With
+the reference point also given as coordinates (Table 37), Molmo3-4B gains 4.5 points (83.1 to 87.6), almost
+entirely on visibility (60.9 to 84.1), while Molmo3-8B does not gain (87.9 to 87.6); both sizes are then within
+0.3 points of GPT-6 Astra and Claude Opus 5.5 (87.9) and behind Claude Fable 5.2 (89.0) and Gemini 4
+Argon (92.5). API models also gain little from the same information (+0.0 to +3.3), which suggests that they
+and Molmo3-8B already read the drawn marker reliably, while Molmo3-4B does not. Molmo3 also leads on
+Molmo3-RefMVP-Eval (Table 38): Molmo3-8B reaches a joint Localized J of 68.5 pooled over views and 66.4
+averaged over sources, against 51.3 and 55.4 for GPT-6 Astra, the strongest API model, and 42.1 and 52.6 for
+Gemini 4 Argon. Molmo3 finds the described reference in 94.7–95.1% of rows. Table 4 reports the per-source
+mean.
+64

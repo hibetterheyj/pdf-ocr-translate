@@ -1,0 +1,51 @@
+and code 0 is reserved for invalid pixels. This depth code is resized with nearest-neighbor interpolation to
+match any image resizing the preprocessor does. We use nearest-neighbor so codes are never averaged across
+depth discontinuities or with invalid pixels.
+Embedding. This results in 196 values for each ViT patch; we embed them as (1) the depth code rescaled to
+[−1, 1], with invalid pixels set to 0, and (2) a binary mask marking which pixels have valid depth, resulting
+in a 392-dimensional vector. A linear layer projects this vector to the dimensionality of the ViT features,
+and the result is added to those features, together with the positional embedding, before pooling and the
+connector. The projection is zero-initialized, so adding depth input does not change the model at the start of
+training, and an image without depth uses exactly the RGB-only path. We inject depth after the ViT since
+the ViT is not pre-trained to support it, making it more easily accessible to the model. Injecting the depth
+into the ViT features instead of the visual tokens is useful because the <SUBPATCH> tokens generated when
+pointing are derived directly from the ViT features (see Section B.2); therefore, this allows depth information
+to be included in that token’s embedding.
+Training. This is learned through data with depth maps as input (see Section A.11). We include this data in
+both stages of training.
+B.5
+Positional Embeddings
+We added absolute positional embeddings to the ViT patch features, which we find can be important in
+helping the model reliably understand input points. While the ViT has its own position embeddings, they are
+local to each crop, so they don’t fully specify position for videos, multiple images, or images that have been
+decomposed into multiple crops.
+Each ViT patch is given an integer (t, h, w) position id. For images, the global crop uses t = 0 and the patch’s
+row and column within the global crop, while the high-resolution crops use t = 1 and the patch’s row and
+column in the full high-resolution patch grid of the image, so patches in overlapping crops that cover the same
+image region get the same id. For videos, t is the frame index and (h, w) is the patch’s position within the
+frame. When an example contains several images or videos, t is offset so that it keeps increasing across them.
+Each coordinate is encoded with a 512-dimensional sinusoidal embedding (Vaswani et al., 2017); the three
+encodings are concatenated and mapped by a linear layer to the 2304-dimensional concatenated ViT features
+(Table 26). The result is added to the patch features, together with the depth embedding when depth is given,
+before the 3 × 3 convolution, the pooling, and the connector, so it reaches the visual tokens, the grounding
+keys, and the input-point embeddings. The projection is zero-initialized, so training starts from exactly the
+pre-trained ViT features.
+We build synthetic point-to-point data to help train the use of these embeddings, see Section A.12.
+B.6
+Grounding Formats
+We show how various grounding elements are represented in Molmo3 in Figure 8.
+Every grounding output is an XML-like tag whose coords attribute holds a list of elements, and whose body
+holds the label. The elements use special tokens to encode image location (see Section B.2) and text to encode
+values. Lists of elements end with a <PATCH> token that selects the stop-pointing class to indicate there are
+no more elements to select. Points carry an id that numbers them or that identifies the object across frames
+for video tracks. Depth, normals, and direction add a validity flag after the point and its id, followed by the
+values only when the flag is non-zero. Segmentation emits an anchor <PATCH> inside each mask, followed by a
+<SEG_MASK> token that produces the mask. 3D boxes emit an anchor point anywhere on the object and the
+projected 3D center, followed by the log depth, size, and rotation as text. The projected center is selected
+with a <CENTER> token, which is used in exactly the same way as the <PATCH> token, except its output is not
+used for the RoPE embeddings of future <PATCH> tokens.
+B.7
+Inference
+During inference, we use constrained decoding to ensure the model produces a valid sequence of special tokens.
+To enforce the stop-pointing selection, we prevent the model from generating a <SUBPATCH> or <SEG_MASK>
+50

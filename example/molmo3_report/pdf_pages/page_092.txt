@@ -1,0 +1,74 @@
+Camera
+Intrinsics
+MegaDepth,
+Stanford2D3D
+Estimate the field of view of the camera that
+took this photo.
+<camera hfov=49.81 vfov=33.70/>
+GT: <camera hfov=43.75 vfov=29.58/>
+MegaDepth
+Estimate the field of view of the camera that
+took this photo.
+<camera hfov=85.14 vfov=68.20/>
+GT: <camera hfov=80.69 vfov=65.00/>
+Stanford2D3D
+Report the horizontal and vertical field of view,
+in degrees.
+<camera hfov=63.88 vfov=44.19/>
+GT: <camera hfov=61.49 vfov=42.52/>
+MegaDepth
+Point to Depth
+Depth-Eval
+Estimate the distance from the camera to each
+of the following points: ⊙
+<points3d coords=" pt 1 1 4.11 pt 2 1 0.98 pt 3
+1 1.72 pt 4 1 1.01 pt 5 1 3.78… stop "/>
+Tell me the depth of ⊙.
+<points3d coords=" pt 1 1 2.88 pt 2 1 3.23 pt 3
+1 2.71 pt 4 1 2.78 pt 5 1 1.30… stop "/>
+What is the depth of ⊙?
+<points3d coords=" pt 1 1 26.20 pt 2 1 78.89 pt
+3 1 65.05 pt 4 1 26.66 pt 5 1 16.29… stop "/>
+Surface
+Normal
+Normal-Eval
+What is the surface normal at this point? ⊙
+<pointsn coords=" pt 1 1 -0.4490 0.2074
+-0.8691 stop "/>
+What is the surface normal at this point? ⊙
+<pointsn coords=" pt 1 1 0.6270 0.0474
+-0.7775 stop "/>
+What is the surface normal at this point? ⊙
+<pointsn coords=" pt 1 1 -0.0019 -0.8004
+-0.5995 stop "/>
+Multi-View
+2D MVP-Eval
+Track this point from Image 1 through all 4
+images: ⊙
+Image 1: <points coords=" pt 1 stop "/>
+Image 2: <points coords=" pt 1 stop "/>
+Image 3: not visible.
+Image 4: not visible.
+Track this point from Image 1 through all 2
+images: ⊙
+Image 1: <points coords=" pt 1 stop "/>
+Image 2: <points coords=" pt 1 stop "/>
+Track this point from Image 1 through all 3
+images: ⊙
+Image 1: <points coords=" pt 1 stop "/>
+Image 2: <points coords=" pt 1 stop "/>
+Image 3: <points coords=" pt 1 stop "/>
+1
+2
+3
+4
+1
+2
+1
+2
+3
+Figure 11 Qualitative examples: low-level 3D understanding. Prompts are in bold with the model output below.
+Location tokens are abbreviated (pt: a point, stop: end of the list), and long outputs are truncated with “. . . ”. Cyan
+rings mark query points given in the prompt, pink markers show predictions, and the ground truth for text answers is
+in gray.
+92

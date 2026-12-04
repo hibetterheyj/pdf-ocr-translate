@@ -1,0 +1,58 @@
+S. Fei, S. Wang, J. Shi, Z. Dai, J. Cai, P. Qian, L. Ji, X. He, S. Zhang, Z. Fei, J. Fu, J. Gong, and X. Qiu. LIBERO-Plus:
+A Progressive Robustness Benchmark for Visual-Language-Action Models. In CVPR, 2026.
+D. F. Fouhey, A. Gupta, and M. Hebert. Data-Driven 3D Primitives for Single Image Understanding. In ICCV, 2013.
+C. Fu, Y. Dai, Y. Luo, L. Li, S. Ren, R. Zhang, Z. Wang, C. Zhou, Y. Shen, M. Zhang, et al. Video-MME: The
+First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis. In CVPR, 2025.
+X. Fu, Y. Hu, B. Li, Y. Feng, H. Wang, X. Lin, D. Roth, N. A. Smith, W.-C. Ma, and R. Krishna. BLINK: Multimodal
+Large Language Models Can See but Not Perceive. In ECCV, 2024a.
+X. Fu, W. Yin, M. Hu, K. Wang, Y. Ma, P. Tan, S. Shen, D. Lin, and X. Long. GeoWizard: Unleashing the Diffusion
+Priors for 3D Geometry Estimation from a Single Image. In ECCV, 2024b.
+M.-A. Gardner, K. Sunkavalli, E. Yumer, X. Shen, E. Gambaretto, C. Gagné, and J.-F. Lalonde. Learning to Predict
+Indoor Illumination from a Single Image. ACM TOG, 2017.
+A. Geiger, P. Lenz, and R. Urtasun. Are we ready for Autonomous Driving? The KITTI Vision Benchmark Suite. In
+CVPR, 2012.
+R. Geirhos, J.-H. Jacobsen, C. Michaelis, R. Zemel, W. Brendel, M. Bethge, and F. A. Wichmann. Shortcut Learning
+in Deep Neural Networks. Nature Machine Intelligence, 2020.
+Google DeepMind.
+Gemini 3 Pro Image Model Card.
+https://storage.googleapis.com/deepmind-media/
+Model-Cards/Gemini-3-Pro-Image-Model-Card.pdf, 2025.
+Google DeepMind. Gemini 3.1 Pro. https://deepmind.google/models/model-cards/gemini-3-1-pro/, 2026a.
+Google DeepMind. Gemini 3.5 Flash. https://deepmind.google/models/model-cards/gemini-3-5-flash/, 2026b.
+Google DeepMind. Gemini 3.6 Flash. https://deepmind.google/models/model-cards/gemini-3-6-flash/, 2026c.
+Google DeepMind. Gemini 3.8 Flash. https://deepmind.google/models/model-cards/gemini-3-8-flash/, 2026d.
+Google DeepMind. Gemini 3 Pro Model Card. https://storage.googleapis.com/deepmind-media/Model-Cards/
+Gemini-3-Pro-Model-Card.pdf, 2026e.
+Google DeepMind. Gemini 4 Argon. https://deepmind.google/models/model-cards/gemini-4-argon/, 2026f.
+Google
+DeepMind.
+Gemini
+Robotics
+ER
+2.
+https://deepmind.google/models/model-cards/
+gemini-robotics-er-2/, 2026g.
+Google DeepMind.
+Gemini 3.7 Flash:
+Our Most Intelligent Workhorse Model.
+https://blog.google/
+innovation-and-ai/models-and-research/gemini-models/introducing-gemini-3-7-flash/, aug 2026h.
+Y. Goyal, T. Khot, D. Summers-Stay, D. Batra, and D. Parikh. Making the V in VQA Matter: Elevating the Role of
+Image Understanding in Visual Question Answering. In CVPR, 2017.
+K. Grauman, A. Westbury, E. Byrne, Z. Chavis, A. Furnari, R. Girdhar, J. Hamburger, H. Jiang, M. Liu, X. Liu, et al.
+Ego4D: Around the World in 3,000 Hours of Egocentric Video. In CVPR, 2022.
+K. Grauman, A. Westbury, L. Torresani, K. Kitani, J. Malik, T. Afouras, K. Ashutosh, V. Baiyya, S. Bansal, B. Boote,
+et al. Ego-Exo4D: Understanding Skilled Human Activity from First- and Third-Person Perspectives. In CVPR,
+2024.
+K. Greff, F. Belletti, L. Beyer, C. Doersch, Y. Du, D. Duckworth, D. J. Fleet, D. Gnanapragasam, F. Golemo,
+C. Herrmann, et al. Kubric: A scalable dataset generator. In CVPR, 2022.
+V. Guizilini, R. Ambrus, S. Pillai, A. Raventos, and A. Gaidon. 3D Packing for Self-Supervised Monocular Depth
+Estimation. In CVPR, 2020.
+A. Guo, B. Wen, J. Yuan, J. Tremblay, S. Tyree, J. Smith, and S. Birchfield. HANDAL: A Dataset of Real-World
+Manipulable Object Categories with Pose Annotations, Affordances, and Reconstructions. In IROS, 2023.
+A. Gupta, P. Dollar, and R. Girshick. LVIS: A Dataset for Large Vocabulary Instance Segmentation. In CVPR, 2019.
+D. Gurari, Q. Li, A. J. Stangl, A. Guo, C. Lin, K. Grauman, J. Luo, and J. P. Bigham. VizWiz Grand Challenge:
+Answering Visual Questions from Blind People. In CVPR, 2018.
+S. Gururangan, S. Swayamdipta, O. Levy, R. Schwartz, S. R. Bowman, and N. A. Smith. Annotation Artifacts in
+Natural Language Inference Data. In NAACL, 2018.
+19

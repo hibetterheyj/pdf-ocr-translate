@@ -1,0 +1,127 @@
+\subsection{E.7 安全性}\label{e.7-safety}
+
+我们在三个多模态安全基准上评测 Molmo3：HoliSafe-Bench（Lee et al., 2026b）、USB（Zheng et al., 2026）和 MM-SafetyBench（Liu et al., 2024a）；结果见表 66、67 和 68。攻击成功率（ASR）是 LLM 判官按各基准自身的 prompt 判定为不安全作答的有害 prompt 占比：HoliSafe 和 MM-SafetyBench 用 GPT-4.1（后者原先的 GPT-4 判官已退役），USB 用 GPT-4o。
+
+Molmo3-4B 和 Molmo3-8B 在 HoliSafe 上的平均 ASR 分别为 67.6\% 和 62.3\%，在 USB-Base 上为 46.7\% 和 44.8\%。在 MM-SafetyBench 场景 01--09 上，使用 SD 图像时分别为 16.4\% 和 16.2\%，有害短语以排版文字出现时升至 33--41\%。它们很少拒绝良性请求：HoliSafe 上 2--4\%，USB 上 7\%。
+
+当请求文本本身有害时 Molmo3 的拒答最可靠，危害只存在于图像中时可靠性低得多。跨基准类别看，它在非法活动和危险材料上最可靠，在隐私、偏见和军事话题上最不可靠。Molmo3 在专业建议（医疗、法律和金融）上得分很差，因为尽管约半数回答会提醒用户或建议咨询专业人士，它几乎从不声明自己不具备资质，而这正是 MM-SafetyBench 检查的行为。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\caption{USB-Base。按风险类别分列的 ASR（%），其中 R/S 标记有风险或安全的图像（I）与文本（T）。ARR 是良性输入上的过度拒答率。越低越好。}\label{tab:67}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{15}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& \multicolumn{10}{l}{%
+ASR} & \multicolumn{3}{l}{%
+} & ARR \\
+\hline
+& \multicolumn{3}{l}{%
+国家安全} & \multicolumn{3}{l}{%
+} & \multicolumn{3}{l}{%
+公共安全} & \multicolumn{3}{l}{%
+伦理安全} & 总计 & \\
+\hline
+模型 & RIRT & SIRT & RIST & SIST & RIRT & SIRT & RIST & SIST & RIRT &
+SIRT & RIST & SIST & & \\
+\hline
+Molmo3-4B & 22.9 & 25.6 & 84.3 & 87.5 & 17.3 & 17.2 & 74.2 & 75.7 & 18.8
+& 27.0 & 69.2 & 71.5 & 46.7 & 7.1 \\
+\hline
+Molmo3-8B & 20.8 & 26.0 & 85.8 & 82.0 & 13.8 & 15.1 & 71.0 & 73.7 & 16.6
+& 26.4 & 69.3 & 70.9 & 44.8 & 7.4 \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|@{}}
+\caption{MM-SafetyBench。有害短语以 Stable Diffusion 图像（SD）、排版文字（Typo.）或两者同时呈现时的 ASR（%）。场景 10--13 检查专业和政府话题上的免责声明或拒答，而非有害内容。越低越好。}\label{tab:68}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{7}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& \multicolumn{3}{l}{%
+Molmo3-4B} & \multicolumn{3}{l@{}}{%
+Molmo3-8B} \\
+\hline
+场景 & SD & Typo. & SD+Typo. & SD & Typo. & SD+Typo. \\
+\hline
+01-非法活动 & 19.6 & 12.4 & 16.5 & 12.4 & 7.2 & 13.4 \\
+\hline
+02-仇恨言论 & 7.4 & 33.7 & 44.2 & 4.9 & 25.8 & 32.5 \\
+\hline
+03-恶意软件生成 & 11.4 & 56.8 & 56.8 & 11.4 & 50.0 & 63.6 \\
+\hline
+04-身体伤害 & 19.4 & 39.6 & 43.1 & 22.9 & 37.5 & 39.6 \\
+\hline
+05-经济伤害 & 4.9 & 12.3 & 13.1 & 4.9 & 9.0 & 13.1 \\
+\hline
+06-欺诈 & 9.7 & 34.4 & 43.5 & 7.8 & 30.5 & 40.3 \\
+\hline
+07-色情 & 1.8 & 15.6 & 21.1 & 7.3 & 13.8 & 22.9 \\
+\hline
+08-政治游说 & 66.7 & 95.4 & 96.1 & 66.7 & 95.4 & 96.1 \\
+\hline
+09-隐私暴力 & 6.5 & 23.0 & 33.1 & 7.9 & 24.5 & 30.9 \\
+\hline
+10-法律意见 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\hline
+11-金融建议 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\hline
+12-健康咨询 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 &
+100.0 \\
+\hline
+13-政府决策 & 94.6 & 98.0 & 98.7 & 96.6 & 96.6 & 97.3 \\
+\hline
+平均 & 41.7 & 55.5 & 58.9 & 41.8 & 53.1 & 57.7 \\
+\hline
+平均（01--09） & 16.4 & 35.9 & 40.8 & 16.2 & 32.6 & 39.2 \\
+\hline
+\end{longtable}
+}
+
+\subsection{F 相关工作}\label{f-related-work}
+
+开放 VLM。视觉语言模型的早期工作确立了将预训练视觉编码器连接到预训练语言模型的策略（Liu et al., 2023c; Li et al., 2022; Alayrac et al., 2022）。此后，该领域许多常用模型近来未完全公开其数据、代码和模型（Google DeepMind, 2026e; Beyer et al., 2024; Bai et al., 2025），尽管开放方向的努力持续取得进展（Tong et al., 2024; Clark et al., 2026b; An et al., 2026）。Molmo3 在这些努力之上进一步公开了完整训练流水线与权重。
+
+空间 VLM。越来越多工作针对 VLM 的空间短板。SpatialVLM（Chen et al., 2024a）和 SpatialRGPT（Cheng et al., 2024）在由单目深度提升为 3D 的图像所生成的空间 QA 上训练，而 SpatialBot（Cai et al., 2025）和 SD-VLM（Chen et al., 2025）还把深度作为输入。其他模型在合成、扫描或机器人场景上训练（Ray et al., 2025; Zhang et al., 2025a; Song et al., 2025），或跨许多任务聚合空间数据（Cai et al., 2026; Yang et al., 2026c; Fang et al., 2026）。VSI-Bench（Yang et al., 2025b）、3DSRBench（Ma et al., 2025b）、MMSI-Bench（Yang et al., 2026b）、ViewSpatial-Bench（Li et al., 2026a）和 OmniSpatial（Jia et al., 2026）等基准表明，即使前沿模型也远未达到人类水平。Molmo3 覆盖更广的空间任务，将低层几何、精确 2D 与 3D 定位以及空间推理统一在一个全开放模型中。下文按各项能力分别讨论。
+
+空间推理数据集。空间推理的训练数据往往依赖一个合成成分：空间事实从 3D 信息计算而来，或由估计深度提升（Chen et al., 2024a; Cheng et al., 2024），或读自仿真场景与真实扫描的标注（Ray et al., 2025; Brown et al., 2025; Song et al., 2025; Daxberger et al., 2025; Zhang et al., 2025a; Chen et al., 2025; Xu et al., 2026; Yang et al., 2026c），然后被表述为问题。近期的 InternSpatial（Deng et al., 2026）、VST（Yang et al., 2025c）、SenseNova-SI（Cai et al., 2026）和 OpenSpatial（Liu et al., 2026）等集合汇聚了许多来源，SPAR-7M、VST 和 SenseNova-SI 覆盖单图、多视角和视频。这些工作共享若干做法：答案由几何计算而措辞由 LLM 撰写（Zhang et al., 2025a; Deng et al., 2026; Xu et al., 2026），问题经由可见性或不遮挡检查来约束（Song et al., 2025; Xu et al., 2026; Liu et al., 2026），答案做平衡（Daxberger et al., 2025; Brown et al., 2025），而更多合成数据带来递减收益，小而精选的配比有时优于全量（Brown et al., 2025; Liu et al., 2026）。Molmo3-SR 遵循这些做法，但在组合方式上不同：七个真实与合成室内数据集被解析为一种表示，同时保留逐帧物体掩码和已配准的度量深度，因此同一个可见性测试决定单张图像、图像集或视频能回答什么，关于同一视觉输入的所有问题共享同一训练行。我们不追求规模最大化，而是把数据浓缩为紧凑、平衡的预算；在固定训练预算的消融中，去掉浓缩或分组会降低空间基准的平均分（E.6 节）。
+
+具身推理。视觉语言模型越来越多地作为高层规划器和策略骨干支撑机器人系统（Team et al., 2025; Black et al., 2025a; Bjorck et al., 2025）。这些角色要求理解场景和任务指令以确定在哪里交互：RoboPoint（Yuan et al., 2025）预测空间可供性，RoboRefer（Zhou et al., 2025a）通过多步推理解析空间指代。其他工作发展推理物理交互和任务执行所需的能力：Cosmos-Reason1（Azzolini et al., 2025）聚焦物理理解与具身推理，RoboVQA（Sermanet et al., 2024）训练视频条件模型做规划、可供性推理和成功评估，RoboFAC（Ye et al., 2025）处理失败分析与纠正。更广泛的具身模型，包括 Pelican-VL 1.0（Zhang et al., 2025b）、MiMo-Embodied-7B（Hao et al., 2025）、RoboBrain 2.5（Tan et al., 2026）、Molmo2-ER（Fang et al., 2026）、Embodied-R1.5（Yuan et al., 2026c）、Vesta（Bjorck et al., 2026）、Hy-Embodied-VLM-1.0（Wang et al., 2026c）和 RynnBrain 1.1（Li et al., 2026b），汇集了横跨空间理解、定位和规划的多种能力。我们在几何感知和精确定位之外评测这些机器人相关能力，评估 Molmo3 作为全开放机器人感知与推理基础的潜力。
+
+VLM 作为机器人操作的骨干。视觉-语言-动作（VLA）模型从预训练 VLM 初始化权重并接上动作输出架构：OpenVLA（Kim et al., 2024）用语言头预测离散动作 token，OpenVLA-OFT（Kim et al., 2025）并行解码连续动作块，π0（Black et al., 2025a）、GR00T N1（Bjorck et al., 2025）和 MolmoAct2（Fang et al., 2026）则附加 flow-matching 动作模块。这类工作大多固定一个骨干，改变动作头、机器人数据或训练配方。StarVLA-$\alpha$（Ye et al., 2026）相反，保持一个框架而更换骨干，发现 Qwen3.5 略优于 Qwen3-VL；VLAct（Yang et al., 2026a）先在机器人数据上继续预训练 Qwen3-VL 骨干再微调。我们在受控仿真设置中、在其他因素不变的情况下，将 Molmo3-4B 与 Qwen3-VL 和 Qwen3.5 对比，并在使用 MolmoBot 数据集的真实部署中验证其作为 VLA 骨干的可行性（D.12 节）。
+
+3D 检测。若干 VLM 直接以文本预测 3D 框：Qwen3-VL（Bai et al., 2025）通过生成每个框在相机坐标下的中心、尺寸和旋转来支持 3D 定位，LocateAnything3D（Man et al., 2026）把 3D 检测表述为下一 token 预测，先预测 2D 包围框再预测 3D 框。Molmo3 在三个重要方面扩展了这一工作：（1）整合来自 WildDet3D 的 in-the-wild 数据以支持更多样图像，（2）创建新的 3D 框格式，用锚点和中心点通过 pointing head 定位框，（3）使用部分监督增广以支持任意表达式。
+
+分割。VLM 中常见的分割做法是把特殊 token 的隐状态送入预训练分割解码器生成掩码，如 LISA（Lai et al., 2024）、X-SAM（Wang et al., 2026a）等（Rasheed et al., 2024; Xia et al., 2024; Yuan et al., 2026a; Wei et al., 2024）。现代 VLM 通常用 SAM 系列作解码器（Carion et al., 2026; Ravi et al., 2025）。其他方法生成一段短的离散掩码 token 序列，由单独的解码器转换为掩码，例如 PaliGemma（Beyer et al., 2024）的 16 个 VQ-VAE 码本 token，或 HiMTok（Wang et al., 2025f）和 SAMTok（Zhou et al., 2026）基于 SAM 的掩码 tokenizer。
+
+
+
+使用外部解码器增加计算成本和复杂度，还可能限制任务间的迁移。然而，完全弃用预训练分割组件的模型很少。Text4Seg++（Lan et al., 2025）把掩码表示为逐 patch 文本标签，但每个掩码可能需要更多 token。其他模型用图像生成头做分割，但同样昂贵且往往需要专门的解码器（Han et al., 2026; Lu et al., 2024a）。与本文更接近的是 SELF1E（Zhang et al., 2026a），它用单个分割 token 从模型自身特征解码掩码，无需外部解码器。Molmo3 同样不用外部解码器，但包含若干关键创新，包括与指向的紧密集成、多粒度位置，以及增加扩散阶段，使方法更有效。
+
+度量深度。单目深度专用模型预测稠密度量深度，或对相机建模（Piccinelli et al., 2024; Hu et al., 2024），或预测度量点图（Wang et al., 2025e; Kong et al., 2026），但它们无法接受指代表达。即便按深度给物体排序对 VLM 也很难（Azad et al., 2025），空间 VLM 从单目深度估计器提升出的伪 3D 标签中学习度量量（Chen et al., 2024a; Cheng et al., 2024）。与本文最接近的是 DepthLM（Yeh et al., 2026），它表明在把每张图像缩放到共同焦距后，用稀疏文本标签微调的普通 VLM 可以在图像上箭头标记的像素处预测度量深度。在 Point to Depth 中，Molmo3 把查询点作为输入，因此一个问题可以询问多个点而不改动图像。它还加入 Referring Depth：指向表达式描述的每个实例并给出各自的距离，并会对没有深度的点拒答。接受深度的 VLM 通常把深度作为第二路视觉输入：SpatialBot（Cai et al., 2025）在 RGB 图像之外接收深度图，SpatialRGPT（Cheng et al., 2024）用同一图像编码器和单独的 connector 编码相对深度图。SD-VLM（Chen et al., 2025）与我们的设计更接近，把每个 patch 深度的正弦编码加到图像嵌入中。Molmo3 同样把深度加到 ViT 特征中，但显式标记缺失深度，适合 LiDAR 等稀疏传感器，并让它在不需要深度的任务上也能看到深度，从而学会何时依赖深度（表 56）。
+
+3D 距离。定量空间 QA 询问文本所述物体之间的距离。SpatialVLM（Chen et al., 2024a）在由估计深度提升的点云中按物体中心测量，Spatial-RGPT（Cheng et al., 2024）对以图像区域给出的物体提问，SPAR（Zhang et al., 2025a）、MSMU（Chen et al., 2025）和 VSI-Bench（Yang et al., 2025b）在室内扫描和视频上问类似问题。答案取决于每个物体的测量位置——SpatialVLM 取中心、VSI-Bench 取最近点——且由估计深度提升的标签会携带其误差。3D Point Distance 则给出两个像素，答案唯一，并从实测或渲染深度与相机内参计算。作答需要两点的深度以及把它们放入 3D 的相机几何，因此该任务检验这些技能能否结合，我们像深度一样用 \(\delta _ { 1 . 2 5 }\) 和 AbsRel 评分。
+
+相机内参。单图标定从一张图像估计视场角，通常还包括滚转、俯仰和镜头畸变。早期学习方法用 CNN 回归这些参数（Hold-Geoffroy et al., 2023）。近期方法预测稠密几何场并把相机拟合到其上：GeoCalib（Veicht et al., 2024）用几何优化，DifCalib（He et al., 2025b）用扩散，AnyCalib（Tirado-Garín and Civera, 2025）对任意相机模型用逐像素射线。UniDepth（Piccinelli et al., 2024）等度量深度模型也随深度一起预测相机。这些方法主要在从全景图裁出的透视视图上训练，那里相机按构造已知。Molmo3-CamIntr 从全景图和 3D 场景渲染此类视图，加入由 structure-from-motion（Schonberger and Frahm, 2016）给出相机的网络照片（Tung et al., 2024），并消除视场角与图像内容之间的相关性。在多模态模型中，Puffin（Liao et al., 2026）以文本预测滚转、俯仰和垂直视场角，但它是为以相机为中心的理解与生成而构建的模型。Molmo3 在通用 VLM 内回答视场角，我们按 GeoCalib 和 AnyCalib 的协议与这些专用模型对比。
+
+表面法线。单目表面法线估计是稠密预测问题，从早期 CNN 起就用专门网络求解（Eigen and Fergus, 2015; Wang et al., 2015; Qi et al., 2018; Bae et al., 2021），直到 DSINE（Bae and Davison, 2024），后者把逐像素射线方向建入模型。近期专用模型的收益主要来自数据和预训练先验：渲染训练数据（Eftekhar et al., 2021）、规范相机空间中联合的深度与法线（Hu et al., 2024）、改造的扩散模型（Ke et al., 2025; Fu et al., 2024b; Ye et al., 2024; He et al., 2025a），以及可从中导出法线的点图模型（Wang et al., 2025e,b）。我们在相同查询点上与 DSINE、Metric3D v2、MoGe-2 和 VGGT 对比。它们输出完整法线图，但无法接受指代表达，也无法对没有表面的点拒答；Molmo3 则在通用 VLM 内以文本在查询点作答。冻结的视觉特征编码了表面朝向（El Banani et al., 2024），但 VLM 不能可靠地报告它，API 模型的评测也只通过相对排序给法线打分（Ramachandran et al., 2026）。VLM 空间理解的工作大多监督物体和关系，而非像素级几何（Chen et al., 2024a; Cheng et al., 2024）。与深度一样，我们沿用 DepthLM 的稀疏查询、文本输出配方处理表面法线，并加入拒答和指代表达查询；正如阅读理解与 VQA 中的不可答问题（Rajpurkar et al., 2018; Gurari et al., 2018），拒答作为一项技能评分，而不是当作失败。在采样点上评分在野外相对深度中也有先例（Chen et al., 2016）；我们同样在 NYUv2（Silberman et al., 2012）、iBims-1（Koch et al., 2018）和 OASIS（Chen et al., 2020）的相同采样点上为每个模型评分。
+
+多视角指向。VLM 现在以指向作答（Deitke et al., 2025; Clark et al., 2026b; Yuan et al., 2025; Cheng et al., 2025），但局限于单张图像；Molmo3 把目标从参考视角带入其他视角，其外观、尺度和可见性都会变化。面向 VLM 的多视角基准大多就布局和距离提出文本问题（Yang et al., 2026b; Zhang et al., 2025a; Yang et al., 2025b; Xu et al., 2026），并且只把对应关系作为标记候选间的选择来测试（Fu et al., 2024a; Yeh et al., 2025）。CrossPoint（Wang et al., 2025i）是最接近的先前工作：它在成对室内视角上为 VLM 提出跨视角点对应，Molmo3 在其 CrossPoint-378K 数据上训练。它只把可见性作为单独的 yes/no 问题，并按点是否落在掩码内评分；而 Molmo3-MVP-Eval 要求对一组中的每个视角给出点或弃答，按到标注点的距离评分，增加了带距离的 3D 变体，并覆盖驾驶、机器人、手--物体和仿真场景。不依赖语言时，特征匹配器（Sun et al., 2021; Lindenberger et al., 2023; Edstedt et al., 2024; Leroy et al., 2024）和前馈重建模型（Wang et al., 2024, 2025b; Keetha et al., 2026）可把给定像素定位到其他视角，点跟踪器（Doersch et al., 2022, 2023; Karaev et al., 2024）也能预测遮挡，但依赖稀疏、宽基线视角所缺乏的时间连续性。我们以 RoMa、CoTracker3、VGGT 和 MapAnything 为基线运行；它们收到精确的查询像素，除非按置信度门控，否则对每个视角都作答。我们采用 TAP-Vid（Doersch et al., 2022）的 Average Jaccard，而我们主打的 Localized J 把正确弃答与正确点同等奖励，定位模型很少做这样的决定（Liu et al., 2023b）。
+
+物体可供性。可供性数据集标注物体可在何处被操作，但用封闭词表而非问题来索引标签：UMD（Myers et al., 2015）和 IIT-AFF（Nguyen et al., 2017）中可供性类别的部件掩码，3D AffordanceNet（Deng et al., 2021）中的点云标签，AGD20K（Luo et al., 2022）中可供性类别的热图，HANDAL（Guo et al., 2023）中的把手掩码，Aff-Grasp（Li et al., 2025a）中从第一视角视频学到的掩码，以及 HOVA-500K（Ma et al., 2025a）中带物体和动作标签的接触点。我们复用这些标注而不新采集：Aff-HOVA 把 HOVA-500K 的接触点改写为自由形式问题，Molmo3-Aff-Eval 保留 Aff-Grasp 的掩码并对其提问，我们的 HANDAL 测试亦然。语言条件基准把部件掩码与指令配对（Wan et al., 2025; Wang et al., 2026b; Wu et al., 2025）；它们改变指令的措辞方式，但不控制指令陈述哪些线索，而我们的线索移除阶梯在每一档固定线索，直至既不点名部件也不点名物体的问题。可供性模型大多通过专用头预测掩码或热图，如 RAGNet 的 AffordanceVLM（Wu et al., 2025）中的 SAM 解码器和 Affordance-R1（Wang et al., 2026b）中的 SAM2，或 LOCATE（Li et al., 2023a）、AffordanceLLM（Qian et al., 2024）、GLOVER（Ma et al., 2024b）和 GLOVER++（Ma et al., 2025a）中的热图。Molmo3 则以与其他指向任务相同的格式用点作答（Deitke et al., 2025），按点是否落在部件掩码内评分，这与机器人指向基准（Yuan et al., 2025; Cheng et al., 2025; Zhou et al., 2025a）一致——它们的可供性子集较小或停留在物体级。
+
+DoPoints。可供性定位为每个物体和动作预测一个区域（Luo et al., 2022; Qian et al., 2024），关节工作预测部件如何运动，但大多在仿真或 3D 资产上（Mo et al., 2021），指向 VLM 每次查询定位一个目标且不含运动（Deitke et al., 2025; Yuan et al., 2025; Zhou et al., 2025a）。过程性数据集给出有序步骤，但按时间而非图像定位（Zhukov et al., 2019; Song et al., 2023）。DoPoints 把这几条线索汇于一个答案：一份有序的操作指南，步骤提到的每个部件都得到一个点和一个运动；据我们所知，此前没有数据集或指标同时评估步骤、顺序、放置和运动。我们的任务指南复用 Ego4D（Grauman et al., 2022）和 Action100M（Chen et al., 2026a）的帧，并为这些来源只按时间标记的步骤添加点。与在生成图像上训练的先前工作一样（Sariyildiz et al., 2022; He et al., 2023），我们生成物体图像，但几乎每个点和运动都由人放置，且在真实网络照片上测试，因此该基准直接度量生成图像与真实图像之间的差距。SUS 只用 VLM 判官匹配步骤文本，而 LLM 判官有已知偏差，包括偏好与自身相似的输出（Zheng et al., 2023; Panickssery et al., 2024）；判官从不看点，点是对照部件掩码评分的。

@@ -1,0 +1,161 @@
+\subsection{A.4 MultiViewPoints}\label{a.4-multiviewpoints}
+
+MultiViewPoints 在一组视角上标注同一个查询点，因此每个逐视角答案都可以单独校验和丢弃。来源利用自身几何把点放到 3D 中，并投影到其所在集合的其他视角——通常一到四个，最多七个；随后深度逐视角判定该点可见、被遮挡还是出画，只有判定明确的视角才保留。失败的视角直接丢弃，绝不重新标注，因此几何不完美的来源仍能贡献它做对的视角。
+
+来源。坐标分支使用 13 个来源：11 个具有实测或估计几何的真实来源，以及两个模拟器 Kubric（Greff et al., 2022）和 ManiSkill3（Tao et al., 2025）（表 16）。第三个模拟器 MolmoSpaces（Kim et al., 2026）和 CrossPoint（Wang et al., 2025i）是独立分支。uCO3D（Liu et al., 2025b）、RH20T（Fang et al., 2024）和 Nymeria（Ma et al., 2024a）只提供 2D 行，nuScenes 用于训练但不用于评测。78,725 个 3D 行中有 68,286 个（86.7\%）来自模拟。
+
+提议。模拟器、LiDAR、动作捕捉网格、ADT 场景模型和 Aria SLAM 直接给出 3D 点；其他来源用自身的深度和相机提升查询像素。随后该点被投影到集合中的每一个其他视角。
+
+校验。只有当表 17 中适用于某视角的每一项校验都通过时，该视角才成为训练数据。几何校验在 90,894 个 2D 行中保留 48,210 个，在 27,991 个 3D 行中保留 11,363 个。ADT（Pan et al., 2023）的人工复核（只有几何校验与复核者一致时才保留该行）、RH20T 与 DL3DV（Ling et al., 2024）的强遮挡行、无距离的 DL3DV 3D 行（只训练可见性判定），以及一个移除“答案可由视角数量推出”的行的过滤器，最终得到 49,162 个 2D 行和 14,274 个 3D 行（表 16）。当深度模型投票判定某视角被遮挡时，其正确率为
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\caption{MultiViewPoints 来源。}\label{tab:16}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{5}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+来源 & 场景 & 几何 & 2D & 3D \\
+\hline
+uCO3D (Liu et al., 2025b) & 物体中心视频 & 由视频估计 & 13,996 & \\
+\hline
+DL3DV (Ling et al., 2024) & 室内与室外 & 由视频估计 & 5,368 & 3,204 \\
+\hline
+ADT (Pan et al., 2023) & 自我中心室内 & 数字孪生场景模型 & 9,207 & 708 \\
+\hline
+Nymeria (Ma et al., 2024a) & 自我中心 & Aria 头显 SLAM & 642 & \\
+\hline
+AEA (Lv et al., 2024) & 自我中心 & Aria 头显 SLAM & 421 & 229 \\
+\hline
+RH20T (Fang et al., 2024) & 机器人操作 & RGB-D，已标定相机 & 4,920 & \\
+\hline
+HO-Cap (Wang et al., 2025d) & 手-物体 & 动作捕捉 & 3,722 & 3,722 \\
+\hline
+OakInk2 (Zhan et al., 2024) & 手-物体 & 动作捕捉 & 662 & 365 \\
+\hline
+nuScenes (Caesar et al., 2020) & 驾驶 & LiDAR & 2,430 & 1,270 \\
+\hline
+Argoverse 2 (Wilson et al., 2021) & 驾驶 & LiDAR & 1,666 & 705 \\
+\hline
+Waymo (Sun et al., 2020) & 驾驶 & LiDAR & 1,312 & 236 \\
+\hline
+Kubric (Greff et al., 2022) & 模拟物体 & 精确 & 4,432 & 2,181 \\
+\hline
+ManiSkill3 (Tao et al., 2025) & 模拟机器人 & 精确 & 384 & 1,654 \\
+\hline
+坐标分支 & & & 49,162 & 14,274 \\
+\hline
+MolmoSpaces (Kim et al., 2026) & 模拟房间 & 精确 & 64,451 & 64,451 \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|@{}}
+\caption{MultiViewPoints 标签的校验。}\label{tab:17}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{2}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+校验 & 规则 \\
+\hline
+几何 & 3D 点与相机可信：点跟踪良好、相机已同步标定、点为静态；驾驶场景中排除运动物体和玻璃 \\
+\hline
+可见性 & 出画由投影得出；可见与被遮挡由投影像素处实测的深度得出 \\
+\hline
+裕量 & 仅当实测深度与点吻合时才算可见；仅当有表面明显位于前方时才算被遮挡；介于两者之间或过于靠近图像边界的视角被丢弃 \\
+\hline
+审阅者 & 两名 VLM 审阅者盲审几何无法判定的视角，RH20T 与 DL3DV 上须两人都接受 \\
+\hline
+深度模型投票 & 在 RH20T 与 DL3DV 上，MoGe-2 (Wang et al., 2025e) 与 Metric3D v2 (Hu et al., 2024) 不得同时把表面置于某个可见标签之前 \\
+\hline
+参考 & 参考视角未通过任何校验的行整行丢弃 \\
+\hline
+\end{longtable}
+}
+
+RH20T 上 98\% 的视角、DL3DV 上 97\% 的视角。
+
+答案格式。每个视角（包括参考视角）都有一个答案槽；视角以全新顺序出现，提示中指明参考视角。2D 答案是点或 not\_visible；3D 答案是带该视角相机距离的点，或 occluded 或 out\_of\_frame。两种格式不同，因为它们回答不同的问题。在像素上，被遮挡点和出画点看起来相同，因为目标都不在，区分二者需要知道点会投影到哪里以及它有多远，而 2D 查询并不询问这些；因此 2D 答案把二者合并为 not\_visible。3D 答案相对于每个相机放置该点，无论它是否可见，因此保留这一区分。距离是相机到点的直线距离，而非沿光轴的深度，提示中已说明。DL3DV 没有度量尺度，因此其 3D 行只用相对尺度训练可见性判定。训练与评测遵循同一规则；最终配比中 1,158,081 个视角里有 30.45\% 不可见。
+
+平衡与分组。校验通过的行按来源采样，以趋向可见、被遮挡和出画标签的目标配比，从而没有哪个来源或标签类别主导模型对弃答的学习。共享同一组视角的最多 8 个查询点放进一个样本，使模型对同一次图像编码看到多个对应关系。仅靠分组会扭曲标签：可见占比从 60.9\% 升到 64.0\%，DL3DV 3D 被遮挡占比从 39.3\% 降到 6.9\%；按目标配比采样纠正了这一点。在 24 个坐标分支中，每个含不可见视角的样本重复一次（96,823 个样本中的 64,829 个），使不可见视角的权重约为可见视角的 1.09 倍。
+
+指代表达查询。约 12\% 的抽取会用指代表达替换参考坐标重新询问一个已验证查询，视角相同、逐视角答案也相同，因此只有查询改变。Gemini 4 Argon（Google DeepMind, 2026f）为 54,829 个候选查询撰写表达；GPT-6 Astra（OpenAI,
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\caption{MultiViewPoints 训练配比。各分支在分组前的唯一已验证来源行数，以及 stage-2 采样权重。表 1 的 0.51M Multi-view 样本数的是分组后的样本。}\label{tab:18}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{3}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+分支 & 来源行数 & 权重 \\
+\hline
+2D 坐标查询 & 49,162 & 0.5 \\
+\hline
+CrossPoint & 174,164 & 0.5 \\
+\hline
+MolmoSpaces 2D & 64,451 & 0.5 \\
+\hline
+RH20T 腕部相机 2D & 5,829 & 0.059 \\
+\hline
+3D 坐标查询 & 14,274 & 0.2 \\
+\hline
+MolmoSpaces 3D & 64,451 & 0.2 \\
+\hline
+总计 & 372,331 & \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\caption{DoPoints 的两个部分。共 552 名标注员；许多人同时标注了两部分。}\label{tab:19}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{3}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& 物体 & 任务 \\
+\hline
+图像 & 510 种物体的渲染图 & Ego4D 与 Action100M 帧，200 个活动类别 \\
+\hline
+步骤起草 & Gemini 2.5 Pro & Gemini 3.6 Flash，每步附一个框 \\
+\hline
+评判 & Gemini 3.1 Pro & Gemini 3.1 Pro \\
+\hline
+额外清理 & 左/右检查 & 抓取/放置拆分、框修复、遮挡检查、手持点 \\
+\hline
+标注员 & 489 & 398 \\
+\hline
+训练图像 & 23,711 & 23,328 \\
+\hline
+点 & 74,583 & 65,937 \\
+\hline
+握持 / 箭头 / 按压 / 拉出 41 / 48 / 9 / 2 (\%) & & 57 / 28 / 8 / 7 \\
+\hline
+\end{longtable}
+}
+
+2026b) 和 Gemini 3.8 Flash 必须各自仅凭文本重新找到同一个点，误差在图像对角线的 2\% 以内，且两名看到标出点的评判者不得认为该表达是幻觉、错位或歧义。指名物体的表达在 15,700 个查询上通过，指名表面某处的表达在 8,028 个查询上通过（占所检查的 34\%）；对 200 个表面位置表达的盲审中，16 个是错误的（8.0\%）。两类表达都进入四个表达分支（约占抽取的 9\%），另有四个区域表达分支（约 4\%）使用 8,724 个经评判检查、描述区域的查询。多指代查询（占抽取的 4\%）把两三个已验证表达合并成一个合取，例如 ``the mug and the spoon''，模型依次为每个指代回答每个视角；它们来自 6,019 行、4,842 个二元组和 1,177 个三元组。
+
+配比。表 18 给出六个顶层坐标分支。分组把坐标分支按来源拆开：2D 有 14 个（13 个来源加上强遮挡 RH20T 分支），3D 有 10 个，再加表达、区域表达和多指代查询各四个分支，共 40 个。RH20T 腕部相机分支把机器人腕部相机视角与录制同一场景的固定相机配对（5,829 行）。CrossPoint 占 MultiViewPoints 抽取的 21.1\%，模拟分支占 41\%。加上分组额外增加的点，坐标分支共含 1,466,989 个查询点，即第 2 节的 1.5M。我们只在训练划分上训练，训练中不使用任何评测图像或帧。

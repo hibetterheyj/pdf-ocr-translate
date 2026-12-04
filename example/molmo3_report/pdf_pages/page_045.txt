@@ -1,0 +1,47 @@
+Hard negatives. Molmo and many other pointing VLMs struggle to decline to point on “hard” negative queries:
+queries that use words associated with the image but describe something that is not in it. Instead, models
+often point to objects or regions that are related to the query but do not match it. Gemini 3.7 Flash has
+good presence/absence detection, so we use it to generate hard negatives by modifying existing queries to use
+words that:
+1. Refer to visually similar objects (e.g., “lion” for a tiger).
+2. Co-occur with or are associated with elements in the image (e.g., “saucer” for a teacup).
+3. Pair a correct noun with an incorrect adjective (e.g., “wooden fence” for a metal fence).
+4. Pair a correct adjective with an incorrect noun (e.g., “metal door” for a metal fence).
+We find in preliminary experiments that it is important to generate hard negatives by modifying the positive
+prompts instead of generating them from scratch to avoid stylistic biases that might cue the model that the
+prompt is synthetic and, therefore, negative.
+Along with hard negatives, we also generate additional “easy” negatives that are not associated with the image.
+For these, we give Gemini a randomly selected set of words (drawn from WordNet (Miller, 1995)) to base the
+negatives on to increase the diversity of the easy examples.
+During training, we randomly select 2 easy negatives and k hard negatives for each image each epoch. k is set
+to be the number of positive queries for that image over 4, rounded up or down with a chance depending on
+the remainder. Training on hard negatives makes the model much less prone to incorrectly answering hard
+negative queries.
+Segmentation agent. Finally, we generate segmentation masks for these datasets with a SAM 3 agent.
+Following Carion et al. (2026), a VLM uses SAM 3 as a tool in a loop. At each round the VLM takes one of
+three actions:
+1. segment_phrase: run SAM 3 with a short noun phrase. The resulting masks are drawn on the image,
+numbered, and shown to the VLM.
+2. select_masks_and_return: return a subset of the current masks as the answer.
+3. report_no_mask: report that nothing in the image matches the query.
+Compared to Carion et al. (2026), we greatly shorten the prompts and let the VLM add positive and negative
+bounding boxes to segment_phrase, which SAM 3 uses to include or exclude regions. To keep the context
+short, only the most recent segment_phrase round is kept in the VLM’s history.
+The agent runs for at most 10 rounds and returns no masks if it hits the limit. We use Gemini 3.5 Flash as
+the VLM and SAM 3 with a 0.5 confidence threshold.
+For CoSyn-Point, the images are synthetic documents, charts, and UIs, and SAM 3 cannot read text. We
+therefore use a variant of the prompt that requires a positive box on every call and lets the VLM return its
+box directly as a rectangular mask, which we find works better than SAM 3 for text targets such as a line or
+table cell. This variant uses Gemini 3.8 Flash and at most 8 rounds.
+We use the human-annotated points to verify the output. We keep masks as long as the point F1 > 0.95. We
+find the agent will sometimes pick one mask that covers multiple objects, so we split returned masks into
+their connected components (ignoring components under 25 pixels) when doing so improves agreement with
+the annotated points.
+The agent has about a 67% success rate on PixMo-Points data that has been verified. Errors are often due to
+cases where the masks covered multiple points (e.g., a mask of a person’s face for “wrinkles”), localizing errors
+where the agent misses small or obscured objects, or differing interpretations of the prompt.
+A.11
+Depth-as-Input
+We build depth-as-input data from two sources: (1) Depth and surface normal examples using the depth map
+as input if one is available, which trains the model to read the depth map. (2) Captioning examples from
+45

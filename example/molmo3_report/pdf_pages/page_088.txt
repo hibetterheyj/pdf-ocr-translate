@@ -1,0 +1,53 @@
+individual capabilities below.
+Spatial reasoning datasets. Training data for spatial reasoning often relies on a synthetic component: a spatial
+fact is computed from 3D information, either lifted from estimated depth (Chen et al., 2024a; Cheng et al.,
+2024) or read from the annotations of simulated scenes and real scans (Ray et al., 2025; Brown et al., 2025; Song
+et al., 2025; Daxberger et al., 2025; Zhang et al., 2025a; Chen et al., 2025; Xu et al., 2026; Yang et al., 2026c),
+and then phrased as a question. Recent collections such as InternSpatial (Deng et al., 2026), VST (Yang
+et al., 2025c), SenseNova-SI (Cai et al., 2026) and OpenSpatial (Liu et al., 2026) gather many sources, and
+SPAR-7M, VST and SenseNova-SI cover single images, multiple views and video. Several practices are shared
+across this work: answers are computed from the geometry while an LLM writes the wording (Zhang et al.,
+2025a; Deng et al., 2026; Xu et al., 2026), questions are restricted by visibility or occlusion checks (Song et al.,
+2025; Xu et al., 2026; Liu et al., 2026), answers are balanced (Daxberger et al., 2025; Brown et al., 2025), and
+more synthetic data brings diminishing returns, with a small, curated mixture sometimes outperforming the
+full one (Brown et al., 2025; Liu et al., 2026). Molmo3-SR follows these practices while differing in how they
+are combined: seven real and synthetic indoor datasets are parsed into one representation that also keeps
+per-frame object masks and registered metric depth, so the same visibility test decides what a single image, an
+image set or a video can answer, and all questions about one visual input share a single training row. Instead
+of maximizing scale, we condense the data to a compact, balanced budget; in our ablations at a fixed training
+budget, removing condensation or grouping lowers the average spatial benchmark score (Section E.6).
+Embodied reasoning. Vision-language models increasingly support robotic systems as high-level planners
+and policy backbones (Team et al., 2025; Black et al., 2025a; Bjorck et al., 2025). These roles require
+understanding the scene and the task instruction to identify where to interact: RoboPoint (Yuan et al.,
+2025) predicts spatial affordances, while RoboRefer (Zhou et al., 2025a) resolves spatial references through
+multi-step reasoning. Other work develops capabilities needed to reason about physical interactions and
+task execution: Cosmos-Reason1 (Azzolini et al., 2025) focuses on physical understanding and embodied
+reasoning, RoboVQA (Sermanet et al., 2024) trains a video-conditioned model for planning, affordance
+reasoning, and success assessment, and RoboFAC (Ye et al., 2025) addresses failure analysis and correction.
+Broader embodied models, including Pelican-VL 1.0 (Zhang et al., 2025b), MiMo-Embodied-7B (Hao et al.,
+2025), RoboBrain 2.5 (Tan et al., 2026), Molmo2-ER (Fang et al., 2026), Embodied-R1.5 (Yuan et al., 2026c),
+Vesta (Bjorck et al., 2026), Hy-Embodied-VLM-1.0 (Wang et al., 2026c), and RynnBrain 1.1 (Li et al., 2026b),
+bring together multiple capabilities spanning spatial understanding, grounding, and planning. We evaluate
+these robotics-relevant capabilities alongside geometric perception and precise grounding, assessing Molmo3’s
+potential as a fully open foundation for robotic perception and reasoning.
+VLMs as backbones for Robotic Manipulation. Vision-language-action (VLA) models initialize model weights
+from a pretrained VLM with an action output architecture: OpenVLA (Kim et al., 2024) predicts discretized
+action tokens with the language head, OpenVLA-OFT (Kim et al., 2025) decodes continuous action chunks in
+parallel, and π0 (Black et al., 2025a), GR00T N1 (Bjorck et al., 2025) and MolmoAct2 (Fang et al., 2026)
+attach a flow-matching action module. Most of this work fixes one backbone and varies the action head, the
+robot data, or the training recipe. StarVLA-α (Ye et al., 2026) instead keeps one framework and swaps the
+backbone, finding Qwen3.5 slightly ahead of Qwen3-VL, and VLAct (Yang et al., 2026a) continues pre-training
+a Qwen3-VL backbone on robot data before fine-tuning. We validate the feasibility of Molmo3-4B as a
+backbone for VLA in controlled simulation settings, comparing it against Qwen3-VL and Qwen3.5 while
+holding other factors constant, and in real-world deployment using the MolmoBot dataset (Section D.12).
+3D Detection. Several VLMs predict 3D boxes directly as text: Qwen3-VL (Bai et al., 2025) supports
+3D grounding by generating each box’s center, dimensions, and rotation in camera coordinates, while
+LocateAnything3D (Man et al., 2026) frames 3D detection as next-token prediction and predicts the 2D
+bounding box before the 3D box. Molmo3 extends this work in three important ways: (1) integrating the
+in-the-wild data from WildDet3D to support more diverse images, (2) creating a new 3D box format that
+uses anchor and central points to ground the box through a pointing head, and (3) using partial-supervision
+augmentation to allow support for arbitrary expressions.
+Segmentation. A common approach to segmentation in VLMs is to feed the hidden state of a special
+token into a pre-trained segmentation decoder that generates a mask, as done by LISA (Lai et al., 2024),
+X-SAM (Wang et al., 2026a), and many others (Rasheed et al., 2024; Xia et al., 2024; Yuan et al., 2026a; Wei
+88

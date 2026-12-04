@@ -1,0 +1,192 @@
+\subsection{E 额外实验}\label{e-additional-experiments}
+
+我们在表 56 中补充了关于点对点数据和 caption-with-depth 输入的 stage-1 消融实验，讨论见各表标题。下面还有若干更详细的研究与实验。
+
+\subsection{E.1 分割 agent}\label{e.1-segmentation-agent}
+
+我们评测用于数据生成的 SAM 3 agent（附录 A.10），在 PixMoPoints-Eval2 的 1,215 条查询上使用相同设置且不访问真实点，并像其他任何模型一样对其掩码打分（表 57）。与 Molmo3 相比，较高的 pmF1 说明它更擅长生成细粒度掩码；但其定位能力更差——IoU 阈值 0.5 下的 F1 更低——且拒答表现差，拖累了整体 mIoU。
+
+\subsection{E.2 深度作为输入}\label{e.2-depth-as-input}
+
+\subsection{E.3 表面法线指向}\label{e.3-surface-normal-pointing}
+
+设置。每次运行是一个 4B stage-1 模型，训练步数与最终 stage-1 模型相同，只改动 NormPoints 数据的一部分，其余配比保持不变；受算力限制，每次运行只有一个种子。所有运行仅在 RGB 输入上评测。我们报告 Molmo3-Normal-Eval 上 22.5◦ 和 11.25◦ 以内的准确率（全部点与可回答点），以及标准配对 ∆：NYUv2（test）、iBims-1 和 OASIS（val）上平均准确率的变化。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\caption{比较了以深度为输入和不以深度为输入训练的 stage-1 模型。测试时不提供深度，深度训练的模型在每个领域都追平或略超仅 RGB 模型（例如 Robot 上 86.1 对 83.9 \(\delta _ { 1 . 2 5 }\)），因此在深度不可用时学会使用深度并无代价。提供深度时，它在两个基准的每个领域都有提升，输入深度稠密的领域提升最大：Indoor \& Outdoor 上 +16.7 $\delta$，Ego \& Exo 上 +19.5。在 LiDAR 深度非常稀疏的 Driving 上，增益缩小到 Molmo3-Depth-Eval 的 +3.5 和 Molmo3-RefDepth-Eval 的 +0.5。}\label{tab:58b}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{14}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+\multicolumn{2}{@{}l}{%
+深度输入} & \multicolumn{4}{l}{%
+Depth-Eval} & \multicolumn{8}{l@{}}{%
+RefDepth-Eval} \\
+\hline
+& & In. \& Out. & Driving & Ego \& Exo & Robot & \multicolumn{2}{l}{%
+In. \& Out.} & \multicolumn{2}{l}{%
+Driving} & \multicolumn{2}{l}{%
+Ego \& Exo} & \multicolumn{2}{l@{}}{%
+Robot} \\
+\hline
+训练 & 测试 & \textbackslash delta \_ \{ 1 . 2 5 \} &
+\textbackslash delta \_ \{ 1 . 2 5 \} & \textbackslash delta \_ \{ 1 . 2
+5 \} & \textbackslash delta \_ \{ 1 . 2 5 \} & F1 & \textbackslash delta
+\_ \{ 1 . 2 5 \} \textbar{} \textbackslash mathrm \{ X Y \} & F1 &
+\textbackslash delta \_ \{ 1 . 2 5 \} \textbackslash{} : \textbar{}
+\textbackslash mathrm \{ X Y \} & F1 & \textbackslash delta \_ \{ 1 . 2
+5 \} \textbar{} \textbackslash mathrm \{ X Y \} & F1 &
+\textbackslash delta \_ \{ 1 . 2 5 \} \textbar{} \textbackslash mathrm
+\{ X Y \} \\
+\hline
+x & x & 82.5 & 84.7 & 65.9 & 83.9 & 77.5 & 83.8 & 68.9 & 72.3 & 60.1 &
+63.6 & 80.3 & 85.7 \\
+\hline
+√ & x & 82.7 & 85.9 & 66.8 & 86.1 & 77.2 & 83.2 & 69.1 & 72.7 & 61.1 &
+64.9 & 81.3 & 86.3 \\
+\hline
+√ & √ & 99.4 & 89.5 & 86.4 & 96.8 & 88.1 & 95.8 & 69.6 & 73.2 & 67.7 &
+72.4 & 87.2 & 93.5 \\
+\hline
+∆ & & +16.7 & +3.5 & +19.5 & +10.7 & +10.9 & +12.7 & +0.5 & +0.5 & +6.6
+& +7.5 & +5.9 & +7.2 \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|@{}}
+\caption{深度作为输入的消融。我们在 stage-1 训练中分别不使用深度输入（第 1 行）和使用深度输入（第 2、3 行），其余完全一致。测试时不提供深度，深度训练的模型与仅 RGB 模型相当（第 2 行对第 1 行），因此在深度不可用时学会使用深度并无代价。提供深度时（第 3 行），距离估计在每个领域都有提升，总体在 Depth-Eval 上提升 \(+ 1 3 . 0 \ \delta _ { 1 . 2 5 }\)，在 RefDepth-Eval 上提升 \(+ 7 . 3 \ \delta _ { 1 . 2 5 } \mid \mathrm { X Y }\)。输入深度图稠密的领域（Indoor \& Outdoor、Ego \& Exo）增益最大，非常稀疏的领域（Driving）增益最小。}\label{tab:58}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{7}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& NYUv2 & iBims-1 & OASIS & Standard ∆ & Normal-Eval & Normal-Eval ∆ \\
+\hline
+22.5° 以内 & & & & & & \\
+\hline
+最终 stage-1 配比 & 85.2 & 92.2 & 57.7 & & 92.5 & \\
+\hline
+替换 51\% & 71.8 & 91.0 & 57.8 & -4.80 {[}−5.58, -4.04{]} & 87.0 &
+-5.55 {[}−8.06, -3.24{]} \\
+\hline
+11.25° 以内 & & & & & & \\
+\hline
+最终 stage-1 配比 & 66.5 & 85.6 & 28.8 & & 73.7 & \\
+\hline
+替换 51\% & 55.5 & 83.7 & 28.4 & -4.43 {[}−5.21, −3.68{]} & 66.6 &
+-7.03 {[}−10.38, −3.70{]} \\
+\hline
+\end{longtable}
+}
+
+表 59 表面法线指向：点级验证。4B stage-1 模型；替换行将 51\% 的深度传感器标签换为被拒绝的标签。Standard ∆：NYUv2、iBims-1 和 OASIS 均值的变化，附 95\% 配对 cluster-bootstrap 区间。
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\caption{表面法线指向：其他配方选择。22.5◦ 以内准确率的变化。∗：95\% 区间不含零。}\label{tab:60}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{4}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& \multicolumn{2}{l}{%
+Normal-Eval ∆} & Standard \\
+\hline
+& 全部 & 可回答 & ∆ \\
+\hline
+无拒答训练 & -3.65* & -0.95 & +0.04 \\
+\hline
+一半数据 & -2.14* & -2.09* & -1.73* \\
+\hline
+四分之一数据 & -2.02 & -1.99 & -4.32* \\
+\hline
+关闭网络照片检查 & +0.05 & +0.17 & +0.05 \\
+\hline
+\end{longtable}
+}
+
+NormPoints 的标签来源消融见表 10d，其中还附有下文点级验证运行的摘要；这里报告其余运行。
+
+点级验证。在激光扫描场景中，未通过我们检查的深度标签中位偏差为 13.2◦，而通过检查的标签为 0.79◦（A.3 节）。为检验这类标签是否也会产生更差的模型，我们在保持样本数和各来源占比不变的前提下，将已验证的深度传感器标签替换为同一数据集中被拒绝的标签。替换其中 51\%（表 59）使 Molmo3-Normal-Eval 在 22.5◦ 以内下降 5.55 分、在 11.25◦ 以内下降 7.03 分，超过将全部 NormPoints 数据减半的代价（−2.14，表 60）的两倍。在标准基准上代价为 4.80 分，主要来自 NYUv2（test）（−13.32）。对于网络照片，把两个估计器不一致的标签当作置信标签来训练没有可测量的变化（标准 +0.05，Molmo3-Normal-Eval +0.05），因此我们保留该检查作为标注选择，不声称由此获得准确率增益。
+
+拒答与数据量。没有拒答训练时，Molmo3-Normal-Eval 在全部点上下降 3.65 分，但在可回答点上仅下降 0.95 分，标准基准不变，因此拒答训练增加了对无表面点给出拒绝的能力，而不牺牲真实表面上的准确率（表 60）。将全部 NormPoints 数据减半使标准基准下降 1.73 分，保留四分之一使其下降 4.32，
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|@{}}
+\caption{DoPoints 消融：运动编码。两个种子的均值；括号内为相对对照的 SUS 变化。Sspa：放置；\(S _ { v e c } \colon\) 运动；留出渲染上的箭头误差（E.4 节）。}\label{tab:61}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{6}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& Object SUS (∆) & Task SUS (∆) & S \_ \{ s p a \} obj / task & S \_ \{
+v e c \} obj / task & 箭头误差 \\
+\hline
+对照 & 37.9 & 42.0 & 71.6 /81.8 & 77.5 / 74.0 & 13.9° \\
+\hline
+无运动 & 19.7 (−18.2) & 35.2 (−6.8) & 71.9 81.8 & 41.8 / 62.9 & \\
+\hline
+角度 & 38.0 (+0.2) & 42.8 (+0.9) & 71.5 5 / 81.5 & 78.1 / 75.7 &
+13.4° \\
+\hline
+方向词 & 38.1 (+0.3) & 43.1 (+1.1) & 71.9 9 / 81.9 & 78.4 /
+75.8 & 17.1° \\
+\hline
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|@{}}
+\caption{DoPoints 消融：数据量。各列同表 61；较小的集合被上采样到相同步数。}\label{tab:62}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{7}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& Object SUS & Task SUS & S \_ \{ s p a \} & S \_ \{ v e c \} obj / task
+& & 箭头 \\
+\hline
+对照 & (∆) 37.9 & (∆) & obj /task & & 77.5 / 74.0 & error 13.9° \\
+\hline
+& & 42.0 & 71.6 / 81.8 & & & \\
+\hline
+50\% 物体渲染 25\% 物体渲染 & 36.1 (−1.8) 34.4 (−3.4)
+& 41.7 (−0.3) 41.1 (−0.9) & 70.2 /81.4 68.5 / 81.8 & & 77.0 / 74.3 76.1
+/ 72.8 & 14.2° 20.0° \\
+\hline
+10\% 物体渲染 & 32.0 (−5.9) & 41.2 (−0.8) & 67.7 / 81.4 & 74.9
+/ 73.4 & & 25.4° \\
+\hline
+50\% 任务帧 & 37.2 (−0.6) & 40.3 (−1.7) & 71.0 / 80.7 & 77.8 /
+73.2 & & 13.8° \\
+\hline
+25\% 任务帧 & 37.4 (−0.5) & 37.4 (−4.5) & 71.2 / 78.0 & 77.1 /
+73.2 & & 14.4° \\
+\hline
+\end{longtable}
+}
+
+因此配比尚未饱和。

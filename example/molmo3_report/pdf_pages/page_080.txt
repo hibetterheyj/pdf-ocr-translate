@@ -1,0 +1,348 @@
+Model
+AI2D
+test (Kembhavi
+et al., 2016)
+ChartQA
+test
+(Masry
+et al., 2022)
+DocVQA
+test
+(Mathew
+et al., 2021)
+InfographicVQA
+test
+(Mathew
+et al., 2022)
+TextVQA
+val (Singh et al.,
+2019)
+VQA v2.0
+test-dev (Goyal
+et al., 2017)
+RealWorldQA
+(xAI, 2024)
+MMMU
+val (Yue et al.,
+2024)
+MathVista
+testmini
+(Lu
+et al., 2024b)
+CountBenchQA
+(Beyer
+et
+al.,
+2024)
+PixMo-Count
+test
+(Deitke
+et al., 2025)
+MuirBench
+(Wang
+et
+al.,
+2025a)
+MMIU
+(Meng
+et
+al.,
+2025)
+BLINK
+val (Fu et al.,
+2024a)
+Img QA avg.
+MultiImg
+QA
+avg.
+Average
+Molmo2
+Molmo2-4B
+95.6
+86.1
+87.8
+78.6
+85.0
+86.6
+75.4
+50.9
+56.7
+93.9
+88.1
+60.5
+55.5
+57.5
+80.4
+57.8
+75.6
+Molmo2-8B
+95.8
+86.0
+93.2
+80.1
+85.7
+87.0
+77.6
+53.0
+58.9
+93.7
+88.5
+63.7
+54.2
+51.3
+81.7
+56.4
+76.3
+Molmo2-O-7B
+93.7
+84.9
+90.4
+77.9
+84.7
+86.6
+73.6
+45.8
+54.2
+95.1
+88.9
+58.4
+51.7
+50.5
+79.7
+53.5
+74.1
+MolmoPoint
+MolmoPoint-8B
+96.4
+86.8
+93.8
+83.0
+86.0
+87.2
+77.4
+53.7
+59.4
+92.9
+87.6
+62.5
+54.6
+50.8
+82.2
+56.0
+76.6
+Molmo3
+Molmo3-4B
+95.9
+87.1
+95.0
+85.3
+84.9
+86.6
+73.6
+50.6
+57.4
+91.4
+91.9
+61.5
+60.8
+65.6
+81.8
+62.6
+77.7
+Molmo3-8B
+97.2
+88.0
+94.9
+84.5
+85.6
+87.0
+74.5
+55.1
+62.3
+91.6
+90.4
+66.3
+60.6
+64.0
+82.8
+63.6
+78.7
+Table 51 Image benchmark results for Molmo2, MolmoPoint and the Molmo3 models across image understanding,
+multi-image understanding and counting benchmarks. Molmo2 and MolmoPoint numbers are from their papers (Clark
+et al., 2026b,a). The best result is in bold, and the second best is underlined.
+Model
+NExT-QA
+test (Xiao et al.,
+2021)
+Perception Test
+test
+(Patraucean
+et al., 2023)
+MVBench
+test (Li et al., 2024)
+MotionBench
+val
+(Hong
+et
+al.,
+2025)
+TempCompass
+test
+MCQ
+(Liu
+et al., 2024b)
+Video-MME
+test
+(Fu
+et
+al.,
+2025)
+Video-MME-Sub
+test
+(Fu
+et
+al.,
+2025)
+LongVideoBench
+val
+(Wu
+et
+al.,
+2024)
+MLVU
+test
+MCQ
+(Zhou
+et al., 2025b)
+LVBench
+test (Wang et al.,
+2025g)
+VideoEval-Pro
+test
+(Ma
+et
+al.,
+2025d)
+EgoSchema
+test
+(Mangalam
+et al., 2023)
+Short QA avg.
+Long QA avg.
+Average
+Molmo2
+Molmo2-4B
+85.5
+81.3
+75.1
+61.6
+72.8
+69.6
+75.7
+68.0
+63.0
+53.9
+59.9
+61.2
+75.3 64.5 69.0
+Molmo2-8B
+86.2
+82.1
+75.9
+62.2
+73.4
+69.9
+75.8
+67.5
+60.2
+52.8
+60.4
+62.0
+76.0 64.1
+69.0
+Molmo2-O-7B
+84.3
+79.6
+74.8
+60.6
+73.0
+64.9
+69.2
+63.7
+55.2
+49.6
+55.1
+56.8
+74.5
+59.2
+65.6
+MolmoPoint
+MolmoPoint-8B
+86.3
+82.3∗75.2
+61.4
+74.4
+69.6
+76.9
+67.3
+62.4
+52.5
+58.0
+63.0
+75.9
+64.2 69.1
+Molmo3
+Molmo3-4B
+85.9
+81.4∗
+75.4
+62.1
+71.1
+68.1
+73.1
+67.1
+62.0
+48.5
+54.0
+61.5
+75.2
+62.0
+67.5
+Molmo3-8B
+86.0
+81.9∗
+75.4
+62.0
+73.2
+68.7
+75.4
+67.6
+60.4
+48.1
+53.8
+63.2
+75.7
+62.5
+68.0
+Table 52 Video benchmark results for Molmo2, MolmoPoint and the Molmo3 models across video understanding
+benchmarks. Molmo2 and MolmoPoint numbers are from their papers (Clark et al., 2026b,a). The best result is in
+bold, and the second best is underlined. ∗: Perception Test val, since the test server is no longer operational.
+Video benchmarks. Table 52 shows that Molmo3 is on par with Molmo2 and MolmoPoint on short-video QA:
+the short QA average is 75.2 for Molmo3-4B and 75.7 for Molmo3-8B, against 75.3 and 76.0 for Molmo2-4B and
+Molmo2-8B and 75.9 for MolmoPoint-8B. Long-video QA is the exception, where Molmo3-4B and Molmo3-8B
+average 62.0 and 62.5, 2.5 and 1.6 points below the 64.5 and 64.1 of Molmo2-4B and Molmo2-8B. Most of this
+gap comes from LVBench and VideoEval-Pro, while on EgoSchema Molmo3 is on par or better, with 61.5 and
+63.2 against 61.2 and 62.0. We attribute the gap to two changes from the Molmo2 recipe. Molmo3 has no
+long-context training stage, which we left out to manage compute, and its visual tokens attend bidirectionally
+only within a frame, not across frames, which improves throughput (Section 3) and matches what vLLM (Kwon
+et al., 2023) supports.
+D.14
+Video Counting, Pointing and Tracking
+We evaluate video counting, pointing and tracking on the benchmarks of Molmo2 and MolmoPoint, and
+compare Molmo3 with Molmo2 and MolmoPoint using the numbers reported in their papers.
+Counting and pointing. Table 53 shows that Molmo3 matches or exceeds Molmo2 and MolmoPoint. On
+Molmo2-VC, accuracy is 37.3 for Molmo3-4B and 36.8 for Molmo3-8B, against 34.3 and 35.5 for Molmo2-4B
+and Molmo2-8B and 35.6 for MolmoPoint-8B. On Molmo2-VP, both sizes have a higher F1 than Molmo2 and
+MolmoPoint, 41.2 for Molmo3-4B and 42.3 for Molmo3-8B against 39.9 for Molmo2-4B. Both sizes have the
+best accuracy on BURST-VC, 62.1.
+80

@@ -1,0 +1,70 @@
+\subsection{2 数据}\label{data}
+
+我们引入 11 个新数据集：一个人工标注、三个合成、五个将精选数据与合成标签相结合，以及两个通过改造现有开放数据精选而成。下面我们概述其中一些新颖的设计与构建流程，以及一种新的 2D-to-3D 数据增强方法。详见附录 A。
+
+Molmo3-DepthPoints / NormPoints / MultiViewPoints（精选 + 合成）。
+我们构建三个数据集，分别包含度量深度、表面法线或跨视角的对应位置。现有 3D 数据源常常含有噪声或不完整的几何信息。我们没有直接依赖其全部标注，而是利用几何信息独立验证每个点，例如局部深度测量、经过标定的多视角观测，或独立估计器之间的一致性。这种点级验证使我们即便从不完美的数据源中也能保留可靠的标签。我们将该方法应用于 30 多个数据集，涵盖 RGB-D (Song et al., 2015; Dai et al., 2017; Yeshwanth et al., 2023)、LiDAR (Sun et al., 2020; Caesar et al., 2020; Wilson et al., 2021)、SLAM (Grauman et al., 2024; Pan et al., 2023; Ma et al., 2024a)、立体视觉 (Jin et al., 2025)、机器人 (Fang et al., 2024; World et al., 2025) 和仿真 (Kim et al., 2026; Roberts et al., 2021; Ramakrishnan et al., 2021)。对于 DepthPoints，我们采样具有可靠深度测量的像素，或在由 VLM 描述的物体的 SAM 3 (Carion et al., 2026) 掩码内选取点。我们同时监督到单个点的度量距离以及经过验证的点对之间的 3D 距离。对于 NormPoints，我们通过对局部深度测量拟合平面来估计表面法线。被接受的法线相对于激光扫描的中位角误差为 0.79◦；对于没有可靠深度的点，我们改为要求两个单目法线估计器的结果一致。对于 MultiViewPoints，我们将 3D 点投影到最多七个额外视角，判定每个点是可见、被遮挡还是在图像之外，仅当深度测量能给出明确判定时才保留标签。DepthPoints 包含 340K 指代表达和 180K 张具有验证深度的图像，训练时每张图像最多采样 30 个点。NormPoints 包含 1.44M 个训练样本，MultiViewPoints 包含由 372K 条验证源行构建的 1.5M 个查询点（表 18）。
+
+Molmo3-CamIntr（精选 + 合成）。我们使用全景图与 3D 场景的透视渲染训练水平和垂直视场角（FoV）预测 (Chang et al., 2017; Ramakrishnan et al., 2021; Wang et al., 2020; Gardner et al., 2017; Tirado-Garín and Civera, 2025)。我们将视场角在 11◦ 到 127◦ 之间随机化，俯仰角和横滚角在 ±45◦ 内随机化，从而得到精确的真值标签。我们加入网络图像 (Tung et al., 2024)，其相机内参通过运动恢复结构（structure-from-motion）(Schonberger and Frahm, 2016) 估计。为防止捷径学习，我们验证视场角与数据来源、场景、宽高比、倾斜度和清晰度均不相关，并随机裁剪和缩放图像以消除图像尺寸线索。该数据集包含 678K 个训练样本：494K 个渲染视角和 184K 张网络图像。
+
+
+
+Molmo3-ObjectAffordance（精选）。我们训练模型将自由形式的物体用途问题（例如，``Where would you hold this to pour?''）定位到可操作物体部件上的点。我们通过将 HOVA-500K (Ma et al., 2025a) 转换为覆盖 62K 张图像的 170K 个问答对，并将 ReasonAff (Wang et al., 2026b) 的部件掩码转换为覆盖 624 张图像的 4.2K 个问答对来构建该数据集。LLM 通过先移除对部件的引用、再移除对物体的引用来生成逐步更难的问题，使回答需要超出显式部件名称的推理。我们筛选出 VLM 能在候选部件中正确识别目标的样本。
+
+Molmo3-DoPoints（人工）。我们构建 DoPoints，这是一个以点和运动为基础的逐步视觉指令数据集：握持、沿平面内方向移动、向内按压或向外拉出。对于物体指令，我们基于 1.8K 张参考图像生成多样视角，覆盖 510 种物体类型，并改变物体状态、场景、风格和光照。对于任务指令，我们使用 Ego4D (Grauman et al., 2022) 和 Action100M (Chen et al., 2026a) 的帧。VLM 提出指令步骤，人工标注员用点和运动定位每个被引用的部件，一名经筛选与人工评估一致性达标的 VLM 裁判审核提交结果，模糊案例由人工解决。该数据集包含 24K 张渲染物体图像（含 75K 个标注点）和 23K 个任务帧（含 66K 个点），由 552 名标注员收集。我们另外生成 3.3K 个多项选择题，针对超出点定位的推理，包括夹爪对齐和任务进度。
+
+Molmo3-SR（精选 + 合成）。我们将七个 3D 场景数据集 (Baruch et al., 2021; Dai et al., 2017; Yeshwanth et al., 2023; Chang et al., 2017; Zheng et al., 2020; Deitke et al., 2022; Ramakrishnan et al., 2021) 解析为统一表示（配准的度量深度、共享世界坐标系下经过标定的相机，以及带有身份、标签、3D 框和逐帧掩码的物体），并由此生成每一个问题：每个答案均由场景几何计算得出，LLM 仅用于组织问题措辞，因此答案的正确性从不依赖 LLM。该表示还通过对每个物体在每帧中的可见程度打分，一次性决定每个视觉输入能够回答什么。我们去除重复事实、降低答案偏斜，并将关于同一视觉输入的所有问题组织成一棵消息树，使图像只编码一次。从 Ego-Exo4D (Grauman et al., 2024)、Ego4D (Grauman et al., 2022)、MapTrace (Panagopoulou et al., 2025)、SPAR-7M-RGBD (Zhang et al., 2025a) 和 MSMU (Chen et al., 2025) 精选额外数据后，该集合达到 3.05M 行、7.16M 个 QA 对，覆盖十种空间能力。
+
+Molmo3-ER（精选）。我们从 12.9M 样本的公开数据池中蒸馏出 3.9M 个样本，涵盖指令指向、空间指代、2D 轨迹、空间关系、规划与任务进度 (Yuan et al., 2025, 2026c; Zhou et al., 2025a; O'Neill et al., 2024; Khazatsky et al., 2024; Liu et al., 2022; Ray et al., 2025; Yang et al., 2025c; Cai et al., 2026; Du et al., 2024; Sermanet et al., 2024; Azzolini et al., 2025; Chen et al., 2026c; Suglia et al., 2024)，在可比准确率下缩减 3.3$\times$，并对是/否问题重新采样以平衡两种答案。
+
+指向与 OCR（合成）。我们基于 PixMo-Points 和 PixMo-Count (Deitke et al., 2025) 构建 PixMo-Points-V2 和 PixMo-Count-V2：用 VLM 验证标签，加入来自 SAM 3 agent (Carion et al., 2026) 的掩码，并合成包含与图像相关联但实际并未出现的词的困难负例。我们使用 code-to-image 流水线 (Yang et al., 2025d) 构建 Molmo3-synOCR，用于 OCR 训练。
+
+2D-to-3D 数据增强。带有 3D 标注的数据多样性有限：图像来自狭窄领域（例如室内或驾驶场景），且标注大多是简单的物体级查询。鉴于 3D 定位输出的多样性和带真值深度图像的稀缺性，收集更多数据将十分费力。因此，我们提出通过加入随机化的 3D 信息并移除相关 token 的损失，将 2D 数据转换为伪 3D 样本。对于法线和深度，我们加入随机值。对于 3D 框——模型在 2D 锚点之后生成——我们使用该 2D 点作为锚点、其抖动副本作为框中心，并加入随机深度和形状。我们将此扩展到 WildDet3D (Huang et al., 2026)：该数据集提供关键的真实场景（in-the-wild）3D 检测数据，但往往标注不完整，因此我们禁用其锚点上的损失，使其不训练定位（图 2）。这样，对于 3D 检测查询，模型会按照从伪 3D 数据中学到的方式找到锚点，并按照从 3D 数据中学到的方式预测以这些锚点为基准的 3D 框，在推理时组合起两个从不同数据集学到的步骤。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\caption{Stage 2 训练配比。我们创建 11 个新数据集（粉色）来训练 Molmo3，并将它们与 Molmo2 的 SFT 数据和开放学术数据集结合。各行分为 Molmo2 SFT、stage-1 重放和 stage 2 新增数据。\%：占 40.49M 次 stage-2 采样的比例；Ex.：唯一训练样本数；对于多视角，这些是分组后的样本，而非表 18 中的 372K 条源行。详见第 2 节和附录 A。}\label{tab:1}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{4}{r}{（续）}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+组别 & 数据 & \% & 样本数 \\
+\hline
+Molmo2 SFT & 不含图像指向的 Molmo2 SFT 数据 (Clark et al., 2026b) & 34.9 & 7.89M \\
+\hline
+图像指向 & PixMo-Points-V2、PixMo-Count-V2、点对点增强、MolmoPoint 数据 (Clark et al., 2026a) 与 LVIS (Gupta et al., 2019) & 5.6 & 1.98M \\
+\hline
+OCR & Molmo3-synOCR、文档转录 & 1.2 & 1.59M \\
+\hline
+深度 & Molmo3-DepthPoints & 5.6 & 0.25M \\
+\hline
+法线 & Molmo3-NormPoints & 4.1 & 0.67M \\
+\hline
+相机 & Molmo3-CamIntr & 3.9 & 0.68M \\
+\hline
+具身 & Molmo3-ER (Yuan et al., 2025, 2026c; Zhou et al., 2025a; Ray et al.,
+2025; Yang et al., 2025c; Cai et al., 2026; Du et al., 2024;
+Sermanet et al., 2024; Azzolini et al., 2025; Chen et al., 2026c; Suglia
+et al., 2024) & 11.8 & 3.90M \\
+\hline
+多视角 & Molmo3-MultiViewPoints, (Wang et al., 2025i) & 9.3 & 0.51M \\
+\hline
+3D 框 & 学术数据集 (Brazil et al., 2023; Roberts et al., 2021; Baruch
+et al., 2021; Ahmadyan et al., 2021; Caesar et al., 2020; Song et al.,
+2015; Huang et al., 2026; Geiger et al., 2012; Lazarow et al., 2025; Wen
+et al., 2024; Li et al., 2025b)、2D-to-3D 增强 & 10.4 & 1.59M \\
+\hline
+空间 QA & Molmo3-SR, (Zhang et al., 2025a; Chen et al., 2025) & 9.9 & 3.05M \\
+\hline
+可供性 & Molmo3-ObjectAffordance、Molmo3-DoPoints & 3.2 & 0.22M \\
+\hline
+总计 & & 100 & 22.32M \\
+\hline
+\end{longtable}
+}

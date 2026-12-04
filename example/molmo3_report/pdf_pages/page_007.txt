@@ -1,0 +1,64 @@
+ViT
+ViT patch features
+image
+question
+response
+pooled
+edge weights
+diffuse ×2
+VLM
+<SEG_MASK>
+linear
+RoPE
+Qpatch
+Qsub
+Qloc
+3×3 conv
++
+MLP
+linear
+RoPE
+Kpatch
+Ksub
+Kloc
+×
+×
+×
++
+sum
+σ
+predicted mask
+Figure 4 Segmentation in Molmo3. Keys are built for image location, queries are built from a special mask token’s
+hidden state, and a mask is built by dot-product scoring them across 3 levels of granularity.
+Segmentation. We add native segmentation by extending the attention-based pointing mechanism (Figure 4).
+We reuse the keys built for pointing and add a special <SEG_MASK> token that constructs patch, subpatch,
+and location query vectors. Their scores against the keys are summed into a final per-location score, and the
+output mask is trained with standard focal and Dice losses (Lin et al., 2017; Milletari et al., 2016). This gives
+a soft mask with a 3.5 pixel resolution, which we upsample and threshold to get a final output mask.
+To help compose segmentation with the model’s pointing ability, we train the model to point-then-mask by
+training it to first generate a coarse-grained point within the target mask. To orient the mask’s query vector
+on this point, we modify the RoPE (Su et al., 2024) embeddings for MolmoPoint to rotate that query vector to
+the position of the coarse-grained point selected. The coarse-grained point also determines when all relevant
+regions in the image have been covered through the stop-pointing-class (Clark et al., 2026a), allowing that
+mechanism to be shared between pointing and segmentation.
+While efficient and avoiding the need for an external model, we find this method sometimes produces rough
+masks. As a solution, we refine the mask logits with a lightweight learned diffusion step, similar to convolutional
+spatial propagation (Liu et al., 2017; Cheng et al., 2018): a 3 × 3 convolution over the ViT features predicts a
+signed weight for each location’s eight neighbors, and each of the two steps moves a location’s logit toward or
+away from its neighbors’ logits, smoothing the mask or sharpening it at the boundaries. The weights depend
+only on the image, so they are computed once and reused for every mask.
+Depth-as-input. To enable fine-tuning on RGB-D data (e.g., ego-centric or robotic data using a depth sensor),
+we add an optional depth input channel. Depth is quantized into 255 log-spaced bins between 0.1 m and
+250 m, and a secondary binary channel marks pixels without valid depth. A learned linear layer maps these
+pixel-level features into the ViT’s embedding space, and they are added to the ViT patch features before
+pooling.
+To ensure the model learns to use this channel, we use two data augmentations: (1) point-to-depth with the
+ground-truth depth as input, and (2) captioning with both RGB and a synthetic depth map as input, since
+we observe that the model otherwise learns to ignore RGB input when depth is given. This trains the model
+to encode both RGB and depth inputs in its image embeddings (Appendix B.4).
+Depth, normals, and direction. Depth, surface normals, and direction are supported by generating a point,
+followed by a validity flag that is 0 or 1, indicating whether the point has a valid depth/normal/direction
+(e.g., points in the sky do not have a valid depth). After the flag, if it is not 0, depth adds the metric depth in
+meters, normals add the three components of the unit normal, and direction is followed by a unit 3D motion
+vector in camera coordinates (x right, y down, z into the scene).
+7

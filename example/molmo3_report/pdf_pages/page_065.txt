@@ -1,0 +1,83 @@
+Joint Localized J
+Joint AJ
+Model
+pooled
+per source
+pooled
+GPT-6 Astra
+51.3
+55.4
+55.5
+Gemini 4 Argon
+42.1
+52.6
+55.4
+Gemini 3.8 Flash
+15.8
+28.9
+33.5
+Claude Fable 5.2
+34.3
+43.0
+45.8
+Molmo3-4B
+67.1
+65.5
+69.0
+Molmo3-8B
+68.5
+66.4
+69.8
+Table 38 Molmo3-RefMVP-Eval (1,132 rows). Joint scores fail every view of a row whose reference is not found.
+Pooled: over views; per source: mean over sources. Bold: best in column.
+D.4
+DoPoints
+Task. Given an image and a goal, the model writes an ordered how-to guide in which every part a step
+mentions gets a point and each point a motion. Procedural benchmarks (Zhukov et al., 2019; Tang et al.,
+2019; Sener et al., 2022; Song et al., 2023) localize steps in time but do not ground them in the image, and no
+existing benchmark scores such a guide, so we built Molmo3-DoPoints-Eval, with one part for objects and one
+for tasks (Table 39).
+Object guides. The object part contains 1,609 real photos of 509 object types, about half retail shots (833)
+and half in context (776), with roughly 2.6 steps and 3.0 points per photo. The photos come from web results
+we never used for training, searched separately from the reference photos of Section A.5: of 28,875 results,
+5,456 were downloaded, 2,235 passed an 11-item VLM checklist, and people picked 1,736, of which 1,609
+remain in the final set. Annotators placed points and motions in the same tools as for training (Figures 5
+and 6), and the VLM judge reviewed every submission. Annotators then picked and refined a part mask for
+every step in a separate tool (Figure 9), starting from SAM 3 (Carion et al., 2026) proposals, and GPT-6
+Astra checked each mask. A coding agent selected, edited, or remade the 1,598 masks the judge rejected, and
+a person settled the 648 steps it left open. The final set has 4,212 steps, 4,866 points and 4,184 masks, and
+every point falls inside its step’s mask.
+Task guides. The task part has 1,808 frames, 1,556 from Ego4D and 252 from Action100M, with 5,211 labeled
+points. They come from 885 videos in 199 of the 200 activity classes, and we split by video, so training never
+saw any of these videos. The question is the annotator’s goal for the frame. Test points were placed with the
+task tool, with every point required to fall inside its step’s box. Many tasks can be done in more than one
+order, so a coding agent marks which steps depend on which and code lists every valid order; 215 frames
+allow more than one, and we removed frames with 8 or more valid orders.
+Metrics and baselines. We introduce a new metric, the Step Understanding Score (SUS), to score both
+benchmarks, since no existing metric scores a guide’s steps, their order, and each step’s points and motions
+together. For an image with predicted steps ˆS and true steps S, a VLM judge (Zheng et al., 2023) (Gemini
+3.8 Flash) links predicted steps to true ones one-to-one, giving a set of pairs L, and rates how close each pair’s
+meaning is, Ssem ∈[0, 1]; it reads only the text, never the image or the points. With a pair’s step quality
+q(ˆs, s) = Ssem Sspa Svec, the image’s score is
+SUSimg = F1 · M · 1
+|L|
+∑︂
+(ˆs,s)∈L
+q(ˆs, s),
+(6)
+where step F1 is the harmonic mean of precision |L|/| ˆS| and recall |L|/|S|, and an image with no linked steps
+scores 0. SUS is 100 times the mean of SUSimg over images. The order factor is
+M =
+{︄
+1
+if I = 0,
+0.2
+(︂
+1 −I
+/︁(︁|L|
+2
+)︁)︂
+otherwise,
+(7)
+where I is the number of linked step pairs whose predicted order disagrees with the true order, taken over the
+65

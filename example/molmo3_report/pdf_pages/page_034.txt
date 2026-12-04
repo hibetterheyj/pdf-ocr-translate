@@ -1,0 +1,57 @@
+Leg
+Draws
+Share
+Depth-derived points
+552,522
+38%
+Descriptions and referring expressions
+288,678
+20%
+Rendered normals
+315,000
+22%
+Web photos
+285,000
+20%
+Total
+1,441,200
+Table 15 NormPoints training mixture (draws per stage-1 run).
+No-surface points. Some points have no orientation, and the model is trained to answer not_attainable
+there, with the same rule in training and evaluation.
+• Refused: sky, smoke and flame, flat graphics and drawings, dense foliage and tree canopies, and empty
+pixels.
+• Answered: glass, mirrors, water, screens, hair and fur, and grass and terrain. These are hard but real
+surfaces, so the model answers, often with low confidence.
+Glass, mirror and water points are removed from the depth-derived labels, so the model learns their normals
+mainly from rendered data, where they are exact. Refusal training adds this skill without costing accuracy on
+answerable points (Section E.3).
+Descriptions and referring expressions. Gemini 3.8 Flash (Google DeepMind, 2026d) describes a point it
+sees circled. A different model, Molmo2-8B (Clark et al., 2026b), then receives only the description and the
+clean image and must point to the same spot. The plane fit there must agree with the original label, or, when
+the description names an object, SAM 3 (Carion et al., 2026) must confirm it is the same object; 32.9% of
+223,964 descriptions pass. A rule-based filter removes descriptions with orientation words such as “facing”,
+“tilted” or “horizontal”, which would give the answer away.
+Mixture. Table 15 gives the final mixture. We train only on official training splits, after removing an exclusion
+list of held-out scenes and frames.
+A.4
+MultiViewPoints
+MultiViewPoints labels one query point across a set of views, so each per-view answer can be checked and
+dropped on its own. A source places the point in 3D with its own geometry and projects it into the other
+views of its set, typically one to four and at most seven; depth then decides, view by view, whether the point
+is visible, occluded or out of frame, and a view is kept only when that decision is clear. A view that fails is
+dropped, never relabeled, so a source with imperfect geometry still contributes the views it gets right.
+Sources. The coordinate legs draw on 13 sources: 11 real sources with measured or estimated geometry and
+two simulators, Kubric (Greff et al., 2022) and ManiSkill3 (Tao et al., 2025) (Table 16). MolmoSpaces (Kim
+et al., 2026), a third simulator, and CrossPoint (Wang et al., 2025i) are separate legs. uCO3D (Liu et al.,
+2025b), RH20T (Fang et al., 2024) and Nymeria (Ma et al., 2024a) give 2D rows only, and nuScenes is used in
+training but not in evaluation. Simulation supplies 68,286 of the 78,725 3D rows (86.7%).
+Proposal. Simulators, LiDAR, motion-capture meshes, the ADT scene model and Aria SLAM give the 3D
+point directly; the other sources lift the query pixel with their own depth and cameras. The point is then
+projected into every other view of the set.
+Checks. A view becomes training data only if every check in Table 17 that applies to it passes. The geometry
+checks keep 48,210 of 90,894 2D rows and 11,363 of 27,991 3D rows. A human review of ADT (Pan et al.,
+2023), which keeps a row only when the geometry check and the reviewers agree, hard-occlusion rows from
+RH20T and DL3DV (Ling et al., 2024), DL3DV 3D rows without range, which train only the visibility decision,
+and a filter that removes rows whose answer follows from the number of views give the final 49,162 2D and
+14,274 3D rows (Table 16). When the depth-model vote calls a view hidden, it is right for 98% of views on
+34

@@ -1,0 +1,48 @@
+H. Wu, D. Li, B. Chen, and J. Li. LongVideoBench: A Benchmark for Long-context Interleaved Video-Language
+Understanding. In NeurIPS Datasets and Benchmarks Track, 2024.
+xAI. RealWorldQA. https://huggingface.co/datasets/xai-org/RealworldQA, 2024.
+Z. Xia, D. Han, Y. Han, X. Pan, S. Song, and G. Huang. GSVA: Generalized Segmentation via Multimodal Large
+Language Models. In CVPR, 2024.
+J. Xiao, X. Shang, A. Yao, and T.-S. Chua. NExT-QA:Next Phase of Question-Answering to Explaining Temporal
+Actions. In CVPR, 2021.
+R. Xu, W. Wang, H. Tang, X. Chen, X. Wang, F.-J. Chu, M. Feiszli, and K. J. Liang. Multi-SpatialMLLM: Multi-Frame
+Spatial Understanding with Multi-Modal Large Language Models. In CVPR, 2026.
+H. Xue, Y. Ge, Y. Zeng, Z. Li, M.-Y. Liu, Y. Chen, and J. Fan. Point-It-Out: Benchmarking Embodied Reasoning for
+Vision Language Models in Multi-Stage Visual Grounding. TMLR, 2026.
+B. Yan, Y. Jiang, J. Wu, D. Wang, P. Luo, Z. Yuan, and H. Lu. Universal Instance Perception as Object Discovery
+and Retrieval. In CVPR, 2023.
+A. Yang, A. Li, B. Yang, B. Zhang, B. Hui, B. Zheng, B. Yu, C. Gao, C. Huang, C. Lv, et al. Qwen3 Technical Report.
+arXiv preprint arXiv:2505.09388, 2025a.
+J. Yang, S. Yang, A. W. Gupta, R. Han, L. Fei-Fei, and S. Xie. Thinking in Space: How Multimodal Large Language
+Models See, Remember, and Recall Spaces. In CVPR, 2025b.
+R. Yang, Z. Zhu, Y. Li, J. Huang, S. Yan, S. Zhou, Z. Liu, X. Li, S. Li, W. Wang, et al. Visual Spatial Tuning. arXiv
+preprint arXiv:2511.05491, 2025c.
+S. Yang, C. Wang, Y. Chen, Z. Wang, L. Tang, H. Gui, J. Ye, C. Lu, X. Wu, M. Zhu, et al. Beyond Data Scaling:
+Representation-Centric Continued Pre-training for Vision-Language-Action Models. arXiv preprint arXiv:2608.27550,
+2026a.
+S. Yang, R. Xu, Y. Xie, S. Yang, M. Li, J. Lin, C. Zhu, X. Chen, H. Duan, X. Yue, et al. MMSI-Bench: A Benchmark
+for Multi-Image Spatial Intelligence. In ICLR, 2026b.
+S. Yang, J. Yang, P. Huang, E. Brown, Z. Yang, Y. Yu, S. Tong, Z. Zheng, Y. Xu, M. Wang, et al. Cambrian-S:
+Towards Spatial Supersensing in Video. In ICLR, 2026c.
+Y. Yang, A. Patel, M. Deitke, T. Gupta, L. Weihs, A. Head, M. Yatskar, C. Callison-Burch, R. Krishna, A. Kembhavi,
+et al. Scaling Text-Rich Image Understanding via Code-Guided Synthetic Multimodal Data Generation. In ACL,
+2025d.
+Z. Yang, J. Wang, Y. Tang, K. Chen, H. Zhao, and P. H. S. Torr. LAVT: Language-Aware Vision Transformer for
+Referring Image Segmentation. In CVPR, 2022.
+C. Ye, L. Qiu, X. Gu, Q. Zuo, Y. Wu, Z. Dong, L. Bo, Y. Xiu, and X. Han. StableNormal: Reducing Diffusion Variance
+for Stable and Sharp Normal. ACM TOG, 2024.
+J. Ye, N. Gao, S. Yang, J. Zheng, Z. Wang, Y. Chen, P. Chen, Y. Chen, S. Liu, and J. Jia. StarVLA-α: Reducing
+Complexity in Vision-Language-Action Systems. arXiv preprint arXiv:2604.11757, 2026.
+Z. Ye, W. Lu, M. Ye, T. Lin, S. Yang, J. Yan, and B. Zhao. RoboFAC: A Comprehensive Framework for Robotic
+Failure Analysis and Correction. arXiv preprint arXiv:2505.12224, 2025.
+C.-F. Yeh, H. Xu, Z. Liu, G. P. Meyer, X. Lei, C. Zhao, S.-W. Li, V. Chandra, Y. Shi, et al. DepthLM: Metric Depth
+From Vision Language Models. In ICLR, 2026.
+C.-H. Yeh, C. Wang, S. Tong, T.-Y. Cheng, R. Wang, T. Chu, Y. Zhai, Y. Chen, S. Gao, and Y. Ma. Seeing from
+Another Perspective: Evaluating Multi-View Understanding in MLLMs. arXiv preprint arXiv:2504.15280, 2025.
+C. Yeshwanth, Y.-C. Liu, M. Nießner, and A. Dai. ScanNet++: A High-Fidelity Dataset of 3D Indoor Scenes. In
+ICCV, 2023.
+W. J. Youden. Index for rating diagnostic tests. Cancer, 1950.
+L. Yu, P. Poirson, S. Yang, A. C. Berg, and T. L. Berg. Modeling Context in Referring Expressions. In ECCV, 2016.
+H. Yuan, X. Li, T. Zhang, Y. Sun, Z. Huang, S. Xu, S. Ji, Y. Tong, L. Qi, J. Feng, and M.-H. Yang. Sa2VA: Marrying
+SAM2 with MLLM for Dense Grounded Understanding of Images and Videos. IEEE TPAMI, 2026a.
+27

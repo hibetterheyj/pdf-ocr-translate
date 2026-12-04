@@ -1,0 +1,108 @@
+1
+Introduction
+Camera Intrinsics
+2 benchmarks
+Point to Depth
+Depth-Eval
+Surface Normal
+Normal-Eval
+Multi-View
+2D MVP-Eval
+Pointing
+PixMoPoints2
+Segmentation
+PixMo-Seg
+3D Detection
+Omni3D
+Referring 3D/Geometry
+3 benchmarks
+3D Point Distance
+Distance-Eval
+Affordance
+3 benchmarks
+DoPoints
+Step Understanding
+Embodied
+12 benchmarks
+Spatial
+7 benchmarks
+L
+O
+W
+-L
+E
+V
+EL
+MI
+D-
+LE
+V
+EL
+HI
+G
+H-
+LE
+V
+EL
+Farther from the center is better · each axis is scaled to the best model shown (0% if unsupported)
+Molmo3-8B (ours)
+GPT-6 Astra
+Qwen3.8-27B
+Nemotron Omni 30B-A3B
+Specialist models
+Figure 1 Molmo3 unifies 3D and grounding skills, from low-level
+geometry to high-level reasoning, achieving strong all-around
+performance and surpassing frontier models on many tasks.
+A VLM may describe a scene accurately yet
+misunderstand its three-dimensional geome-
+try. Even frontier models remain unreliable at
+estimating metric distances, surface orienta-
+tions, and establishing correspondence across
+viewpoints, despite strong object recognition
+and spatial question answering (Yang et al.,
+2025b; Wang et al., 2025i; Azad et al., 2025).
+These limitations manifest in applications in-
+volving robotics, augmented reality, 3D scene
+reconstruction, and image editing across cam-
+era views. They expose a gap between recog-
+nizing what an image depicts and recovering
+the geometric structure of the world behind
+it.
+Recent work has made isolated improvements
+to spatial reasoning, geometric perception,
+and 2D/3D grounding in VLMs (Chen et al.,
+2024a; Cai et al., 2025; Liang et al., 2026;
+Ma et al., 2025c; Cheng et al., 2024, 2026;
+Clark et al., 2026a). Yet unifying these ca-
+pabilities in a single model remains challeng-
+ing. First, spatial supervision is fragmented
+across datasets and requires different formats,
+including depth, surface normals, camera ge-
+ometry, object localization, and spatial reasoning, limiting the ability to learn across tasks. Second, spatial
+outputs require different representations, ranging from scalar measurements to precise points, dense masks,
+and 3D boxes, which are difficult to express accurately through language generation alone. Finally, a generalist
+model must handle diverse spatial queries, recognize when requested objects are absent, and acquire new
+capabilities without sacrificing its existing visual understanding. Meanwhile, the models that have made the
+most progress in overcoming these challenges remain closed, which limits the ability of the academic and
+open-source communities to learn from and build upon their work.
+We introduce Molmo3, a fully open VLM that unifies geometric perception, 2D/3D grounding, and spatial
+and embodied reasoning. Molmo3 builds upon Molmo2 (Clark et al., 2026b) and supports low-level 3D
+understanding tasks (camera intrinsics, point-to-depth, point-to-normal, point-tracking), expanded grounding
+abilities (query to depth, normals, measurability, 3D boxes, and segmentation with in-the-wild and complex
+expression support), and advanced spatial understanding (including planning, motion understanding, spatial
+reasoning, and trajectory prediction).
+At the same time, Molmo3 keeps the general image and video
+understanding, pointing, counting, and tracking abilities of Molmo (Deitke et al., 2025) and Molmo2, matching
+or improving on them. To promote open research, we release our training data, model weights, and training
+code.
+To build Molmo3, we introduce 11 new datasets for various 3D and grounding tasks; see Figure 2. Several
+datasets are built from existing 3D data sources, using verification and geometry-parsing pipelines to construct
+depth, normal, multi-view, and question-answering training data. We introduce DoPoints, a representation
+that generalizes the pointing mechanism from Molmo to ground natural-language instructions expressed in
+spatial coordinates and a direction of motion. This allows Molmo3 to express concepts such as “lift upwards
+at this point”. We construct an improved version of the popular PixMo-Points (Deitke et al., 2025) data
+by adding filtering, harder refusal examples, and segmentation masks. Finally, we develop data pipelines
+grounded in spatial and geometric structure to create datasets for object affordance, scene understanding,
+and embodied intelligence.
+To unify these capabilities, Molmo3 makes several modeling innovations. We expand on the MolmoPoint (Clark
+2

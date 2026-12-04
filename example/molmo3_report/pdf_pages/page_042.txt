@@ -1,0 +1,87 @@
+Capability
+Input
+Share
+Example
+Orientation and alignment
+S M V
+19.5%
+Do the sofa and the television face opposite directions?
+Comparative measurement
+S M V
+18.8%
+Which listed object is largest along its longest side?
+Spatial relations and localization
+S M V
+18.5%
+If the line from the dish cloth to the cutting board points west, in which direction
+is the chair?
+Numerical measurement
+S M V
+17.3%
+If the armchair were rescaled so that its shortest side is 2 m, how long would its
+longest side be?
+Perspective and view transformation
+S M V
+10.3%
+The back of the toilet faces the camera of image 1. Which side of it faces the
+camera of image 2?
+Counting and existence
+S M V
+6.0%
+How many distinct chairs are visible, counting each one once?
+Navigation and path planning
+M V
+4.1%
+Which way do you move from the viewpoint in frame 13 to reach the plate?
+Temporal ordering
+M V
+3.8%
+Which candidate image belongs at the missing position in the sequence?
+Motion reasoning
+M
+1.5%
+Which turn or tilt is the shortest rotation from the camera pose in image 1 to that
+in image 2?
+Symbolic and abstract reasoning
+S
+0.1%
+Follow the marked route from the green dot. Which numbered spot do you reach
+first?
+Table 23 Capabilities in Molmo3-SR. Input: single image (S), image set (M) or video (V). Share: fraction of the QA
+pairs we synthesize or curate, excluding SPAR-7M and MSMU.
+Mixture and format. Stage 2 draws 619,488 Aff-HOVA and 103,248 Aff-ReasonAff examples, about 3.65
+and 24.7 passes over their training questions. Together they are 1.79% of stage 2 draws, part of the 3.2%
+Affordance group shared with DoPoints (Table 1); Aff-ReasonAff is 14.3% of the affordance draws. Answers
+use the same point tokens as all other 2D pointing in Molmo3, and a question about several parts returns
+several points.
+A.8
+Spatial Reasoning (SR)
+Parsing. Spatial questions about indoor scenes rely on the same few ingredients: where each camera is, which
+objects the scene contains, where they are in 3D, and which of them each image actually shows. 3D scene
+datasets provide this information, but each in its own format, units, axes and label set. We parse seven of
+them, ARKitScenes (Baruch et al., 2021), ScanNet (Dai et al., 2017), ScanNet++ (Yeshwanth et al., 2023),
+Matterport3D (Chang et al., 2017), Structured3D (Zheng et al., 2020), ProcTHOR (Deitke et al., 2022) and
+HM3D (Ramakrishnan et al., 2021), into one common scene representation, from which we generate questions.
+For each scene, the parser stores RGB frames with registered metric depth, calibrated cameras in a shared
+metric world frame, and the scene’s objects, each with a stable identity, a label, a 3D box and a mask in
+every frame where it is visible. Depth comes from the sensor where available and is rendered from the scene
+geometry otherwise. Videos keep their native frame timing, and rooms keep a floor-area estimate from the
+frames that observe them.
+Parsing once makes question synthesis both cheap and answerable. Generating a question never revisits the
+raw scans, meshes or images, so each new question costs only a lookup and some geometry. It also lets us
+decide once, for all questions, what a given visual input can answer. For each object in each frame, a visibility
+score combines how much of the object lies inside the frame, how much of it is not occluded according to depth,
+how large its visible mask is, and how much of it has valid depth, and grades the object as not, somewhat or
+clearly visible. A question only uses frames in which its objects are visible, and its answer is computed from
+the frames the model is given rather than from the whole scene. For multi-view questions, we precompute the
+visual overlap between every pair of frames by projecting the depth of one frame into the other and checking
+it against the depth observed there, so that the overlap accounts for occlusion.
+Source labels are noisy: some are ambiguous, inconsistent across scenes or attached to the wrong object. We
+flag such labels so that they are never named in a question, while the flagged objects’ geometry still counts
+when we check occlusion and visibility for other objects.
+Synthesis. From the parsed scenes we compute spatial facts: distances between objects and between an object
+and the camera; object sizes, heights and footprints; directions in the camera’s frame, in an object’s frame
+or from an assumed viewpoint; which way an object faces; object counts; room floor area; camera motion
+between views; the order in which objects first appear in a video; and routes through a scene. Each fact is
+computed programmatically from the parsed geometry, and a fact too close to a decision boundary, such as
+42

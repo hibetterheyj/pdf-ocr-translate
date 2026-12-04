@@ -1,0 +1,70 @@
+Molmo3: Unifying Visual Grounding and
+3D Understanding in a Fully Open
+Vision-Language Model
+Chris Dongjoo Kim
+1*
+Sangho Lee
+1*
+Christopher Clark
+1*
+Heeseung Yun
+2
+Jaehyeon Son
+3,1
+Suhwan Choi
+2,1
+Yeonseok Jung
+2,1
+Taira Anderson
+1
+Sangkyu Lee1
+Weikai Huang4
+Savya Khosla5
+Yue Yang6
+Vincent Shao4
+Jaemin Cho7
+Rohun Tripathi1
+Zhongzheng Ren8,1
+Jae Sung Park1
+Winson Han1
+Zsolt Kira3 Gunhee Kim2 Ranjay Krishna
+4 Noah A. Smith
+4,1
+1Allen Institute for AI
+2Seoul National University
+3Georgia Institute of Technology
+4University of Washington
+5University of Illinois Urbana-Champaign
+6Thinking Machines Lab
+7Johns Hopkins University
+8University of North Carolina at Chapel Hill
+∗denotes equal contribution.
+marks core contributors.
+See full author contributions here.
+Models:
+Molmo3-4B
+Molmo3-8B
+Code: https://github.com/allenai/molmo3
+Demo: playground.allenai.org
+Contact: molmo@allenai.org
+Abstract
+Vision-language models (VLMs) remain unreliable at recovering 3D geometry, establishing corre-
+spondences across viewpoints, and precisely grounding spatial queries. Unifying these capabilities
+is challenging because spatial supervision is fragmented across tasks and precise spatial outputs are
+difficult to express through language alone. These limitations are particularly pronounced in open
+models, limiting the academic and open-source communities in building upon advances in spatial
+understanding. We introduce Molmo3, a fully open VLM that unifies geometric perception, 2D and
+3D grounding, and spatial and embodied reasoning while preserving the general visual understanding
+capabilities of Molmo2. To develop Molmo3, we introduce advances in both data and architecture.
+We construct 11 new datasets through synthetic and human-in-the-loop pipelines, spanning low-level
+tasks like point-to-depth to high-level tasks like generating instructions with points and arrows.
+Architecturally, we build upon and improve the text-coordinate-free pointing approach introduced in
+MolmoPoint, enable native segmentation mask generation without secondary models, and develop a
+2D-to-3D data augmentation approach that improves the composition of 2D grounding and 3D under-
+standing skills. Molmo3 outperforms frontier API models such as Gemini 4 Argon and GPT-6 Astra
+on camera intrinsics, depth, surface normals, multi-view pointing, 3D detection, distance estimation,
+affordance, and DoPoints; leads all open-weight models on 2D pointing, segmentation, and spatial
+and embodied question answering; and matches or exceeds task-specific models on camera intrinsics,
+point-to-depth, and multi-view pointing. As a backbone for robotic manipulation policies, Molmo3-4B
+also demonstrates competitive performance in both simulated and real-world environments.
+1

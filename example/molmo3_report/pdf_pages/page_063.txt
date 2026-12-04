@@ -1,0 +1,207 @@
+Point drawn + coordinates
+vs. drawn only
+Model
+All
+FG
+CPt
+Vis
+CJ
+All
+∆
+Proprietary
+GPT-6 Astra
+87.9
+80.1
+87.9
+90.0
+92.9
+87.9
++0.0
+Gemini 4 Argon
+92.5
+85.1
+92.0
+95.5
+97.4
+92.4
++0.1
+Gemini 3.8 Flash
+87.3
+83.9
+85.5
+91.4
+90.4
+85.5
++1.8
+Claude Fable 5.2
+89.0
+82.6
+89.4
+89.5
+93.6
+88.8
++0.2
+Claude Opus 5.5
+87.9
+83.9
+87.9
+87.7
+92.3
+84.6
++3.3
+Open
+Qwen3-VL-4B
+27.7
+32.9
+3.7
+55.0
+55.1
+28.8
+−1.1
+Qwen3-VL-8B
+32.2
+41.6
+12.3
+47.7
+59.6
+29.0
++3.2
+Qwen3.5-4B
+29.8
+49.7
+3.0
+53.6
+55.1
+28.8
++1.0
+Qwen3.5-4B (thinking)
+33.8
+44.1
+7.8
+61.4
+61.5
+31.9
++1.9
+Qwen3.5-9B
+29.6
+44.7
+3.5
+52.3
+59.6
+29.6
++0.0
+Qwen3.5-9B (thinking)
+39.3
+48.4
+12.7
+69.5
+66.0
+40.0
+−0.7
+Qwen3.8-27B
+54.1
+64.0
+51.6
+48.6
+59.0
+52.7
++1.4
+Qwen3.8-27B (thinking)
+71.8
+64.6
+66.3
+82.7
+80.1
+66.8
++5.0
+Gemma 4 12B
+28.2
+52.8
+6.7
+48.2
+38.5
+30.2
+−2.0
+Gemma 4 12B (thinking)
+29.3
+53.4
+5.8
+50.5
+44.2
+28.2
++1.1
+Gemma 4 26B A4B
+33.8
+52.2
+14.5
+50.5
+48.7
+33.6
++0.2
+Gemma 4 26B A4B (thinking)
+45.2
+56.5
+34.6
+58.6
+46.2
+41.7
++3.5
+Nemotron Omni 30B-A3B
+33.5
+41.6
+14.3
+57.3
+48.7
+28.3
++5.2
+Nemotron Omni 30B-A3B (thinking)
+47.8
+47.2
+38.0
+58.6
+62.2
+42.7
++5.1
+Ours
+Molmo3-4B
+87.6
+77.6
+89.4
+84.1
+97.4
+83.1
++4.5
+Molmo3-8B
+87.6
+80.7
+87.9
+86.4
+95.5
+87.9
+−0.3
+Table 37 CrossPoint with the reference point also given as coordinates. The 839 questions with a reference point
+keep the drawn dot and also get its position, as input point tokens for Molmo3 and as text in their own convention
+for baselines; the 161 fine-grained grounding questions are unchanged. Columns as in Table 36; the last two give the
+drawn-only score and the change. Best in each column in bold.
+views, with location error measured as a fraction of the image diagonal and each number averaged over
+thresholds of 2%, 5% and 10%. Localized J is Youden’s J (Youden, 1950), the true-visible rate plus the
+true-not-visible rate minus 1, except that a visible view counts only if the point is also located within the
+threshold. Visibility therefore carries half the score however many views are hidden, which varies widely across
+sources (3D Waymo is all visible; RH20T and DL3DV have many hidden views). A model that always abstains
+scores 0, and one that always points scores its location accuracy minus 1, which is below 0 unless every point
+is exact. Average Jaccard (AJ) is TP/(TP + FP + FN), the standard metric of the TAP-Vid point-tracking
+benchmark (Doersch et al., 2022), so it puts tracking and matching methods on familiar terms, and it is the
+stricter measure of location. A mislocated visible point counts as both a false positive and a false negative,
+and a point given for a not-visible view as a false positive, while a correct abstention is not counted at all. AJ
+therefore weights views by how often each class occurs, and is lenient to a model that rarely abstains when
+most views are visible. Where the two numbers disagree, they show how a model fails: in 2D, the VGGT
+tracker, which never abstains, reaches 54.7 AJ but −3.6 Localized J, and Gemini 4 Argon reaches 70.7 AJ but
+only 61.7 Localized J because of its abstention errors and unparsed answers, while Molmo3-8B is high on both
+(78.2 and 79.3). To measure localization alone, we also report PCK on 2D Molmo3-MVP-Eval: the share of
+visible target views located within 2% or 5% of the image diagonal, where an abstention on a visible view is a
+miss and not-visible views are not scored. Hidden and out-of-frame views form one not-visible class, and an
+unparsed answer is a miss. On 3D Molmo3-MVP-Eval, a visible view counts only if its distance is also within
+a factor of 1.25; DL3DV has no metric scale, so there the ratio of the target distance to the reference distance
+must be within 1.25 of the true ratio. On Molmo3-RefMVP-Eval, the reference passes if the model’s point is
+near the labeled point or inside the referent’s mask; a missed reference fails every other view of its row, and
+63

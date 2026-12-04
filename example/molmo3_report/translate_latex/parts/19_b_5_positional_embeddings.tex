@@ -1,0 +1,105 @@
+\subsection{B.5 位置嵌入}\label{b.5-positional-embeddings}
+
+我们在 ViT patch 特征上加入了绝对位置嵌入，发现这对帮助模型可靠理解输入点可能很重要。ViT 自身带有位置嵌入，但它们只作用于每个 crop 内部，因此无法为视频、多张图像或被分解成多个 crop 的图像完整指定位置。
+
+每个 ViT patch 被赋予一个整数 (t, h, w) 位置 id。对于图像，全局 crop 使用 t = 0，以及 patch 在全局 crop 中的行和列；高分辨率 crop 使用 t = 1，以及 patch 在整幅图像的高分辨率 patch 网格中的行和列，因此覆盖相同图像区域的重叠 crop 中的 patch 会得到相同的 id。对于视频，t 是帧索引，\(( h , w )\) 是 patch 在帧内的位置。当一个样本包含多张图像或视频时，t 会加上偏移，使其在它们之间持续递增。每个坐标用 512 维正弦嵌入（Vaswani et al., 2017）编码；三个编码被拼接，并经一个线性层映射到 2304 维的拼接 ViT 特征（表 26）。结果在 3 $\times$ 3 卷积、池化和 connector 之前，与 patch 特征相加（若给定深度，还包括深度嵌入），因此它会到达视觉 token、grounding 键和输入点嵌入。该投影为零初始化，所以训练从完全相同的预训练 ViT 特征开始。
+
+我们构建合成的点对点数据来帮助训练这些嵌入的使用，见第 A.12 节。
+
+\subsection{B.6 定位格式}\label{b.6-grounding-formats}
+
+我们在图 8 中展示 Molmo3 中各种定位元素的表示方式。
+
+每个定位输出都是一个类 XML 标签，其 coords 属性保存元素列表，标签体保存标签文本。元素使用特殊 token 编码图像位置（见第 B.2 节），使用文本编码数值。元素列表以 \textless PATCH\textgreater{} token 结束，该 token 选择 stop-pointing 类别，表示没有更多元素可选。点携带一个 id，用于编号，或在视频跟踪中跨帧标识同一物体。深度、法线和方向在点及其 id 之后添加一个有效性标志，仅当标志非零时才跟随数值。分割在每个掩码内发出一个锚点 \textless PATCH\textgreater{}，随后是一个生成该掩码的 \textless SEG\_MASK\textgreater{} token。3D 框在物体上的任意位置发出一个锚点，以及投影后的 3D 中心，随后以文本形式给出对数深度、尺寸和旋转。投影中心用 \textless CENTER\textgreater{} token 选择，其用法与 \textless PATCH\textgreater{} token 完全相同，只是其输出不用于后续 \textless PATCH\textgreater{} token 的 RoPE 嵌入。
+
+\subsection{B.7 推理}\label{b.7-inference}
+
+在推理阶段，我们使用约束解码确保模型产生合法的特殊 token 序列。为强制 stop-pointing 选择，当 stop-pointing 类别被选中时，我们阻止模型生成 \textless SUBPATCH\textgreater{} 或 \textless SEG\_MASK\textgreater{} token。对于第一个定位元素，我们根据 stop-pointing 类别的概率高于还是低于阈值（默认 0.50），强制模型选择或避开 stop-pointing 类别。这样可以通过自定义阈值来改变模型倾向于尝试产出定位还是返回无定位。
+
+
+
+\begin{figure}[htbp]
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/df8977e1c93ed74e112913101f56bf2e9df28266da1ee580ae792fc417e7cd07.jpg}}
+\caption{定位输出格式。每个定位输出都是一个类 XML 标签，其 coords 属性保存元素列表，标签体保存标签文本。元素使用特殊 token 编码图像位置，并用一个 stop 标志表示列表结束。}
+\label{fig:8}
+\end{figure}
+
+对于推理，我们构建了一个 vLLM（Kwon et al., 2023）实现，通过大量修改 vLLM 来处理用于嵌入特殊 token 的图像键和图像特征，从而支持分割头和指向头。我们的实现使用 CPU offloading 将图像位置键、视觉特征和 diffusion affinity 矩阵存储在 CPU 内存中；由于这些元素访问非常稀疏、且只在生成定位输出时使用，这一做法开销很低。这消除了指向头和分割头带来的 GPU 显存开销。
+
+\subsection{C 训练细节}\label{c-training-details}
+
+本节扩展第 4 节：初始化、配比如何确定规模与权重、两个训练阶段、两种模型规模的超参数，以及它们使用的算力。
+
+\subsection{C.1 初始化}\label{c.1-initialization}
+
+Molmo3-4B 从 Qwen3-4B-Instruct-2507（36 层，宽度 2,560，输出层与输入嵌入绑定）出发，Molmo3-8B 从训练后的 Qwen3-8B（而非 base 模型）出发（36 层，宽度 4,096，输出层不绑定）（Yang et al., 2025a）。两者都使用 SigLIP 2 so400m 编码器（Tschannen et al., 2025），378 像素、14 像素 patch，connector 从倒数第三层和倒数第九层读取特征。connector（2$\times$2 注意力池化后接 MLP）、指向与分割头、深度输入投影以及新增的 128 行词表均为新初始化。两个阶段中，除输入嵌入的 151,936 行原始词表外，所有参数都参与训练。由于 4B 模型的输出层与这些嵌入绑定，其原始词表的输出权重也保持固定；而 8B 模型独立的输出层则参与训练。
+
+\subsection{C.2 配比与样本加权}\label{c.2-mixture-and-example-weighting}
+
+分组规模。stage-2 配比中的每个分组由应从其中抽取多少样本指定。分组要么是固定分组，取绝对数量 \(n _ { g } ,\) 要么固定为最终配比的某个比例 \(f _ { g }\)。固定分组包括 Molmo2 SFT 数据（14,115,840 次抽取）、stage-1 指向回放（1,697,692）、点对点（175,000）和 OCR（500,000），以及按遍历数据的遍数设定的分组，例如 DoPoints 12 个 epoch、多轮定位 3 个 epoch、每个 3D 框来源 0.56 至 14.4 遍。固定比例分组是我们只想保留的 stage-1 技能：相机内参（3.88\%）、点到深度（2.91\%）、带深度输入的点到深度（2.21\%）、MolmoSpaces（1.45\%）以及表面法线分组，合计 4.1\%。总 N 通过求解使两类约束同时成立：
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}|l|l|@{}}
+\caption{stage-2 损失权重。上半部分：定位分组每个答案 token 的权重（n：多视角样本中的答案数）。下半部分：Molmo2 基于长度的默认规则的缩放，其他数据保留该默认规则。3D 框下限是样本权重总和的最小值。}\label{tab:27}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{2}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+分组 & 每 token 权重 \\
+\hline
+可供性 & 0.356 \\
+\hline
+多视角指向 & 0.457, $\times$ min(1, 1.5/n) \\
+\hline
+视频指向与跟踪 & 0.26 \\
+\hline
+DoPoints & 0.2 \\
+\hline
+具身推理定位 & 0.146 \\
+\hline
+带深度输入的点到深度 & 0.14 \\
+\hline
+点到深度 & 0.132 \\
+\hline
+MolmoSpaces & 0.13 \\
+\hline
+3D 框 & 0.0888, 下限 18 \\
+\hline
+stage-1 指向回放 & 0.088 \\
+\hline
+点对点 & 0.062 \\
+\hline
+跟踪与其他视频 & 1.3 $\times$ 默认 \\
+\hline
+空间 QA & 0.65 $\times$ 默认 \\
+\hline
+图像描述 & 0.3 $\times$ 默认 \\
+\hline
+\end{longtable}
+}
+
+\[
+N = { \frac { \sum _ { g \in { \mathrm { f i x e d } } } n _ { g } } { 1 - \sum _ { g \in { \mathrm { p i n n e d } } } f _ { g } } } .\tag{4}
+\]
+
+N 因此不是自由设定的目标，而是由各分组的选择推导出来的。在一个分组内部，各数据集保持相对速率，并重新缩放到该分组的数量。默认速率与数据集规模的平方根成正比，与 Molmo2（Clark et al., 2026b）相同；stage-1 指向数据集按其规模比例采样，某些分组设定显式的遍历次数。由于速率只在分组内部起作用，一个子分组可以被上调权重而不影响任何其他分组。
+
+训练长度。步数为
+
+\[
+T = \left\lceil s \left\lceil { \frac { N } { B r } } \right\rceil \right\rceil ,\tag{5}
+\]
+
+其中 B = 128 是 packed 序列的全局 batch，r 是每个 packed 序列的样本数（在启动前对最终配比运行数据加载器估计），s 是步数乘数。在 stage 1 中，s 计入在配比之上添加的深度输入副本，这些副本将步数从 31,318 提高到 32,322。在 stage 2 中，s = 1.084 增加步数，以抵消 3D 框在权重下限（见下文）下多出的损失份额。假设每个序列 5.97 个样本，两种规模均训练 57,437 步。
+
+答案平衡。对于答案分布偏斜的是/否数据，我们重抽四个具身推理数据集（RefSpatial 3D reasoning、SAT、RoboVQA 和 Cosmos）的行，使 ``yes'' 占 50\%，同时保持每个数据集的行数不变。
+
+token 加权。stage 1 对每个答案 token 等权。stage 2 对没有自身权重的数据保留 Molmo2 的默认规则，即将每个答案的 token 按 \(2 / { \sqrt { n _ { \mathrm { t o k e n s } } } } ,\) 缩放，对有多个标注的样本按 \(1 / { \sqrt { n _ { \mathrm { a n s w e r s } } } }\) 缩放。Molmo2 已经给指向和跟踪每个 token 一个恒定权重；我们将该恒定权重扩展到每个定位分组（表 27），两种规模使用相同权重。我们设定每个分组的权重，使该分组保持其在基于长度的默认规则下每样本的损失。3D 框答案还会在样本的权重总和上获得 18 的下限，以免较短的框答案权重过低。
+
+其他损失。被掩码的数值填充 token 朝一个共享的任意数字目标训练，分割停止决策不重新加权。分割掩码使用 focal 损失（权重 20，$\alpha$ = 0.25，$\gamma$ = 2）和 Dice 损失（权重 5）。

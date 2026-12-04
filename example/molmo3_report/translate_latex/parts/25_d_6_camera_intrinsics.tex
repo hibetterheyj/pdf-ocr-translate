@@ -1,0 +1,72 @@
+\subsection{D.6 相机内参}\label{d.6-camera-intrinsics}
+
+基准。我们在两个标准校准基准（Veicht et al., 2024; Tirado-Garín and Civera, 2025）上评测单图像视场角估计（表 41）。MegaDepth（Li and Snavely, 2018）包含 2,000 张地标网络照片，Stanford2D3D（Armeni et al., 2017）包含从室内全景中裁出的 2,415 个透视视图，视场角范围很广。两者都不出现在训练中：Stanford2D3D 不是训练来源，MegaDepth 的地标也已从我们训练所用的网络照片中移除。给定一张图像，模型返回以度表示的水平与垂直视场角。
+
+指标与基线。沿用 AnyCalib（Tirado-Garín and Civera, 2025），我们报告每个视场角的中位绝对误差，以及其召回曲线在 1◦、5◦ 和 10◦ 以内的面积。我们与前沿 API 模型和开放权重 VLM 比较，并与单图像校准方法比较：Perceptual（Hold-Geoffroy et al., 2023）、UniDepth（Piccinelli et al., 2024）、GeoCalib（Veicht et al., 2024）、DifCalib（He et al., 2025b）和 AnyCalib。
+
+结果。Molmo3 是两个测试集上最准确的 VLM。在 MegaDepth 上，Molmo3-4B 的中位垂直误差为 2.2◦，而最好的前沿模型 Claude Fable 5.2 为 3.4◦。它还优于所有专用模型：其中最强的 AnyCalib 中位误差为 3.1◦，AUC@10◦ 为 59.1，而 Molmo3-4B 为 69.4。在 Stanford2D3D 上，Molmo3-4B 的中位垂直误差为 3.7◦，而 GPT-6 Astra 为 6.6◦，但落后于 GeoCalib（3.2◦）和 AnyCalib（2.6◦）。Molmo3 的大多数任务询问图像内容，而此任务询问形成图像的相机。我们的训练数据还移除了视场角与内容之间的相关性，因此从其他任务学到的内容线索没有帮助。此外，其训练图像（许多是从全景渲染的倾斜视图）与 Molmo3 的大多数其他图像不同。因此我们在两个阶段都给该任务较大占比：stage-1 样本的 21\%（数据遍历四遍）和 stage-2 样本的 3.9\%（约 2.3 遍）。
+
+\subsection{D.7 指向}\label{d.7-pointing}
+
+基准。我们在来自 SAM 3（Carion et al., 2026）的 SACo/Gold 以及 PixMoPoints-Eval2 上评测指向。PixMoPoints-Eval2 将 PixMoPoints-Eval（Clark et al., 2026b）扩展到 1,215 个带真值掩码的查询；这些掩码由我们使用基于 SAM 3 的标注工具\footnote{https://roboflow.com}对 PixMo-Points 验证划分中随机选取的样本人工标注。为便于评测大量 VLM，我们将 SACo/Gold 子采样为每个子集至多 2,000 个正查询和 3,000 个负查询，共 34,526 个查询、11,133 张图像。两个基准检验不同技能：SACo/Gold 只包含简短的对象-属性查询，且大多数查询没有目标（占我们所评测查询的 64\%），而 PixMoPoints-Eval2 的表达更复杂，缺失查询很少（12\%）。
+
+指标。沿用 Molmo2（Clark et al., 2026b），若预测点落在真值掩码内则正确。我们用二分图匹配将预测点匹配到掩码，根据匹配到的掩码数计算 precision 和 recall，并取其调和平均作为该查询的 F1。没有真值掩码的查询，若模型不返回点则得 1 分，否则得 0 分；我们报告查询上的平均 F1。SACo/Gold 每个查询有三名标注员；沿用 SAM 3，每个预测都与每个标注评分并保留最高分。由于子采样改变了存在/缺失查询的比例，计算总体平均时，每个 SACo/Gold 查询按其采样率的倒数加权，以反映该基准原始的类别平衡。沿用 SACo/Gold 评测协议，我们对每个子集分别计算，再在所有子集上取平均。
+
+基线。VLM 被要求输出一个 JSON 点列表，坐标归一化到 0--1000，并以温度 0 解码，我们发现这对所有模型都是好格式。API 模型使用高思考强度；支持 thinking 的开放权重模型分别在开启和不开启时评测。我们还将 SAM 3 作为指向模型评测：把每个输出掩码转换为其质心，当质心落在掩码外时吸附到最近的掩码像素。SAM 3 只能通过分数阈值表示目标缺失，因此我们在其 F1 达到峰值的 SACo/Gold 上用 0.5，在大多数目标都存在的 PixMoPoints-Eval2 上用 0.3。
+
+结果。Molmo3 是两个基准上最强的开放 VLM，包括数倍于其规模的模型。在 API 模型中，它在 PixMoPoints-Eval2 上仅次于 Gemini 4 Argon，在 SACo/Gold 上落后于 Gemini 4 Argon、Gemini 3.8 Flash 和 Claude Fable 5.2，Claude Opus 5.5 在 SACo/Gold 上也领先 Molmo3-4B。Molmo3 在 SACo/Gold 上因缺失准确率较差而落后于 SAM 3，但在 PixMoPoints-Eval2 上大幅领先，因为 SAM 3 不支持复杂表达。
+
+Oracle 校准。表 42 还报告了使用 oracle 校准置信度阈值的 Molmo3。利用 Molmo3 的 grounding 置信度（第 3 节），我们强制模型对每个查询至少产生一个输出并记录其置信度。然后我们为每个基准选择一个在所有 SACo/Gold 子集间共享的单一阈值，使 F1 最大，并丢弃置信度低于该阈值的查询输出。由于阈值是在评测集上选取的，这些数值是上界。校准使 Molmo3 在 SACo/Gold 上领先除 Gemini 4 Argon 外的所有模型（93.4 和 93.6 对 94.7），代价是在有目标的查询上 F1 较低，换取高得多的缺失准确率（97.6 和 97.9）。
+
+
+
+{\footnotesize
+\begin{longtable}[]{@{}lllllll@{}}
+\caption{指向结果（F1）。无目标（Absent）、低（Low）、中（Med）和高（High）是查询在具有 0、1--3、4--9、10+ 个真值掩码时的得分，取所有标注员中的最大值。只有「全部」列按子采样率的倒数加权。开放权重模型默认不开启 thinking，除非标记 (think)。加粗：最优开放权重模型。}\label{tab:42}\\
+\toprule\noalign{}
+\endfirsthead
+\multicolumn{7}{r}{(continued)}\\
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{模型} & \multirow{2}{*}{PixMoPoints-Eval2} &
+\multicolumn{5}{l@{}}{%
+SACo/Gold} \\
+& & 全部 & 低 & 中 & 高 & 无目标 \\
+API 模型 & & & & & & \\
+GPT-6 Astra & 83.4 & 73.0 & 89.7 & 80.0 & 74.5 & 66.9 \\
+Gemini 4 Argon & 89.0 & 94.7 & 92.5 & 85.3 & 82.2 & 95.6 \\
+Gemini 3.8 Flash & 82.7 & 87.8 & 87.2 & 78.9 & 73.5 & 88.0 \\
+Claude Fable 5.2 & 83.2 & 87.7 & 90.6 & 81.4 & 74.1 & 87.2 \\
+Claude Opus 5.5 & 82.6 & 85.6 & 88.9 & 80.5 & 71.6 & 84.5 \\
+专用模型 & & & & & & \\
+SAM 3 & 57.6 & 92.9 & 79.2 & 75.9 & 76.2 & 95.9 \\
+开放权重模型 & & & & & & \\
+Qwen3.8-27B & 69.8 & 74.4 & 79.6 & 67.1 & 58.6 & 73.4 \\
+Qwen3.8-27B (think) & 66.5 & 67.8 & 72.0 & 71.2 & 67.8 & 65.5 \\
+Qwen3.5-9B & 61.8 & 74.9 & 78.4 & 66.3 & 59.6 & 73.8 \\
+Qwen3.5-9B (think) & 48.3 & 57.2 & 48.5 & 38.4 & 30.8 & 60.0 \\
+Qwen3.5-4B & 58.6 & 71.7 & 76.5 & 62.4 & 53.0 & 70.7 \\
+Qwen3.5-4B (think) & 46.0 & 60.4 & 67.5 & 55.4 & 41.9 & 58.6 \\
+Qwen3-VL-8B Instruct & 54.8 & 73.8 & 69.2 & 52.5 & 42.5 & 77.4 \\
+Qwen3-VL-4B Instruct & 63.8 & 67.1 & 76.2 & 57.7 & 45.4 & 66.3 \\
+Gemma 4 26B A4B & 59.7 & 82.6 & 78.3 & 64.4 & 58.4 & 85.4 \\
+Gemma 4 26B A4B (think) & 62.0 & 84.6 & 80.2 & 66.3 & 57.5 & 87.5 \\
+Gemma 4 12B & 55.7 & 67.8 & 76.2 & 64.3 & 55.0 & 66.5 \\
+Gemma 4 12B (think) & 58.9 & 75.6 & 78.4 & 65.0 & 52.5 & 76.2 \\
+全开放 & & & & & & \\
+Nemotron Omni 30B-A3B & 54.0 & 59.2 & 76.6 & 48.7 & 33.3 & 56.3 \\
+Nemotron Omni 30B-A3B (think) & 48.5 & 52.8 & 69.2 & 54.0 & 42.5 &
+50.0 \\
+Molmo2 4B & 82.0 & 55.6 & 86.3 & 75.7 & 68.3 & 46.9 \\
+Molmo2 8B & 83.1 & 59.5 & 86.7 & 76.5 & 68.7 & 51.4 \\
+MolmoPoint 8B & 85.1 & 57.0 & 87.0 & 70.7 & 65.2 & 48.9 \\
+Molmo3 & & & & & & \\
+Molmo3-4B & 86.4 & 85.5 & 89.8 & 80.6 & 76.4 & 84.6 \\
+Molmo3-8B & 86.8 & 87.0 & 89.9 & 80.8 & 76.8 & 86.5 \\
+Molmo3 + Oracle 校准 & & & & & & \\
+Molmo3-4B（校准后） & 86.9 & 93.4 & 81.3 & 71.6 & 68.1 & 97.6 \\
+Molmo3-8B（校准后） & 87.6 & 93.6 & 81.3 & 72.1 & 66.5 & 97.9 \\
+\end{longtable}
+}

@@ -1,0 +1,103 @@
+4B
+8B
+Image encoder
+Params
+380M
+Dim
+1152
+MLP dim
+4304
+Activation
+GELU
+Heads / KV heads
+16 / 16
+Layers
+27
+Crop size
+378×378
+Patch size
+14
+Dropout
+0.0
+Vision–language connector
+Params
+55M
+87M
+ViT layers
+3rd, 9th from last
+Image / video pool
+2×2 / 3×3
+Pool dim
+2304
+Pool heads
+16
+Pool pos. emb.
+9
+MLP dim
+9728
+12288
+Activation
+SwiGLU
+LLM
+Params
+4.0B
+8.2B
+Vocab
+151936 + 128
+Dim
+2560
+4096
+MLP dim
+9728
+12288
+Activation
+SwiGLU
+Heads / KV heads
+32 / 8
+Head dim
+128
+Layers
+36
+RoPE θ
+5M
+1M
+Tied embeddings
+Yes
+No
+Pointing / segmentation head
+Params
+23M
+31M
+Patch key/query dim
+512
+Subpatch key/query dim
+512
+Patch RoPE
+1D, θ=50k
+Location grid
+4×4
+Location key/query dim
+32
+Subpatch hidden dim
+512
+Key MLP hidden dim
+1024
+Key MLP activation
+SwiGLU
+Key conv. kernel
+3×3
+Mask diffusion steps
+2
+Position and depth input
+Patch pos. emb.
+3D (t, h, w) sinusoidal
+Sinusoid dim
+512 per axis
+Depth bins
+255, log, 0.1–250 m
+Depth channels
+depth + valid flag
+Depth proj.
+2·142 →2304
+Table 26 Model hyperparameters for Molmo3-4B and Molmo3-8B.
+47
