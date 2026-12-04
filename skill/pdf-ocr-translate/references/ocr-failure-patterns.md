@@ -1,6 +1,10 @@
 # MinerU OCR Failure Patterns & Cross-Validation Checklist
 
-Catalog of failure patterns observed across real MinerU runs (Kimi K3, DeepSeek V4, Spatiotemporal, MAI-Thinking-1, MiMo-V2.6). New patterns should be appended here after each translation project.
+Catalog of failure patterns observed across real MinerU runs: Kimi K3, DeepSeek V4,
+DeepSeek-V4.1-Flash, Spatiotemporal Composability, MAI-Thinking-1, MiMo-V2.6, Molmo3
+(seven worked examples, `example/` — each pattern's Example column cites the run that
+produced it). New patterns should be appended here after each translation project, with
+their source run named; the per-example READMEs remain the full narrative record.
 
 ## When you have two OCR passes
 
@@ -48,7 +52,15 @@ table intact.
 | Split table header cells | `Down\nProj` merged across lines | Collapse to one line; keep `&` count consistent. |
 | Duplicate section tails | A heading + intro paragraph appears at the end of chunk N and the start of chunk N+1 | `merge_translation_chunks.py --dedupe-headings` drops the later copy. |
 | Lost content blocks | A whole excerpt paragraph missing between two headings | Compare chunk line counts against the PDF page range; reconstruct from `pdf_pages/`. |
+| **Figure caption split, number prefix lost** | DeepSeek-V4.1-Flash: MinerU split Figure 10's caption into fragments and dropped the `Figure 10` prefix | Reassemble from the PDF page text; renumber from the caption order. |
+| **Title-page logo read as prose** | MiMo-V2.6: the header logo (`Xiaomi MiMo`) arrived as a stray body line | Crop it as a bitmap from the page ink and place it in the centred title block; delete the prose line. |
+| **Figure stubs as low-res fragments** | MiMo-V2.6: 31 stubs for 17 figures (Figure 1 → six ~400×300 panels); Molmo3: renderer's ink-box heuristic cropped a text-as-figure diagram to 274×104 and missed a full-page radar chart entirely | `scripts/render_figures.py` re-renders at 400 DPI from the caption's ink bbox; hand-crop the two cases the heuristic gets wrong (full-page figures, text-diagram figures) and note them in images_hi/manifest.json. |
+| **Caption fragment promoted to a heading** | Molmo3: Table 17's caption arrived as two bogus `\subsection{}` blocks; a stray `1,963 3D rows.` fragment likewise | Demote to prose caption / delete; cross-check every `\subsection` against the PDF's table of contents. |
 | **Whole table dumped as loose lines** | Five tables on Molmo3 (~2,300 lines) arrived with no `\begin{longtable}` and no `&` — model names and numbers one per line, headers garbled or glued (`Table41 Cameraintrinsics.`), one caption promoted to two bogus `\subsection{}` blocks. Detectable as a window with ≥30/80 pure-numeric lines and no `&` | `scripts/rebuild_raw_tables.py` (step 2.8): rows from word y-position bands, columns from numeric-cell x-centers. Calibrate label-column boundary, read the header order off the rotated header words' x positions (do not guess — a guessed order compiles and is wrong), and declare numeric columns + 1 |
+| **URL letter-spaced by kerning** | MiMo-V2.6, ref list: pymupdf extracts the URL glyph-by-glyph (`h t t p s : / / g i t h u b . c o m / v l l m- p`) and MinerU copies it verbatim | Read the true value from the PDF's own link annotations and write it back. While there, check that every PDF link target survives into the translation (MiMo: all 58 verified). |
+| **Unrenderable text-mode symbol** | `∼` (U+223C) in prose — Latin Modern has no glyph, so it silently disappears at compile (`Missing character` in the log, blank on the page) | Wrap in math mode (`$2.7\sim$`). The missing-glyph sweep after the first clean compile enumerates these. |
+| **Tilde/hat overflow onto next word** | MiMo-V2.6 p.20: `the ethreshold` — the stray `e` is the previous sentence's `\widetilde{R}` overhang read as a letter | Compare with the PDF span: delete the orphan letter, keep the accented form where it belongs. |
+| **Accent misread** | `\hat{R}` where the PDF shows a macron (`\bar{R}`), and the rest of the paper uses `\bar{p}` | Check the PDF span font/char; accents are the class a wrong guess compiles through. |
 | **Broken URL** | A wrapped URL has a space inside it: `https://doi. org/10.48550/arXiv.2412.19437`, `arXiv.2405.04 434`, `deepseek-a i/deepseek-harness` | Join the space — a space inside a URL is always an artifact. **But fix the breaking too**: the joined URL becomes a ~180pt unbreakable atom and shoots past the right margin. Load `xurl` *before* `hyperref` (see `assets/preamble_patches_cn.tex`). Joining without `xurl` makes the layout worse, not better. |
 | **Empty `enumerate` blocks** | Subfigure labels `(a)`/`(b)` rendered as stray lines in the prose | MinerU emits them as `enumerate` blocks containing only `\item` and no content. Once the images are wrapped in `figure` environments the empty lists remain and LaTeX still prints their numbers. Delete the whole environment — expect `\begin`/`\end` counts in the structure check to drop accordingly. |
 | **Orphaned footnote text** | `1mini-swe-agent, commit 04d809ceab9d.` sitting as a paragraph | The marker's host sentence is on a neighbouring page. Find the sentence the footnote annotates in the PDF and convert the text to `\footnote{...}` anchored there — do not leave it as a standalone block. |
@@ -108,3 +120,57 @@ Expected trajectory per project: ~20-50 non-fatal errors → 0 errors.
 2. Fix in order: undefined control sequences (usually the `\n` trap or stray text-mode math), `Missing $ inserted` (cross-line math, prose `\leq`), alignment-tab errors (extra `&` in table rows).
 3. After 0 errors: `grep 'Missing character'` the log — enumerate remaining Unicode math in prose and wrap each in math mode.
 4. Recompile twice more for cross-references and TOC; re-check for 0 errors + 0 missing glyphs.
+
+## Translation-stage damage (introduced after OCR)
+
+The OCR source is not the only corruptor — the translation pass adds its own
+failure modes. These hit every multi-agent run:
+
+| Pattern | Example | Fix |
+|---|---|---|
+| **Raw `%` inside a `\caption{...}`** | Molmo3: a translator wrote `（ASR，%）`; the `%` commented out the closing brace, `\label` and `\`, and longtable cascaded into **5,179 errors** before the real cause was found | After merging, scan every `\caption{` line for a `%` not preceded by a backslash and escape it. |
+| **Terminology drift between chunks** | Kimi K3 renders `kernel` as 内核 28× vs `Kernel` 32×, split cleanly by section; six examples flagged 381 lines total (`evaluation` 评测/评估 in all six) | Settle terms before dispatch (glossary §0.1: vendor Chinese docs > glossary > literal), give every agent the same glossary, and run `check_terminology.py` on the *merged* file — chunk-by-chunk only sees the small drift. |
+| **First-occurrence gloss broken across chunks** | The 中文注 (e.g. 滑动窗口注意力（SWA）) lands wherever the term first appears, in whichever chunk that is; readers of a later chunk see a bare abbreviation | The merge pass adds first-occurrence glosses uniformly, not the per-chunk agents (glossary §0.3). |
+| **Reference footnote duplicated across chunks** | The same footnote appearing in a body chunk and an appendix chunk | Check the PDF: if the footnote appears once, keep it once. |
+| **Agent stalls in verification loops** | DeepSeek-V4.1-Flash: 5 of 13 agents exhausted their context re-reading the PDF; the same chunks finished in 5 turns once re-briefed | Separate checking from translating — pre-verify, then hand the translator a settled correction list and tell it not to re-investigate (references/orchestration.md). |
+| **Translator repairs OCR wrongly against the PDF** | DeepSeek-V4.1-Flash: a math-glyph recovery table proposed `λ` where the equation's definition (`τ = λΔb`) says the decay rate is `τ` | Spot-check agent receipts with `verify_corrections.py`; trust them enough to act, not enough to skip checking. |
+
+## Compile-stage traps (silent until they explode)
+
+All found on real runs; each points at a cause far from where the error lands:
+
+| Symptom | Real cause | Fix |
+|---|---|---|
+| `I can't find file 'SimSun'` / `input SimSun` + Emergency stop | A fallback in MinerU's `\IfFontExistsTF` chain resolves on lookup but cannot load, so TeX hunts for a *file* named SimSun (Molmo3) | Put the platform's real font (Songti SC on macOS) first in the chain. |
+| `Package caption Error: No float type 'none' defined` | A `\def\LTcaptype{none}` wrapper survived on a table that now has a real `\caption` (caption package loaded) | Delete every LTcaptype wrapper once all tables are captioned (Molmo3). |
+| `File ended while scanning use of \@writefile` at `\begin{document}` | Stale `.aux`/`.toc` from a crashed run (Molmo3) | Clear aux files before diagnosing any cascade; fix the *first* error in the log, not the loudest. |
+| `TeX capacity exceeded [semantic nest size=1000]` | Structurally broken longtable header/body upstream (Molmo3: the caption-`%` trap) | Find the first error; ignore the cascade. |
+| Captions compile as `Figure N:` although `\renewcommand{\figurename}{图}` is in the preamble | polyglossia resets `\figurename`/`\tablename`/`\contentsname` at language activation (Molmo3) | Move all three renewcommands into the body, right after `\begin{document}`. |
+| `Undefined control sequence` on `\degree` | Degree signs wrapped as `\degree` without a definition | `\renewcommand{\degree}{\ensuremath{^{\circ}}}` in the preamble. |
+| TOC pages render before the title page | The merge injected `\tableofcontents` right after `\begin{document}`, but MinerU's preamble chunk carries `\begin{document}` *before* the title block (DeepSeek-V4.1-Flash) | Insert the TOC after the centred title block. |
+| `Misplaced \noalign` | `\footnotesize` placed inside the alignment preamble (after `\endlastfoot`) instead of wrapping the enclosing group | Size command outside the `longtable` (MiMo-V2.6). |
+| A ~8pt margin overhang reported by the audit | pymupdf line boxes include italic correction and side bearings | Benign — measure the worst case once before believing the report; a real defect is tens of points. |
+| Caption box narrower than its table and centred oddly | longtable's `\LTcapwidth` defaults to 4in regardless of table width; a one-line caption is force-centred | `\setlength{\LTcapwidth}{\textwidth}` + `caption` package with `singlelinecheck=false` (MiMo-V2.6). |
+
+## Cross-run constants
+
+Findings that reproduced on every run that could exhibit them — treat as laws,
+not anecdotes:
+
+1. **The PDF is the only tiebreaker that never lies.** Ligature repairs, table
+   cells, math symbols, URL values — every "which is right" question ends at
+   `pdf_pages/` or the span-level text.
+2. **A plausible-looking fix can be wrong and compile clean.** The `λ`/`τ`
+   swap, the guessed header order on Molmo3's Table 30 — both compiled and
+   rendered plausibly. Anything reconstructed from the PDF needs a read-back
+   against the surrounding context, not just a compile.
+3. **Both OCR passes lose the same math.** DeepSeek-V4.1-Flash's two passes
+   (98.9% similar) and MiMo-V2.6's (87.8%) dropped the *same* U+FFFD symbols
+   — switching passes never recovers math; span-level font data does.
+4. **Every run has table damage.** Seven runs, seven different table failure
+   modes. Grep the longtables before trusting any of them.
+5. **polyglossia resets names at language activation.** `\contentsname` is
+   the documented case; `\figurename`/`\tablename` behave the same way.
+6. **Fix passes run twice** (pre-split and post-merge), so every pass must be
+   idempotent, anchored on structure rather than on text a pass rewrites
+   (SKILL.md step 2.7).

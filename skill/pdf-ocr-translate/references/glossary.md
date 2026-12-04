@@ -2,7 +2,7 @@
 
 > 供翻译 subagent 与审校使用。本表是**规定**，不是观察记录：翻译时按「推荐译法」写，审校时按「禁用变体」查。
 >
-> 覆盖范围：LLM 技术报告（模型架构、预训练、后训练/RL、推理服务、分布式基础设施、评测、数据、安全）。第 2.7 节另收通用学术用语，可用于非 LLM 论文。
+> 覆盖范围：LLM 技术报告（模型架构、预训练、后训练/RL、推理服务、分布式基础设施、评测、数据、安全），第 2.8 节为视觉语言模型（VLM）词汇。第 2.7 节另收通用学术用语，可用于非 LLM 论文。
 >
 > 数据来源：本 skill 的六个示例（Kimi K3、DeepSeek V4、DeepSeek-V4.1-Flash、MAI-Thinking-1、MiMo-V2.6、Spatiotemporal Composability）逐文件对照挖掘，每条都可在示例中找到出处。附录记录了挖掘方式。
 
@@ -11,6 +11,7 @@
 - [0. 怎么用这份表](#0-怎么用这份表)
 - [1. 保留英文（不译）](#1-保留英文不译)
 - [2. 术语对照（译成中文）](#2-术语对照译成中文)
+  - 2.8 视觉语言模型（VLM）
 - [3. 高频易错词](#3-高频易错词)
 - [4. 文体与格式约定](#4-文体与格式约定)
 - [5. 审校清单](#5-审校清单)
@@ -363,6 +364,42 @@
 > `speculative decoding` 的「推测解码」（中文维基）与「投机解码」（vLLM 中文文档）都是现行译法，属自由变体而非对错。本表选「推测解码」只为全文统一。
 
 ---
+
+### 2.8 视觉语言模型（VLM）
+
+来源：Molmo3 报告（`example/molmo3_report/`）——本表第一个视觉模型报告，前六个示例均为
+LLM 报告。逐条证据见 `glossary-mining/molmo3.md`（file:line）。
+
+| 英文 | 推荐译法 | 禁用变体 |
+|---|---|---|
+| pointing | 指向（pointing） | 点选、指点 |
+| visual grounding | 视觉定位（grounding）；机制细节可保留原文 | 接地 |
+| affordance | 可供性（affordance） | 功能可供性 |
+| surface normal | 表面法线 | 面法线（仅「平面法线」= plane normal 时合法） |
+| field of view (FoV) | 视场角（FoV） | 视野角、场视角 |
+| multi-view | 多视角 | 多重视角 |
+| referring expression | 指代表达 | 引用表达式 |
+| embodied reasoning | 具身推理 | 实体推理 |
+| spatial reasoning | 空间推理 | |
+| camera intrinsics | 相机内参 | 相机参数 |
+| occlusion / occluded | 遮挡 / 被遮挡 | 遮蔽 |
+| out-of-frame | 出画（out-of-frame） | 出框 |
+| not visible / visibility | 不可见 / 可见性 | |
+| anchor | 锚点 | |
+| calibration（相机） | 标定 | |
+| calibration（置信度阈值） | 校准 | |
+| specialist (model) | 专用模型 | 专家模型、特化模型 |
+| open-weight / fully open | 开放权重 / 全开放 | 开源权重 |
+| abstention / abstain | 弃答 | 放弃作答（拒答保留给 refusal） |
+| oracle | oracle（保留英文） | 神谕 |
+
+> **标定/校准之分**：同一个 calibration，相机场景用 标定（CV 惯例），模型置信度阈值
+> 场景用 校准。两者在 Molmo3 译文里从不混用；判断标准是语境（「已标定相机」vs
+> 「oracle 校准」）。
+>
+> **模型输出 token 保留英文**：`not_visible`、`out_of_frame`、`occluded`、
+> `<SEG_MASK>`、`<PATCH>` 等接口 token 是模型输出格式，译文改了就失真。
+> 示例输入输出（附录定性示例的 prompt）整体保留英文。
 
 ## 3. 高频易错词
 
