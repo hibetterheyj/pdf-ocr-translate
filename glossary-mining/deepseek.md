@@ -388,58 +388,34 @@ cannot tell which draft is authoritative.
 
 ---
 
-## Questions for a human
+## Resolutions (2026-12)
 
-1. **Which A chunk is canonical?** `part1_cn.md` and `part1a_cn.md` cover the same English lines with
-   different terminology. Is one a superseded draft to be deleted, or are they intentionally
-   different granularities? Everything in Divergence items 1–3 and 8 depends on the answer.
+All fourteen questions were settled. Numbering matches the deleted question list (`git log -p -- glossary-mining/deepseek.md` to see the originals). Each resolution names where it landed in `skill/pdf-ocr-translate/references/glossary.md`; that file is the operative document, this one is the evidence trail.
 
-2. **Is 词元 or `token` the house style?** A is 50/50 by chunk; B is 100% `token`. The chosen answer
-   also decides `多 Token 预测` vs `多词元预测` and `特殊 token` vs `特殊词元`
-   (`A-CN/p1a:49` vs `A-CN/p3:13`; `A-CN/p4:53` "特殊 token" vs `A-CN/p3:7` "特殊词元").
+1. **Neither `part1_cn.md` nor `part1a_cn.md` is canonical.** They are two passes over the same English block (`part1_cn.md` 286 lines, `\section{引言}`; `part1a_cn.md` 136 lines, `\section{1. 引言}`). The only artifact a reader ever sees is `main_cn.tex`, and the pair is superseded by it. Mine them as *drift evidence* — that is what §3① is built on — but never derive a rule from one draft alone. Both drafts agree on `\(2 7 \%\)` and `\(\mathrm { F P 4 }\)`, which is itself the proof those are upstream OCR damage, not an editorial choice (see 12).
 
-3. **Is `KV cache` allowed to stay English?** B's policy table says `KV cache → KV 缓存`, yet A's
-   `part1`, `part2` and `part4` leave it English in 39 places. Should a review pass flag those as
-   errors, or is A grandfathered?
+2. **`token` stays English; 词元 is not house style.** The house rule is "keep English for the token/attention/KV layer" (§1.6), and the official DeepSeek vocabulary agrees in effect (`token usage` → `token 用量`, the word itself untranslated). So `多 token 预测`, `特殊 token`. The 词元 forms are drift.
 
-4. **`reasoning effort` → 思考强度 is justified from DeepSeek's official Chinese docs in B's policy,
-   but A uses four other renderings.** Should A be retro-fixed, or is A's older wording kept as a
-   record of what was actually published in `DeepSeek_V4_CN.pdf`?
+3. **`KV cache` in an academic paper is translated; in product documentation it is kept.** The two registers are both legitimate and the glossary now states both (§0.1 point 2, §2.4): papers write `KV 缓存`, DeepSeek's own product docs keep `KV Cache`. A's 39 English instances sit in a paper and are therefore flagged — "grandfathered" would mean the register rule does not apply to the document that motivated it.
 
-5. **`FP4 Main KV Cache`, `Optimization`, `Training Infrastructure`, `Engram`, `DSpark` are untranslated
-   headings in B** while the policy demands translated headings. Deliberate (proper nouns / hard to
-   translate) or an oversight?
+4. **Do not retro-fix A's `reasoning effort` renderings.** `DeepSeek_V4_CN.pdf` is a record of what was published; rewriting it would erase the evidence that produced §3①. The obligation runs forward: new work uses 思考强度, and if the example is ever re-cut from scratch, the merge pass applies it.
 
-6. **`state of the art` → 业界先进 (B:1221) reads weaker than 最先进水平 (A).** Is "业界先进" intended
-   as a deliberate softening when describing a capability claim, or a mistranslation of
-   `state-of-the-art`?
+5. **Untranslated headings are an oversight except where the title is a name.** §4's rule: keep English only when the *whole* title is a proper noun (`Engram`, `DSpark`); otherwise translate, and rewrite half-English titles into a Chinese frame (`FP4 Main KV Cache` → `FP4 主 KV 缓存`). `Optimization` and `Training Infrastructure` are the oversight.
 
-7. **`Anticipatory Routing` → 前瞻式路由 and `SwiGLU Clamping` → SwiGLU 截断** are introduced as Chinese
-   names but the English is then used in the surrounding prose (`A-CN/p3:27`). Should the glossary
-   entry be the Chinese name, the English name, or both?
+6. **`业界先进` is a mistranslation, not a deliberate softening.** The same report writes 最先进水平 elsewhere, and it is not hedging anything. A capability claim in a results table is exactly where a weaker adjective gets read as the vendor's own voice, so there is no reason to soften; fix to 最先进.
 
-8. **`lightning indexer` appears as 闪电索引器, Lightning 索引器 and `lightning indexer`.** The B policy
-   table lists `indexer → 索引器` but says nothing about `lightning`. Is 闪电索引器 the intended form?
+7. **Both, in a fixed order: `前瞻式路由（Anticipatory Routing）` at first occurrence, Chinese thereafter.** The English-only prose at `A-CN/p3:27` is drift once the Chinese name exists. The dividing line is §1.7's: a mechanism gets a Chinese name plus an English gloss, a component keeps English.
 
-9. **`hierarchical sparse indexer` is 层次化 in B's headings and 分层 in B's body** — the same file.
-   Which wins?
+8. **`lightning indexer` stays English, glossed 闪电索引器 once.** It is a component name (§1.7), and 闪电索引器 as a *running* form reads like a marketing toy. The policy table row now exists, which is what was missing — not the vocabulary.
 
-10. **`harness`, `scaffold`, `rollout`, `sandbox`** — B translates `scaffold` (脚手架) and `sandbox`
-    (沙箱) but keeps `harness` and `rollout` English. Is that the intended split, or should `harness`
-    get a Chinese form (e.g. 运行框架) to match? Note `B-CN:1327` translates it: "以有向无环图（DAG）表示".
+9. **分层 wins, headings included.** 层次化 is not wrong, but two forms inside one file is, and the body form wins because it is shorter and because the glossary uses it (§2.1).
 
-11. **`kernel` → 内核 (A part1a) vs kernel (A part2, B).** The B policy table says
-    "模块与机制名（… KV cache、Top-K、FP4 …）" are preserved, and 内核 never appears in B. Is 内核
-    deprecated?
+10. **The split is intended and matches the official vocabulary**: `harness` and `rollout` English, `scaffold` → 脚手架, `sandbox` → 沙箱 (§1.6 table). `B-CN:1327` is not a counter-example — that sentence is about representing the pipeline as a DAG, not about rendering the noun `harness`.
 
-12. **Numbers inside OCR'd math are left mangled and untranslated**, e.g. `A-CN/p1:11`
-    "\(2 7 \%\)" (spaces between digits) and `A-CN/p1b:3` "\(\mathrm{F P 4}\)". The B policy §二 requires
-    math copied character-for-character, so this may be intentional OCR fidelity — but it will look
-    like an error to a reader. Confirm the intent before a consistency pass rewrites it.
+11. **内核 is deprecated.** `kernel` denotes the same object in `内核优化任务` and `高性能 Kernel`, so the product-name/common-noun split that would justify both forms does not exist. §1.6 keeps `kernel`; 内核 survives only in operating-system prose.
 
-13. **`benchmark` → 基准 everywhere, with a gloss only twice** (`B-CN:933` "基准（benchmark）" and the
-    policy table's "基准（benchmark）"). Should later occurrences carry no gloss? Currently they don't.
+12. **The mangled math is not intentional.** Policy §二 means "preserve the LaTeX structure", not "preserve OCR spacing artifacts". `\(2 7 \%\)` and `\(\mathrm { F P 4 }\)` are upstream damage repaired by `recover_math_glyphs.py` and `fix_ocr_artifacts.py`; leaving them in is a defect, and the fact that both drafts carry it identically shows the damage entered before any translator touched the text.
 
-14. **`ToS / proprietary` handling**: A translates `proprietary` as 专有 (`A-CN/p4:268`) but
-    `closed-source` as 闭源 (`A-CN/p1a:19`) — two different English words, so likely fine, but a
-    reviewer should confirm they are not used interchangeably for the same referent.
+13. **Gloss once per document.** The two occurrences are one in body text (`main_cn` line 933) and one in the policy table, which is not body text — so the document already complies, and the merge pass must not add a second.
+
+14. **Keep 专有 and 闭源 apart.** They render different English words; the error to avoid is the merge, not the split. Kimi K3 folds `proprietary` into 闭源 (its own Q1) and that fold is the thing the glossary now forbids (§2.7 note, cross-referenced in the Kimi record).

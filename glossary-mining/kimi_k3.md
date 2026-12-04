@@ -398,75 +398,42 @@ Same English term rendered differently in different places.
 
 ---
 
-## Questions for a human
+## Resolutions (2026-12)
 
-Honest list of choices I could not adjudicate from the files alone.
+All eighteen questions were settled. Numbering matches the deleted question list (`git log -p -- glossary-mining/kimi_k3.md` for the originals). Where a rule landed in `skill/pdf-ocr-translate/references/glossary.md`, the section is named.
 
-1. **`proprietary` → 闭源.** The mapping is perfectly consistent (EN `proprietary` ×14 → `闭源` ×14), but
-   `proprietary` and `closed-source` are not synonyms in general usage — `专有` would be the literal
-   rendering. In this report the "proprietary" set is Claude/GPT/Opus, so `闭源` reads correctly here,
-   but the choice silently merges two distinct concepts. Worth a global decision before it propagates.
+1. **The 闭源 mapping is wrong even though it is consistent.** `proprietary` ×14 → `闭源` ×14 is a clean fold of two distinct concepts, and consistency does not make it right: the glossary keeps 专有 for `proprietary` and 闭源 for `closed-source` (§2.7). It reads correctly *here* only because this report's proprietary set happens to be closed models — that accident is exactly why the fold propagates silently.
 
-2. **`reasoning effort` → 推理努力.** Literal. `努力` is not idiomatic Chinese for "effort" in the ML
-   sense; `推理投入` / `推理强度` / `推理档位` are plausible alternatives. This is the most pervasive
-   coinage in the document (18+ occurrences) and propagates into `思考努力` (`thinking effort` →
-   `思考努力`, CN:124, 126) and `努力条件训练` (`effort-conditioned training`, CN:2207).
+2. **推理努力 is out; 思考强度 is the house form.** 努力 is not idiomatic for the ML sense of effort, and it is the document's most pervasive coinage (18+ occurrences), so it also drags `思考努力` and `努力条件训练` with it. §3① already rules 思考强度 on official grounds — this record is where that rule came from.
 
-3. **`思考努力` for `thinking effort`** (CN:124: `编程 AI 在思考努力上达到最大值：max 或 xhigh`).
-   Reads oddly. The same sentence renders `maxed out` as `达到最大值`, a literal reading that loses the
-   colloquial sense. Adjudicate both.
+3. **`思考努力` and `达到最大值` are both literalisms.** The sentence wants 把思考强度拉到 max 或 xhigh: 思考强度 rather than 努力, and "拉到" rather than 达到最大值, because `maxed out` is colloquial for "pushed to the top setting", not for numerical saturation.
 
-4. **`扩展效率` vs `缩放效率`** — see Divergence 1. Which is canonical? The abstract's `扩展效率` matches
-   the EN phrase better (`scaling` → `扩展`); the scaling-law section's `缩放效率` matches that section's
-   own `缩放定律`. Pick one.
+4. **扩展效率 is canonical, and it deliberately disagrees with 缩放定律.** `scaling` is 扩展 when it means "doing more of it" and 缩放 inside the fixed term 缩放定律; forcing one form across both makes the law unreadable. The abstract is right; §3④ records the intentional split so a later consistency pass does not "fix" it.
 
-5. **`Kernel` vs `内核`** — see Divergence 3. Is the split intentional (product name vs common noun)?
-   The evidence suggests not: `内核优化任务` and `高性能 Kernel` denote the same kind of object.
+5. **The Kernel/内核 split is drift, not intent** — `内核优化任务` and `高性能 Kernel` denote the same object, so no product-name escape applies. `kernel` stays English (§1.6); 内核 is deprecated.
 
-6. **`状态流量` for `state traffic`** (CN:707: `也会倍增状态流量——这一代价在在线服务典型的较大批次下占
-   主导地位`). `流量` usually means network traffic; here it means memory-bandwidth traffic for the
-   recurrent state. `状态读写量` would be clearer. Flagging as questionable.
+6. **状态流量 → 状态读写量.** 流量 reads as network traffic, and this is memory bandwidth for the recurrent state; the grader is whether a systems reader can tell *which* traffic it is. Now in §2.5 with 状态流量 as the banned variant.
 
-7. **`掉队者` for `stragglers`** (CN:483: `使策略优化能够继续进行而不受执行掉队者的拖累`). Unusual
-   nominalization; `慢节点` / `长尾执行者` are more standard in distributed-systems Chinese. Literal but
-   comprehensible.
+7. **掉队者 → 慢节点.** Straight literal nominalization of `stragglers`; 慢节点 is what distributed-systems Chinese actually uses, and the literal form costs the reader a beat every time. §2.5.
 
-8. **`饿死` for `starve`** (CN:723: `百万 Token 请求的突发流量可能饿死短请求`). Correct in the scheduling
-   sense but colloquially jarring; `使…得不到调度` may suit house style better.
+8. **饿死 → 得不到调度.** The scheduling sense is correct but the word is colloquial and slightly violent for a latency paragraph; the replacement states the mechanism instead of the metaphor. §2.5 with 饿死 banned.
 
-9. **`神谕（oracle）` for `oracle`** (CN:551). `神谕` is the religious/literary sense. In
-   verification/optimization contexts `oracle` is normally left English or rendered `参考实现` /
-   `预言机`. Likely wrong register; needs a call.
+9. **神谕 is the wrong register, and the answer is to keep `oracle` English.** 参考实现 and 预言机 both import a different concept (an implementation, a blockchain oracle); 判定基准 collides with `benchmark`. Keeping English is the only rendering that cannot be misread (§2.8, and §6.1 records the decision).
 
-10. **`评分板（scorepad）`** (CN:487) — `scorepad` is glossed with a coined Chinese term. Since the
-    English word is itself source jargon, keeping it English only may be preferable. Same question for
-    `rubric` → `评分标准（rubric）`.
+10. **`scorepad` stays English, glossed 评分板 once; `rubric` → 评分细则.** A coined Chinese term for source jargon that the paper itself treats as a proper object is a net loss; 评分标准 is what a rubric is *not* — a rubric is the specific grid. §1.7 and §2.6.
 
-11. **`验证闭环（verify-in-the-loop）` for `verify-in-the-loop`** (CN:549). The gloss is a noun phrase
-    for an adjectival modifier, and `验证闭环` collides conceptually with `human-in-the-loop`
-    (rendered `人工参与` at CN:473) — the two "in-the-loop" constructions use different strategies.
+11. **验证闭环 is kept, 人工参与 is the drift.** The collision is only apparent: `human-in-the-loop` → 人在回路 is the settled form (§2.6), and two different loop constructions may legitimately use two strategies as long as each is stable. What was wrong here is that the noun phrase was used attributively without a bracket; the fix is grammatical, not lexical.
 
-12. **`长期` vs `长周期` for `long-horizon`** — see Divergence 2. The abstract/body split suggests
-    chunked translation without a unification pass. Worth deciding whether the chunked workflow needs a
-    post-hoc terminology merge step.
+12. **长程 wins over both 长期 and 长周期.** Neither of the two observed forms is the right word: `long-horizon` is about the length of a task/reasoning span, which 长程 says and 长期 (temporal duration) and 长周期 (cycle length) do not. The abstract/body split is real but secondary — both sides needed replacing (§2.7).
 
-13. **`原生视觉` vs `原生多模态`** (CN:348 vs CN:350) and **`混合专家模型` vs `MoE`** — see Divergence 9.
-    Related: should `Mixture-of-Experts` be kept English at all, given the conclusion translates it?
+13. **原生多模态 wins; `Mixture-of-Experts` → 混合专家（MoE）.** 原生视觉 narrows the claim to vision when the model is natively multimodal. On MoE: Chinese sources (IBM, NVIDIA, 智源, datawhale) uniformly say 混合专家, and 专家混合 preserves English word order for no gain — §2.1 bans it.
 
-14. **`分派` / `dispatch` / `分发`** — see Divergence 11. Need a rule: does the MoE routing step get
-    translated while the memory-efficient-MoE operator name does not?
+14. **Yes, there is a rule, and it is the mechanism/component line in §1.7.** The MoE *routing step* is a mechanism → 路由; the memory-efficient MoE *operator* is a component → keeps English, glossed 分发 once. That is why `dispatch` appears both translated and untranslated in one document without contradiction. 分派 is banned.
 
-15. **`fallback` kept English throughout** (CN:765, 778, 968) while a Chinese sense appears only inside
-    `回退块` for `fallback block` (CN:2205). Is `fallback` a kept term or a translated one?
+15. **`fallback` is a kept term; 回退 belongs to `rollback`.** So `fallback` stays English and `fallback block` → 回退块 is the drift, not the model to generalise. §2.4 now carries the row — and note 兜底 was *not* banned, because using a judge as a 兜底 is ordinary Chinese.
 
-16. **`SLO` kept bare** (CN:727) with no gloss, while every other acronym in the same paragraph gets one
-    (`TTFT` → `首 token 延迟（TTFT）`). Probably an oversight; confirm the gloss policy.
+16. **`SLO` was an oversight → 服务等级目标（SLO）**, per §1.4's rule that acronyms get a Chinese expansion at first occurrence unless they are protocol names. `TTFT` in the same paragraph is the model to follow.
 
-17. **KV-cache `block` is `物理块`, `hash block` is `哈希块`, model `block` is `block`.** A reader could
-    reasonably take these for different objects. Consider a distinct coinage for the KV-cache block
-    (e.g. `页块`).
+17. **Keep three distinct words, and do not coin 页块.** The objects *are* different (a cache entry, a hash bucket, a scheduling unit) and the paper distinguishes them; what a reader needs is the parent noun spelled out each time — KV 缓存块 / 哈希块 / block — not a fourth coinage. §1.7.
 
-18. **No verification that content was not dropped.** EN is 4081 lines vs CN 2207 (plausible given
-    Chinese density), and EN:2947–3505 (references) collapses to CN:1351–1908. I did not verify
-    sentence-for-sentence coverage. A length-normalized spot check on one dense paragraph would be a
-    cheap sanity test before treating this glossary as complete.
+18. **The coverage worry is right and now has a checklist item.** 4081 EN lines against 2207 CN lines is plausible for Chinese density, but plausibility is not verification. §5.2 now asks for a length-normalized spot check: sample ten English paragraphs, count the Chinese sentences, and treat a ratio below 0.8 as a dropped paragraph. The references block collapsing is expected and is not evidence either way.

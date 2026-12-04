@@ -437,123 +437,38 @@ error; D7 and D8 are defensible choices applied inconsistently.**
 
 ---
 
-## Questions for a human
+## Resolutions (2026-12)
 
-Places where I can see *what* the translator did but cannot tell whether it was deliberate.
-Ordered roughly by downstream pain.
+All sixteen questions were settled, with the external checks they asked for. Numbering matches the deleted question list (`git log -p -- glossary-mining/mimo_and_st.md` for the originals). Glossary sections are named where a rule landed.
 
-1. **Is `rollout` meant to stay English forever?** `TRANSLATION_POLICY.md:45` prescribes
-   `rollout（保留英文，首次可注「采样展开」）`, but `采样展开` appears **zero** times in the
-   finished document. Either the first-occurrence gloss was dropped or the policy line is
-   aspirational. It matters: `rollout` is 76 occurrences, the most load-bearing untranslated
-   word in A. *Question:* should the review pass flag every bare `rollout`, or should the
-   policy be amended?
+1. **`rollout` stays English, and the review pass must *not* flag every occurrence.** 76 bare instances is a flood, not a finding; the correct check is "does the first occurrence carry the 采样展开 gloss" — one question instead of 76. So the policy line is right in substance and was wrong in form: `§5.2` now asks for first-occurrence gloss rather than per-occurrence flagging. Gloss at merge time, once.
 
-2. **`prompt` — English or Chinese (D1)?** A:389/397 keep `prompt`; A:706/714 use `提示`.
-   Both read fine; mixing them inside one section does not. Note `提示` is also used for
-   `hint` / `system prompt` (A:507 `指令提示`, A:513 `系统提示`), so adopting `提示` for
-   `prompt` would create a real ambiguity that keeping English avoids.
+2. **`prompt` stays English in papers.** The ambiguity is real and structural: 提示 already carries `hint` and `system prompt` (指令提示, 系统提示), so translating `prompt` produces three Chinese words for two English ones. The official vocabulary says 提示词, but that is product-document register — §0.1 point 1 governs which register wins.
 
-3. **`harness` — four live renderings, no winner (D4).** I checked this externally and it is
-   genuinely unsettled, so I am *not* calling either example wrong. DeepSeek's own i18n file
-   keeps `harness`, `agent harness` and `agent loop` in English. Kimi keeps `Agent Harness`
-   English and glosses it 智能体运行脚手架, then uses 脚手架 in running text. it168 uses
-   驾驭层 and reserves 脚手架 for *scaffolding* — which it treats as a distinct concept.
-   53ai uses 运行时. A picked 脚手架 (colliding with *scaffolding*); B picked 框架 (colliding
-   with *framework*, which Kimi explicitly contrasts with harness). Note A already keeps
-   `mini-harness` / `Harness Pool` / `Agent Loop` in English in the same document.
-   *Question:* adopt DeepSeek's convention (keep English) and treat both examples as
-   deviations, or pick 脚手架 and accept the scaffolding collision? This is a house-style
-   decision, not a translation error.
+3. **Adopt DeepSeek's convention: keep `harness` English, gloss 智能体框架 once.** All four live renderings lose to something — 脚手架 collides with *scaffolding* (it168 reserves it exactly there), 框架 collides with *framework* (which Kimi contrasts with harness by glossing harness as 脚手架), 驾驭层 is a lone coinage, 运行时 is `runtime` and is already taken by a different concept. Keeping English collides with nothing, and it is what A already does for `mini-harness`, `Harness Pool`, `Agent Loop`. Both examples' Chinese forms are deviations. §1.6.
 
-4. **The `~` / space split in B's cross-references (D12).** 116 `第~N 节` vs 53 `第 N 节` —
-   almost certainly a chunk-by-chunk artifact (different translation subagents) rather than a
-   choice. Invisible in the rendered PDF, but it will break any automated consistency check
-   that greps for one form. *Question:* normalize to the source's `~` convention, or to spaces?
+4. **Normalize to `第~N 节`, matching the source.** The 116/53 split is a chunking artifact, not a choice, so there is nothing to preserve on the space side; `~` also keeps 第 from ending a line, which is the reason the source uses it. §4.
 
-5. **TOC vs body headings, plus a third variant in the roadmap sentence (D7–D10).** Four
-   section titles disagree between TOC and heading, and for two of them a *third* rendering
-   appears in §4.4's own roadmap sentence (B:1156): `preservation` is 保持 / 保持性 / 保真性,
-   and `confluence` is 汇合 / 合流性 / 汇合性. On confluence the external evidence is decisive:
-   合流性 is the established term in Chinese rewriting-systems literature, so 汇合 and 汇合性
-   are simply wrong and should be changed. On preservation/progress, three conventions are
-   live (B's 保持性/进展性, PLFA-zh's 保型性/可进性, and 类型保持), so B's choice is defensible
-   — the defect is only that B uses three forms of it. *Question:* fix confluence outright;
-   for preservation/progress, pick one form and apply it to TOC, heading and roadmap alike.
+5. **Confluence is fixed outright; preservation/progress only needs one form.** 汇合 and 汇合性 are wrong — 合流性 is the established term in Chinese rewriting-systems literature (《重写系统和的合流性》, Science in China 1991), and Japanese uses 合流性 too. On preservation/progress, three conventions are live and none is an error (B's 保持性/进展性, PLFA-zh's 可进性与保型性, 类型保持), so the requirement is one form across TOC, heading and roadmap — not a specific form. The only banned variant is 保真性, which means fidelity and is a genuine mistranslation. §2.7.
 
-6. **`revert` → 撤回 in the abstract, 逆转 in the body (D11).** The paper's central verb is
-   rendered two ways, and one of them (撤回) is also the rendering of `withdraw`/`retract` in
-   §3.2. In the abstract, `the ability to completely revert a component's side effects`
-   becomes `彻底撤回该组件所产生的副作用的能力`, which a reader could plausibly take as
-   "withdraw" rather than "invert". *Question:* is 撤回 acceptable here, or should the abstract
-   match the body's 逆转?
+6. **`revert` → 逆转; 撤回 is banned.** The abstract's 彻底撤回该组件所产生的副作用 does read as withdraw, and 撤回 is exactly the rendering 3.2 uses for `withdraw`/`retract` — so the abstract is not merely weaker, it points at the wrong operation. The delivered PDF keeps it; the rule goes forward in §2.3.
 
-7. **English gloss of an acronym vs Chinese gloss (A).** Most acronyms get
-   `中文全称（ACRONYM）` (e.g. `滑动窗口注意力（SWA）`), but `Model Context Protocol（MCP）`
-   (A:729) keeps the *English* full name. MCP is a protocol name rather than a concept, so this
-   may be intentional. *Question:* is there a rule — product/protocol names keep their English
-   expansion, conceptual terms get Chinese — and is it written down? I found it nowhere in
-   `TRANSLATION_POLICY.md`.
+7. **Yes, there is a rule, and it was not written down — it is now.** Protocol and specification names take their English expansion (`Model Context Protocol (MCP)`); concepts take a Chinese full name plus the acronym (`滑动窗口注意力（SWA）`). The test is whether the expansion names a *thing with a spec* or a *concept*. DeepSeek's file goes further and gives MCP no expansion at all, which is safe but not required. §1.4.
 
-8. **Reverse glosses `留出（held-out）` (A:1259) and `静默（quiescence）` (B:2666).** In both
-   cases the Chinese term is primary and the English is parenthetical — the opposite of A's
-   usual convention. It appears where the translator judged the English word more familiar
-   than the Chinese coinage. *Question:* intentional? If yes it deserves a glossary column; if
-   no, `留出（held-out）` is redundant since `held-out` is standard.
+8. **`留出（held-out）` is redundant — delete the gloss. `静默（quiescence）` is an outright error.** 留出法 is the standard Chinese name for the hold-out method, so the parenthetical teaches nothing. 静默 is not a quiescence coinage at all: the official vocabulary specifies 完全停稳 and explicitly forbids 静默. The reverse-gloss convention itself is legitimate (when the English is more familiar than the Chinese) but it now needs a stated condition, so §0.3 no longer offers 静默 as an example and instead bans the substitution.
 
-9. **`反应性余效应` in the §3 title (D6).** 响应式 (29×) is clearly the chosen term; the
-   section title's 反应性 looks like a one-off. But `反应性的` also appears at B:1303 in what
-   may be a *different* sense (reactive rules vs the activating/deactivating/neutral
-   classification), which I did not chase down. *Question:* is B:1303 the same `reactive`, or a
-   distinct one? If the latter, the glossary needs two entries.
+9. **Same sense; one entry.** B:1303's 反应性的规则 is the reactive/activating dichotomy, i.e. the same `reactive` as the section title, and both are 响应式 in the chosen convention — 响应式 (29×) is the term, 反应性 is a one-off that also happens to be the chemistry register. No second entry. §2.6.
 
-10. **`oracle` → 判定基准 (A:480).** EN is `Existing oracles fall short`; CN is
-    `现有判定基准都不够用`. 判定基准 normally reads as "judging criterion/benchmark", a
-    reasonable paraphrase of `oracle` in the testing sense, but it collides with 基准 (the
-    rendering of `benchmark`, 16×). *Question:* is the collision acceptable, or should `oracle`
-    be kept in English or rendered 判定器?
+10. **`oracle` stays English.** 判定基准 collides with 基准 (`benchmark`, 16×), 判定器 collides with 判据/判定, 参考实现 asserts an implementation, 预言机 is blockchain, 神谕 is religious. English is the only rendering that cannot be misread, which is why it beat the "translate everything" instinct here. §2.8, §6.1.
 
-11. **Untranslated module vocabulary inside Chinese sentences (A:938).** `Rule 通过手工逻辑或
-    基于模型的裁判来评判一个 segment、context 或 sequence……mask 把命中的内容排除出损失……
-    monitor 只记录指标` — five English nouns in one sentence. Readable to an ML engineer, but
-    the densest code-switching in the document. *Question:* within house style? Should the
-    review pass count it?
+11. **Within house style — but it is now a countable signal.** Five English nouns in one Chinese sentence is the densest code-switching in the corpus and still readable to the target reader, so it is not a defect; the rule is a threshold, not a ban: three or more consecutive untranslated nouns in a Chinese sentence is a review flag (§4 未译名词密度). That turns an aesthetic complaint into something a reviewer can act on.
 
-12. **Heading numeric prefixes in B.** Body headings carry the OCR prefix
-    (`\subsection{1.3. 主要贡献}`), matching A's policy rule "保留 OCR 的数字前缀". But B also
-    ships `normalize_heading_levels.py`, and A's normalizer strips the prefix
-    (`4.1 Scaling RL Training Computation` → `4.1 扩展 RL 训练算力` → prefix removed later).
-    *Question:* was B's prefix intentionally left in? The two examples now differ on the
-    intended end state, and a shared review pass needs to know which is correct.
+12. **The prefix is an intermediate state — B is mid-pipeline, not a different end state.** Policy asks translators to *keep* the OCR prefix in chunks, and `normalize_heading_levels.py` strips it after merge; so a delivered PDF carrying `1.3.` means the normalizer never ran, which is exactly what happened to B. §4.
 
-13. **`Mixture-of-Experts` → 专家混合 or 混合专家 (D16)?** A uses 专家混合（MoE） twice.
-    The dominant Chinese rendering is **混合专家（MoE）** — IBM 中文, NVIDIA 中文, 智源 AI
-    知识树 and datawhale's `base-llm` all use it. 专家混合 is not wrong, it just preserves
-    English word order and matches no external source I could find. *Question:* switch to
-    混合专家, or keep 专家混合 as a deliberate house choice? It appears only twice, so the
-    cost of changing is near zero — which argues for changing it.
+13. **混合专家（MoE）.** IBM 中文, NVIDIA 中文, 智源 and datawhale all use it; 专家混合 preserves English word order and matches no external source. Two occurrences is a two-second change. §2.1 bans 专家混合.
 
-14. **`composability` → 组合性 or 可组合性 (D17)?** B uses 组合性 for `composability`
-    throughout, including in the title (`时空组合性的编程范式`). 可组合性 is the standard
-    (有道词典, 软件学报, and — notably — **both external write-ups of this very paper**:
-    53ai.com and a CSDN article both render the title 时空可组合性). The risk is concrete:
-    Chinese CS often uses 组合性 for **compositionality**, a different concept. The fix is
-    mechanical (组合性 → 可组合性, 73 occurrences) and would align B with how the paper's own
-    Chinese-language coverage reads. *Question:* is this worth a global replace, given the
-    paper is already delivered?
+14. **可组合性, yes — but the global replace is not mechanical, and the automation cannot check it.** Two reasons. First, 组合性 is also `compositionality`, a different concept, so a blind replace would corrupt those instances; the 73 occurrences include 31 that already read 可组合性, leaving 42 bare ones to review individually. Second, `组合性` is a *substring* of `可组合性`, so registering it as a banned variant makes the checker skip the whole rule as self-contradictory (§5.3). The delivered PDF stays; the rule and the manual-grep instruction go into §3⑬ and §6.2. Chinese Wikipedia's article title is 可组合性, and both external write-ups of this paper already say 时空可组合性, so the alignment argument is real.
 
-15. **Should the glossary adopt DeepSeek's i18n classes wholesale?** The
-    `deepseek-ai/deepseek-harness` glossary is the only authoritative Chinese house style I
-    found for agent-infrastructure vocabulary, and it disagrees with A on four terms:
-    `checkpoint` (A: English ×10, standard: 检查点), `prompt` (A: three forms, standard:
-    提示词), `agent` (A: 智能体, standard: keep `agent`), `fiber` (B: 纤维, standard: keep).
-    *Question:* is DeepSeek's file a reasonable reference for this skill's glossary, or is it
-    just one company's preference? If adopted, A needs a normalization pass on `checkpoint`
-    and `prompt` regardless of what else is decided — those are internal inconsistencies
-    independent of any external standard.
+15. **Partially: adopt it as the reference for agent-infrastructure vocabulary, not wholesale.** It is the only authoritative Chinese house style in that domain, and it settles `harness`/`fiber`/`agent`/`worktree`/`transcript` cleanly — that is why §1.6 keeps English there. But it is one company's product register: it translates `checkpoint`→检查点 and `prompt`→提示词 for docs, which is the right call for docs and the wrong call for papers (§0.1). The internal inconsistencies it exposed are real regardless: `checkpoint` English-in-appendix-vs-Chinese-in-body (see the MAI record), and `prompt` in three forms — both must be normalised on their own merits.
 
-16. **`推测解码` vs `投机解码` — leave both alone?** I flagged this expecting to find an error
-    and did not: 推测解码 is the Chinese Wikipedia article title, 投机解码 is what vLLM's
-    Chinese docs use, and Baidu Baike describes DFlash as `基于块扩散模型的推测解码技术`.
-    Both are current, so A's choice is fine. Recorded here mainly so a future reviewer does
-    not "fix" it. *Question:* should the glossary list both forms as acceptable, or pin one?
+16. **Both forms are correct; pin neither, but require one per document.** 推测解码 is the Chinese Wikipedia article title and Baidu Baike's usage for DFlash; 投机解码 and 投机性解码 are what vLLM and HF's Chinese material use. This is a live synonym pair, not an error, so §2.8 lists 推测解码 as the recommended form with 投机解码 as an accepted variant — and A's choice needs no change. Recorded so a future reviewer does not "fix" it.

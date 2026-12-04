@@ -96,13 +96,12 @@ Observed and **not** translated, consistent with glossary §1 and M-pol §二:
    was caught by `check_terminology.py` at merge (the only drift hit class
    the merged file had besides 评估/稳健性; all fixed in the final pass).
 
-## Questions for a human
+## Resolutions (2026-12)
 
-1. 可供性 is the standard robotics translation of affordance but reads
-   technical; would 交互可供性 or 功能位 be clearer for a non-robotics
-   audience, or is 可供性（affordance） with the first-occurrence gloss enough?
-2. 指向（pointing） vs 点选/指点 — 指向 won by policy; confirm it reads
-   unambiguously against 指代（referring） in the same document
-   (指代表达 vs 指向 are adjacent concepts in §5).
-3. Should 出画 be promoted to the glossary (it is specific to the
-   out-of-frame visibility task) or stay policy-only?
+Three questions, settled. Glossary sections named where the rule landed.
+
+1. **Keep `可供性（affordance）` and stop there.** Chinese has no settled rendering — the candidate list is long (功能可用性、可供性、直观功能、预设用途、可操作暗示、符担性、支应性、示能性) — but robotics and embodied-agent writing uses 可供性 as its term of art, and this is a robotics paper. 交互可供性 is not an established word: it is a coinage that adds a qualifier the English does not have, and a qualifier invites the reader to look for a distinction. 功能可供性 does exist, but it belongs to HCI and design theory, where it carries a specific theoretical commitment this report does not make. A first-occurrence gloss is the whole answer. §2.8.
+
+2. **指向 stands, and it is not in tension with 指代表达.** They share a character and nothing else: 指向 is the deictic *act* of pointing (gesture, gaze, a grounding operation), 指代表达 is the linguistic category *referring expression*; 指代 is the anaphora/reference relation, which is precisely what §5 distinguishes pointing from. What actually had to be excluded is 点选 and 指点 — both read as UI interaction (click-select, point-and-tap) and would make the model sound like a mouse. 指示 is deliberately not listed either, because it is already carrying `instruction` and the demonstrative sense. §2.8.
+
+3. **`出画` goes into the glossary.** It is not a coinage: 入画/出画 are paired camera-language terms (入画 = entering the frame, 出画 = leaving it), so the out-of-frame visibility task has a ready-made vocabulary, and using it does not require explaining anything. The entry also fixes the pairing, which is what keeps a later chunk from writing 入框. §2.8.

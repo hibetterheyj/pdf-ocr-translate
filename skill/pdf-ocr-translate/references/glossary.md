@@ -4,7 +4,7 @@
 >
 > 覆盖范围：LLM 技术报告（模型架构、预训练、后训练/RL、推理服务、分布式基础设施、评测、数据、安全），第 2.8 节为视觉语言模型（VLM）词汇。第 2.7 节另收通用学术用语，可用于非 LLM 论文。
 >
-> 数据来源：本 skill 的六个示例（Kimi K3、DeepSeek V4、DeepSeek-V4.1-Flash、MAI-Thinking-1、MiMo-V2.6、Spatiotemporal Composability）逐文件对照挖掘，每条都可在示例中找到出处。附录记录了挖掘方式。
+> 数据来源：本 skill 的七个示例（Kimi K3、DeepSeek V4、DeepSeek-V4.1-Flash、MAI-Thinking-1、MiMo-V2.6、Spatiotemporal Composability、Molmo3）逐文件对照挖掘，每条都可在示例中找到出处。附录记录了挖掘方式。
 
 ## 目录
 
@@ -36,12 +36,13 @@
 |---|---|---|
 | 保留英文 | 原样 | `harness`、`agent`、`agent harness`、`agent loop`、`fiber`、`mock`、`KV Cache`、`subagent`、`schema`、`worktree` |
 | 保留缩写 | 原样 | ACP、API、CLI、LLM、MCP、RAG、SDK、SSE |
-| 译成中文 | 见右 | `checkpoint`→检查点、`prompt`→提示词、`system prompt`→系统提示词、`turn`→轮次、`sandbox`→沙箱、`runtime`→运行时、`context`→上下文、`session`→会话、`stale`→陈旧、`replay`→回放 |
+| 译成中文 | 见右 | `checkpoint`→检查点、`prompt`→提示词、`system prompt`→系统提示词、`turn`→轮次、`sandbox`→沙箱、`runtime`→运行时、`context`→上下文、`session`→会话、`stale`→陈旧（禁「过期」）、`replay`→回放、`block`→块、`chunk`→分片、`artifact`→产物（禁「制品」）、**`quiescence`→完全停稳（禁「静默」「静止状态」）** |
 
-两点要注意：
+三点要注意：
 
 1. **它是产品文档口径，不是论文口径。** 产品文档面向使用者，倾向把通用词译出；论文正文面向研究者，保留原词更常见。两者可以不同，别把产品词表硬套到论文上。
 2. **它的切分与本表 §1.6 不一致**：它保留 `KV Cache` 英文、但把 `checkpoint`→检查点、`prompt`→提示词。本表 §1.6 把这三个都归入保留英文。翻译 DeepSeek 自家材料时以官方为准；翻别家材料时按 §1.6，并在回执里说明选了哪边。
+3. **但有几条是硬约束，两套口径都要遵守**，因为它们不是「译不译」的取舍，而是译了就是错的：`quiescence`→**完全停稳**，禁「静默」「静止状态」（「静默」在中文里另有 silent/quiet 的语义，与「调度器已完全停稳、不再有在飞任务」不是一回事）；`Round` 保留英文，**禁「回合」**（会话层级是 Session > Round > Turn > Step，`Round` 与 `turn`→轮次 必须分得开）；`agent harness` 首现注**智能体框架**、不注脚手架（脚手架留给 `scaffold`，见 §1.6）；`MCP` 保留缩写且**不给任何展开**（`docs/i18n` 明确要求不加中英文全称，本表 §1.4 的「英文全称优先」对它不适用）。
 
 ### 0.2 三类术语
 
@@ -60,7 +61,9 @@
 之后：SWA 与 GA 交错排布
 ```
 
-反向括注（中文 + 括号补英文原词）只在中文译名比原文更难懂时使用，例如「留出（held-out）」「静默（quiescence）」。这是例外，不是常规。
+反向括注（中文 + 括号补英文原词）只在中文译名比原文更难懂时使用，例如「可供性（affordance）」「可组合性（composability）」——这类术语的中文形式对不做这一行的读者近乎无信息。这是例外，不是常规。
+
+**反过来也要克制**：中文译名已经通行时，反向括注是冗余。「留出（held-out）」就不必要（「留出法」是机器学习划分数据集的标准说法：「留出法、留一法、交叉验证法、自助法」）。同样，「静默（quiescence）」不只是冗余，而是错译——`quiescence` 是**完全停稳**，见 §0.1 第 3 条。
 
 **已知问题**：首现括注断链。Kimi K3 在正文首现处给了「智能体框架（harness）」，后面 Evaluations 章节直接写裸 `harness`，读者第二次遇到时已无锚点。MiMo-V2.6 更彻底——策略文件写明 `rollout（保留英文，首次可注「采样展开」）`，成品里 110 处 `rollout` 一处注都没有。分块翻译时首现位置会落在某个 chunk 里，其他 chunk 的译者看不见——所以**首现括注应由合并后的一遍 pass 统一补**，不要指望各 chunk 各自判断。
 
@@ -110,8 +113,11 @@
 | OOM | 显存不足 |
 | WAL | 预写日志 |
 | RSI | 递归自我改进 |
+| SLO | 服务等级目标 |
 
-**例外**：协议名与产品名的英文全称优先于中文全称。`MCP` 写成 `Model Context Protocol（MCP）` 而不是中文展开——它是一个协议的名字，不是概念。
+**例外**：协议名、规范名、产品名首现给**英文**全称，不给中文展开——`Model Context Protocol（MCP）`、`Agent Client Protocol（ACP）`、`Server-Sent Events（SSE）`。它们是名字，不是概念。（DeepSeek 官方口径更严：`MCP` 连英文全称也不加，只写裸缩写；翻 DeepSeek 自家材料时从官方，见 §0.1 第 3 条。其余材料按本节给一次英文全称。）
+
+判断标准是「这个词有没有承载一个可讨论的概念」：`MoE` 承载（混合专家），要中文全称；`MCP` 不承载，它只是那份协议的名字。
 
 ### 1.5 框架 / 工具 / 硬件
 
@@ -138,17 +144,35 @@
 
 以下词同样保留英文，但其中文形式在别的语境里也合法，**不列入自动检查**，只供人工核对：
 
-`block` · `chunk` · `tile` · `latent` · `rank` · `dispatch` · `padding` · `seed` · `worker` · `payload` · `driver` · `packer` · `prompt`（见 [§6](#6-本表未定项)）
+`block` · `chunk` · `tile` · `latent` · `rank` · `dispatch` · `padding` · `seed` · `worker` · `payload` · `driver` · `packer` · `prompt`（见 [§6.1](#61-已裁定)）
 
 > **已知张力**：`latent` 的「潜在」、`rank` 的「秩」、`dispatch` 的「分发」在中文里都有独立含义（潜在风险、矩阵秩、任务分发），全局 grep 会大量误报。这类词靠审读，不靠脚本。
 >
-> **`harness` 单列**：本表把它归入保留英文，但六个示例的做法分成两派——MiMo-V2.6 译「脚手架」71 次、DeepSeek-V4.1-Flash 译 38 次，Kimi K3 与 MAI 则基本保留英文；形式化方法那篇统一译「框架」（它唯一一处「脚手架」译的是 `scaffolding tools`，不是 `harness`）。同一 skill 下两套约定并存。它与 `scaffold`→脚手架 是近义词，若把「脚手架」列为禁用变体会与 `scaffold` 的译法自相矛盾，所以**不进自动检查**，需在审读时按文档判断。
+> **`harness` 单列（已裁定）**：**保留英文，首现注「智能体框架」**。语料里现有四种做法——MiMo-V2.6 译「脚手架」71 次、DeepSeek-V4.1-Flash 译 38 次、Kimi K3 与 MAI 基本保留英文、形式化方法那篇统一译「框架」（它唯一一处「脚手架」译的是 `scaffolding tools`，不是 `harness`）。裁定理由：**「脚手架」必须留给 `scaffold`**，Kimi K3 自己就把两者当成不同概念对照着用（它把 `agent harness` 注为「智能体运行脚手架」、同时用「驾驭层」指 harness 这一层），占掉这个词就再也分不开了；**「框架」太泛**，`framework` 也译框架，MiMo 正是栽在这里。DeepSeek 官方 i18n 词表给的说法是 `agent harness（智能体框架）`——那个「智能体」定语正是用来和 `framework` 区分的。
+>
+> 因为它与 `scaffold`→脚手架 撞面，把「脚手架」列成禁用变体会误伤 `scaffold` 的合法译法，所以**仍不进自动检查**；但审读时不再「按文档判断」，而是按本条裁定：见到 `harness`→脚手架/框架 就记一处偏离。这一族四个词的切分是——
+>
+> | 英文 | 处理 | 说明 |
+> |---|---|---|
+> | `harness` | 保留英文（首现注「智能体框架」） | 运行智能体的那一层外骨架 |
+> | `scaffold` / `scaffolding` | 脚手架 | 临时的支撑物，可拆 |
+> | `rollout` | 保留英文（首现注「采样展开」） | 一个 episode 的采样过程 |
+> | `sandbox` | 沙箱 | 隔离容器，不保留英文 |
 
 ### 1.7 组件名 / 模式名 / 标签常量
 
 架构组件名、内部模块名、API 状态、模式名一律保留英文，包括引号与下划线：
 
 `Harness Pool` · `Sample Mixer` · `Agent Loop` · `Predictive Rollout Dispatch`；`Full` / `Reindex` / `Reuse`；`Init` / `Available` / `Impaired`；`CONFIDENT_CORRECT` / `NOT_ATTEMPTED`；`` ``golden'' `` · `` ``no-GPU'' ``。
+
+另外几个按此归类：`lightning indexer`（首现注「闪电索引器」）· `scorepad`（Kimi 的评测工具名，首现注「评分板」）· `KV cache block` / `hash block`（区分写：KV 缓存块 / 哈希块，别一律写「块」）。
+
+**组件名与机制名的分界**（这条比它看起来重要，因为它决定了要不要译）：
+
+- **组件/工具/状态名 → 保留英文**：内部模块、产品代号、日志标签、状态常量、`API` 顶层参数。
+- **机制/方法名 → 译出中文，首现括注英文**：论文里被命名并随即解释的工作原理。`Anticipatory Routing`→前瞻式路由（Anticipatory Routing）、`SwiGLU Clamping`→SwiGLU 截断（SwiGLU Clamping）、`hierarchical sparse indexer`→分层稀疏索引器。它们的读者收益来自字面意思，保留英文等于把解释也留成密码。
+
+判据：**扫一眼不知道它在干什么的，是组件名**（`Reindex`、`CONFIDENT_CORRECT`）；**能猜出它大致干什么的，是机制名**（`Anticipatory Routing`——提前路由）。
 
 ---
 
@@ -172,6 +196,7 @@
 | multi-token prediction | 多 token 预测 | 多词元预测 |
 | cross-layer KV cache reuse | 跨层 KV 缓存复用 | |
 | load balancing | 负载均衡 | 负载平衡 |
+| hierarchical (sparse indexer) | 分层 | |
 | routed / shared experts | 路由专家 / 共享专家 | |
 | expert capacity | 专家容量 | |
 | token dropping | token 丢弃 | 词元丢弃 |
@@ -197,6 +222,7 @@
 | stochastic rounding | 随机舍入 | |
 | loss spike | 损失尖峰 | |
 | held-out | 留出 | |
+| epoch | 轮（训练轮，如「多轮训练」） | |
 | over-trained | 超出最优配比训练 | 过度训练 |
 | data mixture | 数据配比 | 数据混合 |
 | data curation | 数据整理 | 数据策展 |
@@ -243,6 +269,7 @@
 | length penalty | 长度惩罚 | |
 | pass rate | 通过率 | |
 | credit assignment | 信用分配 | |
+| revert | 逆转 | |
 
 ### 2.4 推理与在线服务
 
@@ -265,6 +292,7 @@
 | constrained decoding | 约束解码 | |
 | acceptance rate | 接受率 | |
 | inference engine | 推理引擎 | |
+| fallback / fallback block | 回退 / 回退块 | |
 
 ### 2.5 分布式与基础设施
 
@@ -289,6 +317,9 @@
 | NUMA domain | NUMA 域 | |
 | provenance | 溯源 | |
 | data staleness | 数据陈旧性 | |
+| state traffic | 状态读写量 | 状态流量 |
+| execution substrate | 执行底座 | 执行基座 |
+| compute envelope | 算力包络 | |
 | stragglers | 慢节点 | 掉队者 |
 | starve | 得不到调度 | 饿死 |
 | in-house | 自研 | |
@@ -326,6 +357,8 @@
 | side-by-side evaluation | 并排评测 | 并排评估 |
 | inter-annotator agreement | 评分者一致性 | |
 | confidence interval | 置信区间 | |
+| human-in-the-loop | 人在回路 | |
+| verify-in-the-loop | 验证闭环 | 验证在环 |
 
 ### 2.7 通用学术用语
 
@@ -353,15 +386,26 @@
 | Section N / Figure N / Table N | 第 N 节 / 图 N / 表 N | |
 | composability | 可组合性 | |
 | confluence | 合流性 | 汇合、汇合性 |
-| preservation / progress | 保持性 / 进展性 | |
+| preservation / progress | 保持性 / 进展性 | 保真性 |
+| lexicographic (order) | 字典序 | 词典序 |
+| wall-clock time / efficiency | 墙钟时间 / 墙钟效率 | 挂钟 |
+| scaling-focused | 以扩展为核心 | 以规模化为核心 |
+| naïvely (summing, comparing) | 简单（相加、比较） | 天真地 |
+| proprietary | 专有 | |
+| closed-source / closed-weights | 闭源 / 封闭权重 | |
 
 > `composability` 不要写成「组合性」：中文里「组合性」通常对应 **compositionality**，是另一个概念（整体的意义由部分决定），且丢掉「可」字承载的模态。本 skill 里那篇形式化方法论文的标题，中文外部报道一致写作「时空**可组合性**」。
 >
 > `confluence` 在重写系统文献里的标准译名是「合流性」（《重写系统和的合流性》《半正则重写系统及其合流性》），「汇合」是少数派。
 >
 > `preservation`/`progress` 在 PL 文献里有三套并行译法（保持性/进展性、保型性/可进性、类型保持），都成立；要保证的是**同一份文档内只出现一套**。
+> `proprietary` 与 `closed-source` 不是同义词：前者是「专有」（权利归属），后者是「闭源」（是否公开）。Kimi K3 把 14 处 `proprietary` 一律译成「闭源」——在本篇语境里读得通（它指的确实是闭源模型），但那是一次**概念的合并**，不是译法选择，换个语境就会读错。这两条的禁用列故意留空：「闭源」在多数地方正是 `closed-source` 的正确译法（DeepSeek-V4.1-Flash 里 10 处），列成禁用变体会大面积误报。要抓的是「同一个英文词两种译法」，不是「中文词本身」。`closed-weights` 单独一条：它指权重未公开，与是否开源无关，译「封闭权重」，不写「闭源权重」。
 >
 > `speculative decoding` 的「推测解码」（中文维基）与「投机解码」（vLLM 中文文档）都是现行译法，属自由变体而非对错。本表选「推测解码」只为全文统一。
+>
+> 新增几条的取证：`lexicographic order` 是**字典序**，「词典序」不是成词且属词典编纂义项；`wall-clock time` 有中文维基条目「墙钟时间（wall-clock time）」，指程序起止的实际耗时，所以「墙钟时间 / 墙钟效率」不是硬译，不必改成「实际耗时」——但「挂钟」是错的；`scaling-focused` 取「以扩展为核心」，与 `scaling efficiency`→扩展效率 同词根，同时与 `scaling law`→**缩放定律** 并存（「缩放定律」是既成复合词，拆不动，这个不一致是刻意的）。
+>
+> `epoch`→「轮（训练轮）」、`revert`→「逆转」两条的禁用列故意留空：`轮次` 是 `turn` 的正式译法、`撤回` 是 `withdraw`/`retract` 的正式译法，列成禁用变体会在别处大面积误报。这两条的约束是**别串用**——`turn` 永远「轮次」、`epoch` 永远「轮」；`revert` 是把状态反演回去（逆转），`withdraw`/`retract` 是把东西收回来（撤回）。Spatiotemporal 那篇摘要里 `the ability to completely revert …` 译成「彻底撤回该组件所产生的副作用的能力」，读者会读成「收回」，就是这一串用。
 
 ---
 
@@ -384,6 +428,7 @@ LLM 报告。逐条证据见 `glossary-mining/molmo3.md`（file:line）。
 | camera intrinsics | 相机内参 | 相机参数 |
 | occlusion / occluded | 遮挡 / 被遮挡 | 遮蔽 |
 | out-of-frame | 出画（out-of-frame） | 出框 |
+| in-frame / entering frame | 入画 | 入框 |
 | not visible / visibility | 不可见 / 可见性 | |
 | anchor | 锚点 | |
 | calibration（相机） | 标定 | |
@@ -393,6 +438,12 @@ LLM 报告。逐条证据见 `glossary-mining/molmo3.md`（file:line）。
 | abstention / abstain | 弃答 | 放弃作答（拒答保留给 refusal） |
 | oracle | oracle（保留英文） | 神谕 |
 
+> **`指向` 与 `指代表达` 是相邻但不冲突的两个词。** 指向（pointing）标的是**手势/位置的所指**，指代表达（referring expression）标的是**语言里承担指称的名词短语**。两者只共享一个「指」字，词素不同，同节出现不会读混。该避开的只有「点选」（UI 交互动词）与「指点」（中文里另带「指导」义）。「指示」不列入禁用——它另有 instruction、指示代词两个合法义项。
+>
+> **`可供性` 不加限定词。** 中文对 affordance 的译法至今没统一（功能可用性、直观功能、预设用途、示能性、符担性……），机器人/具身领域通行的是「可供性」；「交互可供性」「功能可供性」是 HCI 与设计学里带明确理论负荷的说法（perceived / functional affordance），不是通用替身。非机器人读者靠首现括注解决，不靠造新词。
+>
+> **`出画`/`入画` 是成对的镜头语言词**：对象越过画框进出取景范围。Molmo3 的 out-of-frame 可见性任务正好落在这一对词上；「出框/入框」是图形界面语感，用在这里会把视频任务写成 UI 任务。这一对也说明挑词的标准不是「它生僻吗」，而是「它在别的语境里会不会被读成另一件事」。
+>
 > **标定/校准之分**：同一个 calibration，相机场景用 标定（CV 惯例），模型置信度阈值
 > 场景用 校准。两者在 Molmo3 译文里从不混用；判断标准是语境（「已标定相机」vs
 > 「oracle 校准」）。
@@ -435,6 +486,15 @@ MAI-Thinking-1 里三种并存：有用性 8、有益性 6、帮助性 3，且�
 **⑩ 首现括注断链**
 见 §0.3。分块翻译的固有缺陷，需在合并后补一遍。
 
+**⑪ `quiescence` → 完全停稳**
+旧译「静默」「静止状态」。它在 agent 运行时里指**该 agent 所在的那一层已经彻底停下来、没有在飞的任务、也没有待写的状态**，是一个可安全截图的时刻；「静默」在中文里是「不出声」，与「停稳」不是一件事，「静止状态」又把「已排空」写成「没在动」。DeepSeek 官方 i18n 词表明确要求不译作静默。
+
+**⑫ `lexicographic` → 字典序**
+误译「词典序」。排序语境里 `lexicographic order` 就是字典序，与词典编纂无关；而且「词典序」不构成一个中文词，读者第一反应是「词典的序号」。这类**看起来像术语、实际是硬凑**的词最该进自动检查，所以 `词典序` 已列入禁用变体。
+
+**⑬ `composability` → 可组合性**
+误译「组合性」。中文里「组合性」通常对应 **compositionality**（整体的意义由部分决定，语义学/PL 术语），且丢掉了「可」字承载的模态。Spatiotemporal 那篇 73 处，标题也在这条上；中文外部报道一致写「时空**可组合性**」。这条的代价特别高：它是**标题级**词，改到一半比不改更糟。
+
 ---
 
 ## 4. 文体与格式约定
@@ -442,7 +502,11 @@ MAI-Thinking-1 里三种并存：有用性 8、有益性 6、帮助性 3，且�
 - **标点**：中文正文用全角（，。；：（）），公式、英文短语、代码内保持半角。原文是英文，OCR 出的 ASCII 逗号要统一转全角（DeepSeek-V4.1-Flash 一轮修了 86 处）。
 - **图表引用**：`图 3`「表 1」，半角数字，数字前后不加空格。`Figure X:` → `图 X:`，`Table X:` → `表 X:`。
 - **段落**：保留原文章段划分与换行结构，不重排、不合并。
-- **标题**：保留 OCR 的数字前缀（`\subsection{4.1. 组件}`），由 `normalize_heading_levels.py` 统一剥除。多行标题先合并成一行。
+- **标题**：分块阶段**保留 OCR 的数字前缀**（`\subsection{4.1. 组件}`），这是 `translation-policy.md` 对译者的要求；合并后由 `normalize_heading_levels.py` 统一剥除。**终态是「无数字前缀」**——所以看到成品里还带着 `1.3. 主要贡献`，那是一个没跑完的中间态，不是风格选择。多行标题先合并成一行。
+- **标题保留英文的唯一条件**：整条标题都是专有名词（`FP4 Main KV Cache`、`Agent Loop`）。只要标题里有一个可译成分就整条译出（`Optimization`→优化，`Kernel Design`→kernel 设计）；半英半中的标题最难读，`FP4 Main KV Cache 的 Optimization` 这种要拆成「FP4 主 KV 缓存优化」。
+- **交叉引用连写**：`第~N 节`，用 `~` 而不是空格——`第` 与数字之间不该断行，中文排版里孤零零一个「第」落在行末是明显缺陷。全篇只用一种写法（同一份文档里 116 处 `第~N 节` 对 53 处 `第 N 节` 是分块残留，不是风格）。渲染出的 PDF 看不出差别，但机械一致性检查会被它绊住。
+- **括注不叠加**：同一处出现两个来源不同的括注（英文原词 + 出处）时，合并成一个括注用分号分隔，别写成 `…（affordance）（Gibson, 1979）`。工具名在正文首现给一次括注或同位语即可，之后出现不必再注。
+- **未译名词密度**：中文句子里连续出现 3 个以上未译名词就是审读红旗（例如「…基于规则的逻辑或基于模型的裁判来评判一个 segment、context 或 sequence」）。判据不是「有没有译」，而是「中文句子还读得动吗」；代码标识符、模型输出 token、专有名词不受此限。
 - **不做的事**：不增删内容，不加译者按语，不写「值得注意的是」「总而言之」这类填充，不做事实性改写。
 - **保持克制**：不要把一个英文词拆成两个中文词来「顺一顺」，那正是漂移的来源。
 
@@ -468,7 +532,9 @@ python3 scripts/check_terminology.py \
 
 每一处命中要么回改、要么确认保留；发布前不应留下未确认的命中。
 
-**参考量级**：拿这套规则扫六个示例，共命中 381 行。`evaluation`（评测/评估）六份报告全部中招，是最高频的一类；`checkpoint`/`kernel` 集中在 MAI-Thinking-1 与 Kimi K3 这两份系统性翻译了底层词汇的报告里。
+**参考量级**：`--paths ../../example/*/translate_latex/main_cn.tex`（七个示例的合并稿，104 条规则）命中 **401 行 / 48 个术语**；把 `parts/` 一起扫会到 1120 行，因为合并稿与分块稿是同一份文字的副本，别把两个数加在一起看。
+
+`evaluation`（评测/评估）122 行，七份报告全部中招，是最高频的一类；`kernel` 42、`checkpoint` 30 集中在 MAI-Thinking-1 与 Kimi K3 这两份系统性翻译了底层词汇的报告里。新增的 `词典序`、`挂钟`、`以规模化为核心`、`执行基座`、`状态流量` 各只有 1–2 行——**它们抓的是罕见但必错的词，不是高频漂移**，命中少不代表规则没用。
 
 ### 5.2 人工确认（脚本覆盖不到）
 
@@ -480,12 +546,17 @@ python3 scripts/check_terminology.py \
 - [ ] 数字、百分比、参数规模是否与源 PDF 逐一对上？
 - [ ] 是否残留 `??`、`\n`、`\$`、Markdown 反引号等 OCR 混入字符？
 - [ ] 厂商是否有官方中文文档？有则以官方口径为准，并在回执注明来源。
+- [ ] `harness` 是否保留了英文（首现注「智能体框架」）？若见「脚手架」或「框架」，那是在跟 `scaffold` / `framework` 抢词。
+- [ ] 章节标题里是否还留着 `1.3.` 这类数字前缀？那是分块阶段的中间态，`normalize_heading_levels.py` 该把它剥掉。
+- [ ] 随机抽 10 个英文段落，数出对应的中文句子数；比值低于 0.8 说明有段落被整段跳过（漏译是脚本查不出来的）。
+- [ ] 中文句子里是否连续堆了 3 个以上未译名词？见 §4「未译名词密度」。
 
 ### 5.3 已知的脚本盲区
 
 - **`内核` 会误报 OS 语义。** 非计算内核（`Linux 内核`、内核态）与计算 kernel 同形。实测在形式化方法论文里误报 1 处。用 `--exclude-line-regex 'Linux 内核'` 排除。
 - **翻 DeepSeek 自家材料时，`检查点`/`提示词` 会误报。** DeepSeek 官方 i18n 词表把 `checkpoint`→检查点、`prompt`→提示词，与 §1.6「保留英文」相反（见 §0.1 与 §1.6 末尾的冲突说明）。按 §0.1 的优先级，这种情况下官方口径优先，脚本的命中属预期误报——用 `--exclude-line-regex '检查点|提示词'` 或直接 `--glossary` 指向一份按官方口径调整过的副本。
 - **`检查点` / `推演` / `词元` 在别的领域也合法**（数据库检查点、军事推演）。LLM 报告里罕见，跨领域文档需人工过一遍。
+- **禁用变体若是推荐译法的子串，整条规则会被静默跳过。** 想让脚本查「组合性」，就得写「组合性 → 可组合性」，而 `组合性` 正好是 `可组合性` 的子串，脚本会同时命中正确写法，于是它跳过这条并打印一行警告。这类词只能人工 grep（见 §6.2）。写新规则时留神，别以为登记了就一定在查。
 - **命中按行计，不是按出现次数计。** 一行里同一术语出现 5 次只报 1 次。
 - **脚本只认识已登记的变体。** 全新的错误译法不会被发现——这是人工审读仍然必要的原因。
 - **分块翻译造成的漂移不会自愈**：多个 chunk 各译各的，合并后才发现不一致。合并后必须跑一遍 §5.1，必要时对整份文档做一遍术语对齐 pass（参考 DeepSeek-V4.1-Flash 的 `refine_terminology.py`：有序的、
@@ -496,17 +567,28 @@ python3 scripts/check_terminology.py \
 
 ## 6. 本表未定项
 
-以下条目语料证据势均力敌，或涉及本表未覆盖的取舍。已给出推荐值，但**推翻成本很低，欢迎按需调整**。
+### 6.1 已裁定
 
-| 项 | 语料现状 | 本表推荐 | 说明 |
+下面这些原先在「未定项」里，2026-12 逐条核过后已经定案。分歧不是被抹掉了，而是有了取舍理由——推翻请连理由一起推翻。
+
+| 项 | 裁定 | 依据 / 代价 |
+|---|---|---|
+| `prompt` | 论文保留 `prompt`；产品文档（DeepSeek 自家材料）从官方译「提示词」 | 译「提示」会与 `hint`、`system prompt` 撞词，而保留英文不会。见 §0.1 |
+| `harness` | 保留英文，首现注「智能体框架」 | 「脚手架」必须留给 `scaffold`；「框架」与 `framework` 撞。见 §1.6 |
+| `robustness` | 鲁棒性 | MAI 里稳健 7 / 鲁棒 7 各半，取 PL 与中文教材的通行说法；「稳健」在金融语境更常见，不适合当默认值 |
+| `oracle` | 保留英文 | 「神谕」语域不对；「判定基准」与 `benchmark`→基准 撞词；「测试预言」只在测试工程语境成立。保留英文是全篇唯一不会读错的选项 |
+| `open-weight` / `closed-weight` | 开放权重 / 封闭权重 | `closed-weights` 指权重未公开，不等于 `closed-source`；「开源权重」把两件事混成一件 |
+| `climb`（MAI 核心隐喻） | 攀登 | 摘要「爬升」10× 与正文「攀登」36× 分家，而它是全文贯穿隐喻，分家会削弱贯穿性。摘要一并改「攀登」 |
+| `composability` | 可组合性 | 中文维基条目名、外部中文报道一致；「组合性」另有 compositionality 一义。见 §3 ⑬ |
+
+### 6.2 仍开放
+
+| 项 | 语料现状 | 现状推荐 | 为什么还没定 |
 |---|---|---|---|
-| `prompt` | MiMo 正文保留 `prompt`、后文译「提示」；MAI 译「提示词」 | 保留 `prompt` | 译「提示」会与 `hint`、`system prompt` 撞词。若选「提示词」需全文回改 |
-| `harness` | MiMo 71× 脚手架；DeepSeek-V4.1-Flash 38× 脚手架；Kimi/MAI 基本保留英文 | 保留 `harness` | 与 `scaffold`→脚手架 冲突，故不进自动检查 |
-| `robustness` | MAI 稳健 7 / 鲁棒 7，正好各半 | 鲁棒性 | 「稳健」在金融语境更常见 |
-| `oracle` | Kimi 译「神谕」（语域不对）、MiMo 译「判定基准」 | 参考实现 | 「判定基准」会与 `benchmark`→基准 撞词 |
-| `open-weight` / `closed-weight` | 「开放权重/封闭权重」与「开源/闭源权重」并存 | 开放权重 / 封闭权重 | `closed-weights` 指权重未公开，不等于 `closed-source` |
-| `climb`（MAI 核心隐喻） | 摘要「爬升」10×，正文标题「攀登」36× | 攀登 | 全文核心隐喻，不一致会削弱贯穿性 |
-| `evaluation` 例外 | 「评估」在部分语境（如「评估与同期模型对比」）更顺 | 评测 | 若保留例外，需在本文档登记例外规则 |
+| `evaluation` 例外 | 「评估」在部分语境（如「评估与同期模型对比」）确实更顺 | 评测 | 例外需要一份**显式清单**才可执行，目前只攒到一个例子。眼下按「一律评测」写，遇到不顺的记下来，攒够三条再定例外规则 |
+| `block` 的三类写法 | KV 缓存块 / 哈希块 / 裸 `block` 边界模糊 | 按所指实体命名 | 取决于原文指的是缓存条目、哈希桶还是调度单元，只能逐处判断，脚本抓不住 |
+| `组合性` | Spatiotemporal 那篇 73 处「组合性」里只有 31 处带了「可」，42 处是裸「组合性」 | 可组合性 | **无法进自动检查**：`组合性` 是 `可组合性` 的子串，写成禁用变体时脚本会把整条规则跳过（见 §5.3）。只能人工 grep |
+
 
 ---
 
@@ -514,7 +596,7 @@ python3 scripts/check_terminology.py \
 
 ### A.1 数据来源
 
-本表的每一行都来自六份**逐文件对照**（英文 OCR LaTeX ↔ 中文译文，逐条带 `file:line` 证据），没有凭常识补译名。六份报告的术语取向并不一致，冲突处的取舍依据是：**多数报告 + 已被政策或脚本固化的那条**。例如 `reasoning effort` 取 DeepSeek-V4.1-Flash 的官方口径，因为它是唯一既有官方来源、又已写进 `refine_terminology.py` 的做法。
+本表的每一行都来自七份**逐文件对照**（英文 OCR LaTeX ↔ 中文译文，逐条带 `file:line` 证据），没有凭常识补译名。七份报告的术语取向并不一致，冲突处的取舍依据是：**多数报告 + 已被政策或脚本固化的那条**。例如 `reasoning effort` 取 DeepSeek-V4.1-Flash 的官方口径，因为它是唯一既有官方来源、又已写进 `refine_terminology.py` 的做法。
 
 三个示例自带 `translate_latex/TRANSLATION_POLICY.md` 术语表，它们彼此的分歧本身就是本表的输入之一。
 
@@ -526,6 +608,9 @@ python3 scripts/check_terminology.py \
 | `kimi_k3.md` | Kimi K3 |
 | `mai_thinking_1.md` | MAI-Thinking-1 |
 | `mimo_and_st.md` | MiMo-V2.6 + 形式化方法那篇，另含一节**外部核实**（对照 DeepSeek 官方 i18n 词表、PLFA-zh、中文维基、vLLM 中文文档等） |
+| `molmo3.md` | Molmo3（本表第一个 VLM 报告），§2.8 的依据 |
+
+五份挖掘记录的「Questions for a human」段已在 2026-12 全部结案，结论改写进各自的 `## 裁定` 一节，并落进本表对应小节；表里每一条都能顺藤摸到具体的 file:line。
 
 **改动本表时的规矩**：加一条术语前先在挖掘记录里查该词的实际用法与分歧，别只凭语感。删一条禁用变体前，先确认它在别的语境里不合法——§5.3 列了三类已知误报。
 

@@ -4,7 +4,7 @@
 LaTeX 工程，结合原始 PDF 做交叉校验与结构化修复，经多 agent 并行翻译后，整理为可直接
 XeLaTeX 编译的高质量中文 PDF。
 
-目录下同时提供**可复用的 skill**（`skill/pdf-ocr-translate/`）与**六个完整示例**（`example/`），
+目录下同时提供**可复用的 skill**（`skill/pdf-ocr-translate/`）与**七个完整示例**（`example/`），
 示例保留从 OCR 原始输出到最终中文 PDF 的全部中间产物，可用于对照、复现与回归。
 
 ## 目录结构
@@ -14,10 +14,11 @@ pdf-ocr-translate/
 ├── skill/pdf-ocr-translate/
 │   ├── SKILL.md                    # 工作流（压缩为 8 步主流程 + 脚本/参考/示例三张速查表）
 │   ├── scripts/                    # 22 个脚本：切分 / 清理 / 恢复 / 结构修复 / 校验 / 编译
-│   ├── references/                 # 7 份参考：术语表、编排、失败模式、工具坑、翻译策略等
+│   ├── references/                 # 6 份参考：术语表、编排、失败模式、翻译策略、版式、字体
 │   └── assets/                     # 导言区补丁、字体链、标题层级示例、starter template
 ├── glossary-mining/                # 术语表（references/glossary.md）的原始挖掘记录，供回查
-│                                   #   五份 md，逐条带 file:line 证据；不在 skill 包内
+│                                   #   五份 md，逐条带 file:line 证据，末尾各有一节
+│                                   #   `## 裁定`（原先的提问清单已结案）；不在 skill 包内
 ├── example/
 │   ├── kimi_k3_report/             # Kimi K3 技术报告
 │   ├── deepseek_v4_report/         # DeepSeek V4 技术报告
@@ -104,8 +105,10 @@ pdf-ocr-translate/
 - 术语一致性（从七个示例的译文中对照挖掘而成）：
   - `check_terminology.py` — 按 `references/glossary.md` 扫合并后的译文，报出与术语表
     冲突的写法。**直接解析 glossary.md，不另存一份词表**，两处不会漂移；退出码 1 表示有命中
-  - 量级参考：扫七个示例共命中 381 行，`评测/评估` 六份全中，`checkpoint`/`kernel`
-    集中在 MAI-Thinking-1 与 Kimi K3 这两份系统性翻译了底层词汇的报告里
+  - 量级参考：`--paths ../../example/*/translate_latex/main_cn.tex`（七个示例的合并稿，
+    104 条规则）命中 401 行 / 48 个术语，`评测/评估` 七份全中；`checkpoint`/`kernel`
+    集中在 MAI-Thinking-1 与 Kimi K3 这两份系统性翻译了底层词汇的报告里。
+    扫 `parts/` 会到 1120 行——合并稿是分块稿的副本，两个数不能相加
 
 **参考（`skill/pdf-ocr-translate/references/`）**
 
@@ -117,7 +120,9 @@ pdf-ocr-translate/
   表中还记录了与 DeepSeek 官方 i18n 词表（`deepseek-harness/docs/i18n/terminology.md`）的
   三处口径冲突：官方保留 `KV Cache` 英文但把 `checkpoint`/`prompt` 译出，本表反之。
   两套口径都留在表里，按材料性质选，不强行统一。
-  表的原始挖掘记录见 `glossary-mining/`
+  §6 分「已裁定」与「仍开放」两栏：前者记结论与理由，后者只列真正还缺证据的条目
+  （如 `evaluation` 的例外清单）。表的原始挖掘记录见 `glossary-mining/`，五份记录里
+  原先的「Questions for a human」已在 2026-12 逐条结案，改写成 `## 裁定` 一节
 - `orchestration.md` — 并行 subagent 的编排经验：如何给有界 brief、为什么校验型 agent 会
   耗尽上下文、卡住后怎么处理，以及为什么每个修复 pass 都必须幂等
 - `ocr-failure-patterns.md` — **七个示例的权威损坏目录**（逐条注明来源示例）：两版 OCR
