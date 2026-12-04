@@ -13,7 +13,7 @@ XeLaTeX 编译的高质量中文 PDF。
 pdf-ocr-translate/
 ├── skill/pdf-ocr-translate/
 │   ├── SKILL.md                    # 工作流（8 步主流程 + 交叉验证/结构修复/幂等三个附加节）
-│   ├── scripts/                    # 21 个脚本：切分 / 清理 / 恢复 / 结构修复 / 校验 / 编译
+│   ├── scripts/                    # 22 个脚本：切分 / 清理 / 恢复 / 结构修复 / 校验 / 编译
 │   ├── references/                 # 7 份参考：术语表、编排、失败模式、工具坑、翻译策略等
 │   └── assets/                     # 导言区补丁、字体链、标题层级示例、starter template
 ├── glossary-mining/                # 术语表（references/glossary.md）的原始挖掘记录，供回查
@@ -24,7 +24,8 @@ pdf-ocr-translate/
 │   ├── spatiotemporal_composability_report/
 │   ├── mai_thinking_1_report/      # 微软 MAI-Thinking-1（最大规模：7495 行 / 109 页）
 │   ├── deepseek_v4_1_flash_report/ # DeepSeek-V4.1-Flash（脚本最全，推荐先读）
-│   └── mimo_v2_6_report/           # MiMo-V2.6（两版 OCR 交叉验证 + 表格/脚注结构修复）
+│   ├── mimo_v2_6_report/           # MiMo-V2.6（两版 OCR 交叉验证 + 表格/脚注结构修复）
+│   └── molmo3_report/              # Molmo3（多模态 VLM 报告：5 张整表散落成纯文本行的重建）
 │       ├── <原名>.pdf
 │       ├── <原名>_CN.pdf           # 中文成品
 │       ├── README.md               #   本例统计与经验教训
@@ -55,7 +56,8 @@ pdf-ocr-translate/
 5. **恢复丢失的数学字形** — MinerU 无法映射数学字体时会把变量写成 U+FFFD；改读 PDF 的
    span 级字体名即可取回，并逐条给出上下文供人工核对
 6. **结构类修复** — 脚注被拆成「正文黏着的数字 + 页底孤立段落」、表注退化成正文段落、
-   图内文字泄漏成正文、连字（ff/fi）丢字母；这些都编译通过，只能靠专门的一遍来找
+   图内文字泄漏成正文、连字（ff/fi）丢字母，以及整张表散落成纯文本行（用词坐标从
+   源 PDF 重建）；这些都编译通过，只能靠专门的一遍来找
 7. **切分翻译块** — 按标题边界切分，剔除页码残行，产出 `CHUNK_MAP.json`
 8. **多 subagent 并行翻译** — 每块一个 agent，共享翻译策略，对照 PDF 交叉校验
 9. **合并与标题规范化** — 丢弃手写目录、注入 `\tableofcontents`、恢复标题层级、
@@ -94,11 +96,15 @@ pdf-ocr-translate/
   - `strip_ocr_contents.py` — 删掉 OCR 抄下来的印刷版目录（带的是原语言页码，
     且位置在块中间，`DROP_AT_MERGE` 抓不到）
   - `strip_leaked_figure_labels.py` — 删掉 MinerU 从图内部读出来、散落在正文里的标签
+- 整表重建（在 Molmo3 一例中沉淀）：
+  - `rebuild_raw_tables.py` — 重建被 MinerU 散落成纯文本行的整张表：行来自词的 y 坐标
+    分带、列界来自数字单元格 x 中心聚类，表格结构无需在 OCR 里幸存。按文档给定
+    JSON spec（页码 / y 范围 / xleft / 表头 / 锚点）；`% REBUILT:` 标记保证幂等
 
-- 术语一致性（从六个示例的译文中对照挖掘而成）：
+- 术语一致性（从七个示例的译文中对照挖掘而成）：
   - `check_terminology.py` — 按 `references/glossary.md` 扫合并后的译文，报出与术语表
     冲突的写法。**直接解析 glossary.md，不另存一份词表**，两处不会漂移；退出码 1 表示有命中
-  - 量级参考：扫六个示例共命中 381 行，`评测/评估` 六份全中，`checkpoint`/`kernel`
+  - 量级参考：扫七个示例共命中 381 行，`评测/评估` 六份全中，`checkpoint`/`kernel`
     集中在 MAI-Thinking-1 与 Kimi K3 这两份系统性翻译了底层词汇的报告里
 
 **参考（`skill/pdf-ocr-translate/references/`）**
@@ -133,6 +139,7 @@ pdf-ocr-translate/
 - OCR 输出中变量被写成 U+FFFD 占位符，公式无法阅读
 - 同一份 PDF 有两版 OCR 结果，需要判断该信哪一版（答案通常是「各信一半」）
 - 表格超出页边、表头与数据列对不齐，或图注退化成正文段落、位置跑到表下方、宽度比表还窄
+- 整张表根本没有变成表格——模型名和数字散落成一行行纯文本，没有 `longtable` 也没有 `&`
 - 脚注在正文里只剩一个孤零零的上标数字，页底多出一段 `2https://...`
 - 图表被切成低清碎片，需要从源 PDF 重绘
 - 需要保留公式、表格与整体 LaTeX 可编译性，并使用多个 subagent 并行翻译长文档
@@ -147,6 +154,7 @@ pdf-ocr-translate/
 - Kimi K3：感谢 Moonshot AI
 - MiMo-V2.6：感谢小米 LLM-Core 团队
 - MAI-Thinking-1：微软 AI 团队技术报告（本仓 `archive/` 内原始副本）
+- Molmo3：Allen Institute for AI 视觉语言模型技术报告（本仓 `archive/` 内原始副本）
 - Spatiotemporal Composability：形式化方法论文示例
 
 各示例仅用于展示 OCR LaTeX 翻译、校验与编译工作流，不改变原论文署名与参考文献归属。
